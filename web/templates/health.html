@@ -1,0 +1,40 @@
+{{define "content"}}
+<h1>Saúde das fontes</h1>
+
+<section>
+  <h2>Coletores</h2>
+  {{if .Sources}}
+  <table>
+    <thead><tr><th>Fonte</th><th>Status</th><th>Última execução</th><th>Vagas na última</th><th>Zeros seguidos</th><th>Execuções</th><th>Último erro</th></tr></thead>
+    <tbody>
+    {{range .Sources}}
+      <tr>
+        <td>{{.Source}}</td>
+        <td>{{if .Healthy}}<span class="badge ok">saudável</span>{{else if .LastError}}<span class="badge bad">erro</span>{{else}}<span class="badge warn">0 vagas</span>{{end}}</td>
+        <td class="num">{{datetime .LastFinished}} <small class="muted">({{ago .LastFinished}})</small></td>
+        <td class="num">{{.LastFound}}</td>
+        <td class="num">{{.ConsecutiveZero}}</td>
+        <td class="num">{{.Runs}}</td>
+        <td>{{if .LastError}}<code>{{.LastError}}</code>{{else}}—{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p class="muted">Uma fonte com várias execuções seguidas sem vagas provavelmente mudou de formato ou de endereço.</p>
+  {{else}}<p class="muted">Nenhuma coleta registrada ainda.</p>{{end}}
+  {{if .Never}}<p>Habilitadas no config e nunca executadas: {{join .Never ", "}}.</p>{{end}}
+</section>
+
+<section>
+  <h2>Elegibilidade do Brasil</h2>
+  <table>
+    <thead><tr><th>Janela</th><th>Elegíveis</th><th>Não elegíveis</th><th>Verificar local</th><th>Total</th><th>% verificar local</th></tr></thead>
+    <tbody>
+    {{range .Stats}}
+      <tr><th>{{.Label}}</th><td class="num">{{.Yes}}</td><td class="num">{{.No}}</td><td class="num">{{.Unknown}}</td><td class="num">{{.Total}}</td><td class="num"><strong>{{pct .UnknownShare}}</strong></td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p class="muted">Vagas sem evidência de elegibilidade nunca são escondidas: aparecem no feed com o selo "verificar local".</p>
+</section>
+{{end}}

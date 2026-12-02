@@ -1,0 +1,160 @@
+{{define "content"}}
+{{$job := .Job}}
+<p><a href="/">← Vagas</a></p>
+<h1>{{.Job.Title}}</h1>
+<p class="subtitle">
+  <strong>{{.Job.Company}}</strong>
+  · {{if .Job.Family}}{{.Job.Family}}{{else}}família não detectada{{end}}
+  · {{seniority .Job.Seniority}}
+  · {{template "elig" .Job}}
+  {{if .Job.Location}}· {{.Job.Location}}{{end}}
+</p>
+{{if .Job.EligibilityEvidence}}<p class="muted">Evidência de elegibilidade: <q>{{.Job.EligibilityEvidence}}</q></p>
+{{else if ne (print .Job.BrazilEligible) "yes"}}<p class="muted">Nenhuma evidência de elegibilidade no anúncio: confirme com a empresa se contrata do Brasil.</p>{{end}}
+<p class="facts">
+  {{with usd .Job.SalaryMinUSDYear .Job.SalaryMaxUSDYear}}<span>{{.}}</span>{{else}}<span class="muted">salário não informado</span>{{end}}
+  {{if .Job.ContractType}}<span>contrato: {{.Job.ContractType}}</span>{{end}}
+  <span>vista {{ago .Job.FirstSeen}} ({{date .Job.FirstSeen}})</span>
+  <span>fonte: {{.Job.Source}}</span>
+  {{if .Job.URL}}<a class="button" href="{{.Job.URL}}" target="_blank" rel="noopener noreferrer">Abrir a vaga original ↗</a>{{end}}
+</p>
+
+<section class="scores">
+  <div class="score"><span class="big">{{.Score.Fit}}</span><span>fit</span></div>
+  <div class="score"><span class="big">{{.Readiness}}</span><span>prontidão</span></div>
+  <div class="decision-box"><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span>
+    <p>{{.GapSentence}}</p></div>
+</section>
+{{if .Score.Breakdown.Summary}}<p class="summary">{{.Score.Breakdown.Summary}}</p>{{end}}
+
+{{if .Score.HardFilterFails}}
+<section class="box bad">
+  <h2>Filtros duros que falharam</h2>
+  <ul>{{range .Score.HardFilterFails}}<li>{{.}}</li>{{end}}</ul>
+  <p class="muted">Esta vaga sai do feed padrão. Use "incluir filtradas" para vê-la na lista.</p>
+</section>
+{{end}}
+
+<section>
+  <h2>De onde veio o fit</h2>
+  {{if .Live}}<p class="muted">Esta vaga ainda não foi pontuada pela coleta; o fit abaixo foi calculado agora.</p>
+  {{else}}<p class="muted">Pontuada em {{datetime .ScoredAt}}.</p>{{end}}
+  <table class="breakdown">
+    <thead><tr><th>Componente</th><th>Valor</th><th>Peso</th><th>Ponderado</th><th>Detalhe</th></tr></thead>
+    <tbody>
+    {{range .Score.Breakdown.Components}}
+      <tr><td>{{component .Name}}</td><td class="num">{{dec .Value 2}}</td><td class="num">{{pct .Weight}}</td><td class="num">{{pts .Weighted}}</td><td>{{.Detail}}</td></tr>
+    {{end}}
+    </tbody>
+    <tfoot><tr><th>Fit</th><td></td><td></td><td class="num"><strong>{{.Score.Fit}}</strong></td><td></td></tr></tfoot>
+  </table>
+  <div class="cols">
+    <div>
+      <h3>Skills</h3>
+      <p>Batem: {{range .Score.Breakdown.SkillsMatched}}<span class="chip ok">{{.}}</span>{{else}}<span class="muted">nenhuma</span>{{end}}</p>
+      <p>Fracas (nível 1): {{range .Score.Breakdown.SkillsWeak}}<span class="chip warn">{{.}}</span>{{else}}<span class="muted">nenhuma</span>{{end}}</p>
+      <p>Faltando: {{range .Score.Breakdown.SkillsMissing}}<span class="chip bad">{{.}}</span>{{else}}<span class="muted">nenhuma</span>{{end}}</p>
+    </div>
+    <div>
+      <h3>Metas</h3>
+      <p>Atendidas: {{range .Score.Breakdown.GoalsMet}}<span class="chip ok">{{.}}</span>{{else}}<span class="muted">nenhuma</span>{{end}}</p>
+      <p>Não atendidas: {{range .Score.Breakdown.GoalsUnmet}}<span class="chip">{{.}}</span>{{else}}<span class="muted">nenhuma</span>{{end}}</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Prontidão para o loop desta vaga</h2>
+  <p class="muted">{{if .Company}}Pesos vindos do que {{.Job.Company}} cobrou nas suas entrevistas.{{else}}Pesos padrão da família do cargo{{if .Job.InterviewHints}}, ajustados pelas pistas do anúncio{{end}}.{{end}} O progresso vem das suas evidências nas trilhas.</p>
+  <table class="loop">
+    <thead><tr><th>Trilha</th><th>Peso</th><th>Progresso</th><th>Contribuição</th></tr></thead>
+    <tbody>
+    {{range .Loop}}
+      <tr{{if .Gap}} class="gap"{{end}}>
+        <td><a href="/tracks#t-{{.Track}}">{{trackName .Track}}</a>{{if .Gap}} <span class="badge warn">maior lacuna</span>{{end}}</td>
+        <td class="num">{{pct .Weight}}</td>
+        <td><progress max="100" value="{{pct100 .Progress}}">{{pct .Progress}}</progress> <span class="num">{{pct .Progress}}</span></td>
+        <td class="num">{{pts .Contribution}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+    <tfoot><tr><th>Prontidão</th><td></td><td></td><td class="num"><strong>{{.Readiness}}</strong></td></tr></tfoot>
+  </table>
+</section>
+
+<section id="pipeline">
+  <h2>Candidatura</h2>
+  <p>Estado: <span class="badge state">{{stateLabel .State}}</span>{{if not .HasApp}} <span class="muted">(ainda sem registro)</span>{{end}}</p>
+  {{if .StateErr}}<p class="error" role="alert">{{.StateErr}}</p>{{end}}
+  {{if .Next}}
+  <form method="post" action="{{jobURL .Job.ID}}/state" class="stack">
+    {{template "csrf" .CSRF}}
+    <label>Nota da transição (opcional) <input type="text" name="note" maxlength="2000" value="{{.NoteDraft}}"></label>
+    <div class="buttons">{{range .Next}}<button type="submit" name="to" value="{{.}}">→ {{stateLabel .}}</button>{{end}}</div>
+  </form>
+  {{else}}<p class="muted">Estado final: não há próximas transições.</p>{{end}}
+
+  {{if .App.History}}
+  <h3>Histórico</h3>
+  <ol class="history">
+    {{range .App.History}}<li><span class="num">{{datetime .At}}</span> {{if .From}}{{stateLabel .From}} → {{end}}{{stateLabel .To}}{{if .Note}}: {{.Note}}{{end}}</li>{{end}}
+  </ol>
+  {{end}}
+
+  <h3>Entrevistas</h3>
+  {{if .Interviews}}<p>Já cobrado: {{range .Interviews}}<span class="chip">{{trackName .Track}} × {{.N}}</span>{{end}}</p>{{end}}
+  {{if .InterviewErr}}<p class="error" role="alert">{{.InterviewErr}}</p>{{end}}
+  {{if .CanLog}}
+  <form method="post" action="{{jobURL .Job.ID}}/interview" class="stack">
+    {{template "csrf" .CSRF}}
+    <fieldset><legend>O que foi cobrado nesta rodada?</legend>
+      {{range .LoopTracks}}<label class="check"><input type="checkbox" name="track" value="{{.}}"> {{trackName .}}</label>{{end}}
+    </fieldset>
+    <button type="submit">Registrar entrevista</button>
+  </form>
+  {{else}}<p class="muted">Depois de aplicar, registre aqui o que cada rodada cobrou: isso ajusta os pesos de prontidão para esta empresa.</p>{{end}}
+
+  <h3>Notas</h3>
+  {{if .NotesErr}}<p class="error" role="alert">{{.NotesErr}}</p>{{end}}
+  <form method="post" action="{{jobURL .Job.ID}}/notes" class="stack">
+    {{template "csrf" .CSRF}}
+    <textarea name="notes" rows="5">{{.NotesDraft}}</textarea>
+    <button type="submit">Salvar notas</button>
+  </form>
+</section>
+
+<section>
+  <h2>Faixa salarial de referência</h2>
+  {{if .HasBand}}
+  <p>{{.Band.Family}} · {{seniority .Band.Seniority}} · vagas {{if eq (print .Band.BrazilEligible) "yes"}}elegíveis do Brasil{{else if eq (print .Band.BrazilEligible) "no"}}não elegíveis do Brasil{{else}}com elegibilidade a verificar{{end}} ({{.Band.N}} com salário):</p>
+  <table class="band"><thead><tr><th>p25</th><th>p50</th><th>p75</th></tr></thead>
+    <tbody><tr><td class="num">US$ {{num .Band.P25}}</td><td class="num">US$ {{num .Band.P50}}</td><td class="num">US$ {{num .Band.P75}}</td></tr></tbody></table>
+  <p class="muted">Valores anuais em USD, das vagas coletadas. <a href="/close">Ver todas as faixas</a>.</p>
+  {{else}}<p class="muted">Ainda não há vagas com salário para esta família e senioridade.</p>{{end}}
+</section>
+
+<section>
+  <h2>Kit de aplicação</h2>
+  <p class="muted">Texto pronto para colar no formulário. Selecione e copie.</p>
+  <textarea readonly rows="12" class="mono">{{.Kit}}</textarea>
+</section>
+
+<section id="cover">
+  <h2>Cover letter</h2>
+  <form method="get" action="{{jobURL .Job.ID}}#cover" class="stack">
+    <label>Modelo
+      <select name="cover">{{range .CoverTemplates}}<option value="{{.}}" {{if eq . $.CoverTmpl}}selected{{end}}>{{.}}</option>{{end}}</select>
+    </label>
+    <label>Por que esta empresa? <span class="muted">(em inglês, completa a frase "…because ___")</span>
+      <textarea name="why" rows="3" maxlength="2000">{{.CoverWhy}}</textarea></label>
+    <button type="submit">Montar carta</button>
+  </form>
+  {{if .CoverErr}}<p class="error" role="alert">{{.CoverErr}}</p>{{end}}
+  {{if .Cover}}<textarea readonly rows="12" class="mono">{{.Cover}}</textarea>{{end}}
+</section>
+
+<section>
+  <h2>Descrição</h2>
+  {{if .Job.Description}}<div class="desc">{{.Job.Description}}</div>{{else}}<p class="muted">Sem descrição coletada.</p>{{end}}
+</section>
+{{end}}

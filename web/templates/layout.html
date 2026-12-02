@@ -1,0 +1,32 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}} · startups-cockpit</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">startups-cockpit</a>
+  <nav>
+    <a href="/" {{if eq .Nav "feed"}}aria-current="page"{{end}}>Vagas</a>
+    <a href="/tracks" {{if eq .Nav "tracks"}}aria-current="page"{{end}}>Trilhas</a>
+    <a href="/pipeline" {{if eq .Nav "pipeline"}}aria-current="page"{{end}}>Pipeline</a>
+    <a href="/close" {{if eq .Nav "close"}}aria-current="page"{{end}}>Fechar</a>
+    <a href="/health" {{if eq .Nav "health"}}aria-current="page"{{end}}>Fontes</a>
+  </nav>
+</header>
+<main>
+{{if .Flash}}<p class="flash" role="status">{{.Flash}}</p>{{end}}
+{{template "content" .}}
+</main>
+<footer>Local-first: seus dados ficam nesta máquina.</footer>
+</body>
+</html>
+{{end}}
+
+{{define "elig"}}{{if eq (print .BrazilEligible) "yes"}}<span class="badge ok" title="{{.EligibilityEvidence}}">elegível do Brasil</span>{{else if eq (print .BrazilEligible) "no"}}<span class="badge bad" title="{{.EligibilityEvidence}}">não elegível</span>{{else}}<span class="badge warn" title="{{if .EligibilityEvidence}}{{.EligibilityEvidence}}{{else}}Nenhuma evidência de elegibilidade encontrada no anúncio.{{end}}">verificar local</span>{{end}}{{end}}
+
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.}}">{{end}}

@@ -1,16 +1,43 @@
 // Package web serves the cockpit's local web UI: feed, job detail, tracks
 // and pipeline. It is server-rendered with html/template and has no external
 // assets, so it works offline.
+//
+// Every action is a plain HTML form. Mutations are POSTs answered with a
+// redirect (POST-redirect-GET); invalid input re-renders the page with the
+// error inline and status 422. POSTs are protected against cross-site
+// requests twice: the standard library's cross-origin check (Sec-Fetch-Site
+// / Origin against Host) and a per-process token in a hidden form field.
 package web
 
 import (
+	"bytes"
+	"crypto/rand"
+	"crypto/subtle"
+	"embed"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
+	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
+	"github.com/code-lucasgabriel/startups-cockpit/score"
 	"github.com/code-lucasgabriel/startups-cockpit/store"
 	"github.com/code-lucasgabriel/startups-cockpit/tracks"
 )
+
+//go:embed templates/*.html
+var templateFS embed.FS
+
+//go:embed static/*
+var staticFS embed.FS
 
 // Deps is everything the UI needs. The CLI's `serve` command builds it.
 type Deps struct {
@@ -21,11 +48,264 @@ type Deps struct {
 	Now     func() time.Time // nil means time.Now
 }
 
-// New returns the UI's HTTP handler.
+// maxFormBytes caps the body of every POST.
+const maxFormBytes = 1 << 20
+
+// csrfField is the name of the hidden form field holding the token.
+const csrfField = "csrf"
+
+// contentSecurityPolicy allows nothing external: the page uses only its own
+// stylesheet, no scripts, no frames, and forms post back to itself.
+const contentSecurityPolicy = "default-src 'none'; style-src 'self'; img-src 'self'; " +
+	"form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+
+type server struct {
+	d     Deps
+	pages map[string]*template.Template
+	token string
+	cop   *http.CrossOriginProtection
+}
+
+// New returns the UI's HTTP handler. Store is required. A nil Profile is an
+// empty profile, nil Tracks are the embedded tracks, a Config without FX
+// rates or weights gets the defaults, and a nil Now is time.Now.
 func New(d Deps) (http.Handler, error) {
+	if d.Store == nil {
+		return nil, errors.New("web: Deps.Store is required")
+	}
+	if d.Profile == nil {
+		d.Profile = &profile.Profile{}
+	}
+	if d.Tracks == nil {
+		t, err := tracks.Load()
+		if err != nil {
+			return nil, fmt.Errorf("web: load tracks: %w", err)
+		}
+		d.Tracks = t
+	}
+	if d.Now == nil {
+		d.Now = time.Now
+	}
+	def := profile.DefaultConfig()
+	if len(d.Config.FX) == 0 {
+		d.Config.FX = def.FX
+	}
+	if d.Config.Weights == (profile.Weights{}) {
+		d.Config.Weights = def.Weights
+	}
+
+	tok := make([]byte, 32)
+	if _, err := rand.Read(tok); err != nil {
+		return nil, fmt.Errorf("web: csrf token: %w", err)
+	}
+	s := &server{d: d, token: hex.EncodeToString(tok), cop: http.NewCrossOriginProtection()}
+	if err := s.parseTemplates(); err != nil {
+		return nil, err
+	}
+
+	static, err := fs.Sub(staticFS, "static")
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("startups-cockpit"))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(static)))
+	mux.HandleFunc("GET /{$}", s.handleFeed)
+	mux.HandleFunc("GET /jobs/{id}", s.handleJob)
+	mux.HandleFunc("POST /jobs/{id}/state", s.handleState)
+	mux.HandleFunc("POST /jobs/{id}/interview", s.handleInterview)
+	mux.HandleFunc("POST /jobs/{id}/notes", s.handleNotes)
+	mux.HandleFunc("GET /tracks", s.handleTracks)
+	mux.HandleFunc("POST /evidence", s.handleEvidence)
+	mux.HandleFunc("GET /pipeline", s.handlePipeline)
+	mux.HandleFunc("GET /close", s.handleClose)
+	mux.HandleFunc("GET /health", s.handleHealth)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})
-	return mux, nil
+	return s.secure(mux), nil
+}
+
+func (s *server) now() time.Time { return s.d.Now() }
+
+// secure sets the security headers on every response and guards POSTs
+// against cross-site requests.
+func (s *server) secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "same-origin")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		if r.Method != http.MethodPost {
+			next.ServeHTTP(w, r)
+			return
+		}
+		h.Set("Cache-Control", "no-store")
+		if err := s.cop.Check(r); err != nil {
+			s.renderError(w, http.StatusForbidden, "Requisição de outra origem recusada.")
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
+		if err := r.ParseForm(); err != nil {
+			s.renderError(w, http.StatusBadRequest, "Formulário inválido.")
+			return
+		}
+		got := r.PostForm.Get(csrfField)
+		if subtle.ConstantTimeCompare([]byte(got), []byte(s.token)) != 1 {
+			s.renderError(w, http.StatusForbidden, "Token do formulário inválido ou expirado. Recarregue a página e tente de novo.")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// base is embedded in every page's data.
+type base struct {
+	Title string
+	Nav   string // active menu entry
+	CSRF  string
+	Flash string // success message after a redirect
+}
+
+func (s *server) base(title, nav string) base {
+	return base{Title: title, Nav: nav, CSRF: s.token}
+}
+
+func (s *server) parseTemplates() error {
+	funcs := s.funcs()
+	entries, err := fs.Glob(templateFS, "templates/*.html")
+	if err != nil {
+		return err
+	}
+	s.pages = map[string]*template.Template{}
+	for _, e := range entries {
+		name := strings.TrimPrefix(e, "templates/")
+		if name == "layout.html" {
+			continue
+		}
+		t, err := template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/layout.html", e)
+		if err != nil {
+			return fmt.Errorf("web: parse %s: %w", name, err)
+		}
+		s.pages[strings.TrimSuffix(name, ".html")] = t
+	}
+	return nil
+}
+
+// render executes a page into a buffer first, so a template error becomes a
+// clean 500 instead of a half-written page.
+func (s *server) render(w http.ResponseWriter, status int, page string, data any) {
+	t, ok := s.pages[page]
+	if !ok {
+		http.Error(w, "template not found: "+page, http.StatusInternalServerError)
+		return
+	}
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&buf, "layout", data); err != nil {
+		log.Printf("web: render %s: %v", page, err)
+		http.Error(w, "erro ao montar a página", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = buf.WriteTo(w)
+}
+
+type errorPage struct {
+	base
+	Status  int
+	Message string
+}
+
+func (s *server) renderError(w http.ResponseWriter, status int, msg string) {
+	s.render(w, status, "error", errorPage{base: s.base(http.StatusText(status), ""), Status: status, Message: msg})
+}
+
+func (s *server) serverError(w http.ResponseWriter, err error) {
+	log.Printf("web: %v", err)
+	s.renderError(w, http.StatusInternalServerError, "Erro interno. Veja o log do servidor.")
+}
+
+// redirect answers a successful POST with 303 See Other.
+func redirect(w http.ResponseWriter, r *http.Request, to string) {
+	http.Redirect(w, r, to, http.StatusSeeOther)
+}
+
+// safeBack returns back when it is a local path (so a form cannot redirect
+// to another site), otherwise def.
+func safeBack(back, def string) string {
+	if back == "" || !strings.HasPrefix(back, "/") || strings.HasPrefix(back, "//") || strings.HasPrefix(back, "/\\") {
+		return def
+	}
+	u, err := url.Parse(back)
+	if err != nil || u.Scheme != "" || u.Host != "" {
+		return def
+	}
+	return back
+}
+
+// jobPath is the URL of a job's detail page. Ids may hold "/" and "#"
+// (e.g. GitHub issues), so they are path-escaped.
+func jobPath(id string) string { return "/jobs/" + url.PathEscape(id) }
+
+// live is the state that moves as the user practices and interviews:
+// evidence, track progress and per-company loop weights. Readiness is
+// always computed from it, never only read from the stored score.
+type live struct {
+	evidence []model.Evidence
+	apps     []model.Application
+	progress map[string]float64
+	company  map[string]map[string]float64
+}
+
+func (s *server) loadLive() (*live, error) {
+	ev, err := s.d.Store.ListEvidence("")
+	if err != nil {
+		return nil, err
+	}
+	apps, err := s.d.Store.ListApplications()
+	if err != nil {
+		return nil, err
+	}
+	jobCompany := map[string]string{}
+	for _, a := range apps {
+		if len(a.InterviewLog) == 0 {
+			continue
+		}
+		j, err := s.d.Store.GetJob(a.JobID)
+		if errors.Is(err, store.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		jobCompany[a.JobID] = j.CompanyID
+	}
+	return &live{
+		evidence: ev,
+		apps:     apps,
+		progress: tracks.AllProgress(s.d.Tracks, ev, s.now()),
+		company:  pipeline.CompanyLoopWeights(apps, jobCompany),
+	}, nil
+}
+
+// companyWeights returns the interview-log weights of the job's company,
+// nil when none were recorded.
+func (l *live) companyWeights(j model.Job) map[string]float64 {
+	if j.CompanyID == "" {
+		return nil
+	}
+	return l.company[j.CompanyID]
+}
+
+// readiness computes the job's readiness, biggest gap and decision now. A
+// job that fails a hard filter is always "ignore", as in score.Evaluate.
+func (l *live) readiness(j model.Job, sc model.Score) (int, string, string) {
+	r, gap := score.Readiness(j, l.progress, l.companyWeights(j))
+	d := score.Decide(sc.Fit, r)
+	if !sc.Passed() {
+		d = score.DecisionIgnore
+	}
+	return r, gap, d
 }

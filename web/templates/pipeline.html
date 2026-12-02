@@ -1,0 +1,61 @@
+{{define "content"}}
+<h1>Pipeline</h1>
+
+{{if .FollowUps}}
+<section class="box warn">
+  <h2>Follow-ups</h2>
+  <ul>
+  {{range .FollowUps}}<li><a href="{{jobURL .JobID}}">{{.Job.Title}} · {{.Job.Company}}</a>: {{.Message}}</li>{{end}}
+  </ul>
+</section>
+{{end}}
+
+<section class="kanban">
+  {{range .Columns}}
+  <div class="column">
+    <h2>{{.Title}} <span class="count">{{len .Cards}}</span></h2>
+    {{range .Cards}}
+    <article class="card">
+      <a href="{{jobURL .Job.ID}}">{{.Job.Title}}</a>
+      <div class="muted">{{.Job.Company}}</div>
+      <div class="meta">{{if .HasFit}}fit {{.Fit}} · {{end}}<span class="badge state">{{stateLabel .App.State}}</span> · {{ago .Changed}}</div>
+    </article>
+    {{else}}<p class="muted">—</p>{{end}}
+  </div>
+  {{end}}
+</section>
+{{if .Dismissed}}<p class="muted">{{.Dismissed}} vaga(s) descartada(s) fora do quadro.</p>{{end}}
+
+<section class="cols">
+  <div>
+    <h2>Funil</h2>
+    {{with .Funnel}}
+    <table>
+      <tbody>
+        <tr><th>Total no pipeline</th><td class="num">{{.Total}}</td></tr>
+        <tr><th>Salvas</th><td class="num">{{.Saved}}</td></tr>
+        <tr><th>Aplicadas</th><td class="num">{{.Applied}}</td></tr>
+        <tr><th>Triagem</th><td class="num">{{.Screening}}</td></tr>
+        <tr><th>Entrevistas</th><td class="num">{{.Interviewing}}</td></tr>
+        <tr><th>Ofertas</th><td class="num">{{.Offer}}</td></tr>
+        <tr><th>Aceitas</th><td class="num">{{.Accepted}}</td></tr>
+        <tr><th>Rejeitadas / desistências / recusadas</th><td class="num">{{.Rejected}} / {{.Withdrawn}} / {{.Declined}}</td></tr>
+        <tr><th>Taxa de resposta</th><td class="num"><strong>{{pct .ResponseRate}}</strong></td></tr>
+      </tbody>
+    </table>
+    <h3>Conversão entre etapas</h3>
+    <ul>{{range .Conversion}}<li>{{stateLabel .From}} → {{stateLabel .To}}: <span class="num">{{pct .Rate}}</span></li>{{end}}</ul>
+    {{end}}
+    {{if .HasMedian}}<p>Tempo mediano entre a vaga aparecer e você aplicar: <strong>{{durDays .MedianApply}}</strong>.</p>{{end}}
+  </div>
+  <div>
+    <h2>Lacunas</h2>
+    {{if .Gaps}}
+    <p class="muted">Skills exigidas nas {{.GapJobs}} vaga(s) salvas ou em processo.</p>
+    <ul class="gaps">
+    {{range .Gaps}}<li class="{{if .Gap}}gap{{end}}"><strong>{{.Skill}}</strong> aparece em {{pct .Share}} e você está em nível {{.Level}}.</li>{{end}}
+    </ul>
+    {{else}}<p class="muted">Salve vagas para ver quais skills aparecem mais nelas.</p>{{end}}
+  </div>
+</section>
+{{end}}
