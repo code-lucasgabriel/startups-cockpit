@@ -18,7 +18,8 @@ type Skill struct {
 
 // Profile is the structured profile that drives the score.
 type Profile struct {
-	Name     string `yaml:"name"`
+	Name     string            `yaml:"name"`
+	Links    map[string]string `yaml:"links"` // e.g. linkedin, github, cv, portfolio
 	Location struct {
 		Country        string  `yaml:"country"`
 		Timezone       string  `yaml:"timezone"`

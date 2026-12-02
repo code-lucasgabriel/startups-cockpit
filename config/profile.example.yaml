@@ -1,4 +1,7 @@
 name: "Seu Nome"
+links:
+  linkedin: https://www.linkedin.com/in/seu-perfil
+  github: https://github.com/seu-usuario
 location:
   country: BR
   timezone: America/Sao_Paulo

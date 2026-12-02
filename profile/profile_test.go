@@ -16,6 +16,9 @@ func TestLoadExampleProfile(t *testing.T) {
 	if p.Seniority.Current != model.SeniorityJunior {
 		t.Errorf("current = %q", p.Seniority.Current)
 	}
+	if p.Links["github"] == "" {
+		t.Error("links not parsed")
+	}
 	if got := p.SkillLevel("go"); got != 3 {
 		t.Errorf("go level = %d", got)
 	}
