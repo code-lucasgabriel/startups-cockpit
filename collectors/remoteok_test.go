@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/code-lucasgabriel/startups-cockpit/dictionaries"
+	"github.com/code-lucasgabriel/startups-cockpit/normalize"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
@@ -41,7 +43,7 @@ func TestRemoteOKFetch(t *testing.T) {
 			want: map[string]any{
 				"Source": "remoteok", "ExternalID": "1092345", "Company": "Zeta Systems", "CompanySlug": "zeta-systems",
 				"Title": "Senior Golang Engineer", "URL": "https://remoteOK.com/remote-jobs/remote-senior-golang-engineer-zeta-1092345",
-				"Location": "LATAM", "Remote": true, "SalaryMin": 70000.0, "SalaryMax": 100000.0, "SalaryCurr": "USD", "SalaryPeriod": "year",
+				"Location": "LATAM", "Remote": true, "SalaryMin": 70000.0, "SalaryMax": 100000.0, "SalaryCurr": "", "SalaryPeriod": "",
 				"Description": "Zeta builds observability tools.\n\nApply now!",
 			},
 			tags: []string{"golang", "backend", "senior"},
@@ -66,6 +68,43 @@ func TestRemoteOKFetch(t *testing.T) {
 				t.Errorf("tags=%v extra=%v at=%v", j.Tags, j.Extra, j.PostedAt)
 			}
 		})
+	}
+}
+
+// The RemoteOK API has salary_min and salary_max but no currency or period,
+// and the live feed carries amounts in the poster's own money: 3,000,000 to
+// 5,000,000 for an Asia job, a European job in euros. The collector used to
+// label them all USD per year, which hid the currency written in the text.
+func TestRemoteOKSalaryCurrencyUnknown(t *testing.T) {
+	srv, _ := boardServer(t, map[string]string{"/api": "remoteok/salaries.json"})
+	r := &RemoteOK{Client: testClient(), BaseURL: srv.URL}
+	jobs, err := r.Fetch(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(jobs) != 3 {
+		t.Fatalf("jobs = %d, want 3", len(jobs))
+	}
+	for _, j := range jobs {
+		if j.SalaryMin == 0 || j.SalaryCurr != "" || j.SalaryPeriod != "" {
+			t.Errorf("%s: min=%v curr=%q period=%q, want the amounts with no currency or period",
+				j.Title, j.SalaryMin, j.SalaryCurr, j.SalaryPeriod)
+		}
+	}
+
+	n := normalize.New(dictionaries.MustLoad(), profile.DefaultConfig())
+	now := time.Now()
+	us := n.Normalize(jobs[0], nil, now)
+	if us.Currency != "USD" || us.SalaryMinUSDYear != 216000 || us.SalaryMaxUSDYear != 247650 {
+		t.Errorf("US job: %s %d-%d, want USD 216000-247650", us.Currency, us.SalaryMinUSDYear, us.SalaryMaxUSDYear)
+	}
+	asia := n.Normalize(jobs[1], nil, now)
+	if asia.SalaryMinUSDYear != 0 || asia.SalaryMaxUSDYear != 0 {
+		t.Errorf("Asia job: %d-%d, want no USD salary", asia.SalaryMinUSDYear, asia.SalaryMaxUSDYear)
+	}
+	eu := n.Normalize(jobs[2], nil, now)
+	if eu.Currency != "EUR" || eu.SalaryMinUSDYear <= 70000 {
+		t.Errorf("EU job: %s %d-%d, want EUR converted to more than 70000 USD", eu.Currency, eu.SalaryMinUSDYear, eu.SalaryMaxUSDYear)
 	}
 }
 

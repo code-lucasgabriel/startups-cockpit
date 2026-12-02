@@ -206,6 +206,109 @@ func TestParseHNHeader(t *testing.T) {
 	}
 }
 
+// Headers from the December 2026 thread. The order of the segments varies,
+// and the parser used to take the first plain segment as the role, so a
+// city ended up as the title and the role as the location.
+func TestParseHNHeaderClassifiesSegments(t *testing.T) {
+	tests := []struct {
+		in       string
+		company  string
+		role     string
+		location string
+		remote   bool
+	}{
+		{
+			in:      "Qualcomm | Canada | Full Time | Engineer | Remote(Canada)| QEMU",
+			company: "Qualcomm", role: "Engineer", location: "Canada | Remote(Canada)", remote: true,
+		},
+		{
+			in:      "Enthought | Tokyo, Japan | Senior Infrastructure Engineer | Salary: ¥10M to ¥14M per year | Full-time | HYBRID | https://careers.enthought.com/jobs/senior-infrastructure-eng...",
+			company: "Enthought", role: "Senior Infrastructure Engineer", location: "Tokyo, Japan | HYBRID",
+		},
+		{
+			in:      "Uncountable | NY, SF, London (UK) & Toronto (CA) (In-Person) | Full-Stack Engineering",
+			company: "Uncountable", role: "Full-Stack Engineering", location: "NY, SF, London (UK) & Toronto (CA) (In-Person)",
+		},
+		{
+			in:      "Prior Labs | Berlin / Freiburg / NYC | ONSITE | Full-time | Multiple Roles | Prior Labs",
+			company: "Prior Labs", role: "Multiple Roles", location: "Berlin / Freiburg / NYC | ONSITE",
+		},
+		{
+			in:      "Shepherd (Series B) | ONSITE | San Francisco, CA & New York City, NY",
+			company: "Shepherd (Series B)", location: "ONSITE | San Francisco, CA & New York City, NY",
+		},
+		{
+			in:      "Eagle | NYC | ONSITE | Full-time | $200K-$300K + equity",
+			company: "Eagle", location: "NYC | ONSITE",
+		},
+		{
+			in:      "SwingVision | Berkeley, CA | Full time + Internships",
+			company: "SwingVision", location: "Berkeley, CA",
+		},
+		{
+			in:      "Middesk | Full-time | NYC / SF | Hybrid | https://www.middesk.com/",
+			company: "Middesk", location: "NYC / SF | Hybrid",
+		},
+		{
+			in:      "FUTO | https://futo.tech/ | Austin, TX | REMOTE(Worldwide) or ONSITE | Full Time",
+			company: "FUTO", location: "Austin, TX | REMOTE(Worldwide) or ONSITE", remote: true,
+		},
+		{
+			in:      "Beacon AI | 3 days hybrid in San Carlos, CA | Apply: https://beaconai.co/careers",
+			company: "Beacon AI", location: "3 days hybrid in San Carlos, CA",
+		},
+		{
+			in:      "Small company | Seattle, LA | REMOTE (US) | $100-120k; will consider half-time",
+			company: "Small company", location: "Seattle, LA | REMOTE (US)", remote: true,
+		},
+		{
+			in:      "Namespace | San Francisco, CA / New York, NY / Zurich, Switzerland / Germany / United Kingdom | Full-time | REMOTE or HYBRID (Switzerland) | https://namespace.so",
+			company: "Namespace", location: "San Francisco, CA / New York, NY / Zurich, Switzerland / Germany / United Kingdom | REMOTE or HYBRID (Switzerland)", remote: true,
+		},
+		{
+			in:      "Lyra | Full-Time | Applied AI Engineer | Hybrid Remote/SF (US Citizenship Required) | Building the AI that builds satellites.",
+			company: "Lyra", role: "Applied AI Engineer", location: "Hybrid Remote/SF (US Citizenship Required)", remote: true,
+		},
+		{
+			in:      "InterviewSparrow | Staff Software Engineer (MERN + LangChain) | REMOTE (India) | Full-time | ₹45-65 LPA",
+			company: "InterviewSparrow", role: "Staff Software Engineer (MERN + LangChain)", location: "REMOTE (India)", remote: true,
+		},
+		{
+			in:      "Mary & Pip | Full-Stack Software Engineer | REMOTE US | Nodejs, React Native, AWS, Postgres SQL, Plaid, Alpaca, Clerk integrations",
+			company: "Mary & Pip", role: "Full-Stack Software Engineer", location: "REMOTE US", remote: true,
+		},
+		{
+			in:      "ML6 | Senior AI Engineer | Python, TensorFlow, PyTorch, GCP, AWS, Azure | Full-time | Amsterdam, Berlin, Munich, Eindhoven, Ghent (EU) On-site/hybrid",
+			company: "ML6", role: "Senior AI Engineer", location: "Amsterdam, Berlin, Munich, Eindhoven, Ghent (EU) On-site/hybrid",
+		},
+		{
+			in:      "Tasig | Founding engineer, as an owner | REMOTE (US; East Coast time preferred) | Starting when our first funding closes, likely 2027",
+			company: "Tasig", role: "Founding engineer, as an owner", location: "REMOTE (US; East Coast time preferred)", remote: true,
+		},
+		{
+			in:      "Distru (https://www.distru.com) | AI Product Engineer | AI Product Manager | VP of Product (AI focus) | REMOTE (Americas & Europe) | Full-Time",
+			company: "Distru (https://www.distru.com)", role: "AI Product Engineer", location: "REMOTE (Americas & Europe)", remote: true,
+		},
+		{
+			in:      "Sustaind | LegalTech | Bielefeld | Remote",
+			company: "Sustaind", role: "LegalTech", location: "Bielefeld | Remote", remote: true,
+		},
+		{
+			in:      "ClearWatt | Product Engineer | London, UK | ONSITE (in person, not remote) | Full-time | £40k–£60k",
+			company: "ClearWatt", role: "Product Engineer", location: "London, UK | ONSITE (in person, not remote)",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.company, func(t *testing.T) {
+			c, r, l, rem, ok := ParseHNHeader(tt.in)
+			if !ok || c != tt.company || r != tt.role || l != tt.location || rem != tt.remote {
+				t.Errorf("got (%q, %q, %q, %v, %v)\nwant (%q, %q, %q, %v, true)",
+					c, r, l, rem, ok, tt.company, tt.role, tt.location, tt.remote)
+			}
+		})
+	}
+}
+
 func TestHNSalary(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"Acme | Eng | Remote | $150k-$180k + equity", "$150k-$180k + equity"},
@@ -215,6 +318,8 @@ func TestHNSalary(t *testing.T) {
 		{"Acme | Eng | Remote | https://acme.example.com/usd", ""},
 		{"$100k Corp | Eng | Remote", ""},
 		{"Acme | Eng | Remote", ""},
+		{"InterviewSparrow | Staff Engineer | REMOTE (India) | Full-time | ₹45-65 LPA", "₹45-65 LPA"},
+		{"Enthought | Tokyo, Japan | Engineer | ¥10M to ¥14M per year", "¥10M to ¥14M per year"},
 	}
 	for _, tt := range tests {
 		if got := hnSalary(tt.in); got != tt.want {

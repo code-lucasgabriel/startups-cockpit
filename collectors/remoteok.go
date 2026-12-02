@@ -83,9 +83,13 @@ func mapRemoteOK(j remoteOKJob) model.RawJob {
 		PostedAt:    boardParseTime(j.Date),
 		Extra:       map[string]string{"attribution": "Remote OK"},
 	}
+	// The API has no currency or period field, and the amounts are not
+	// always yearly USD: imported listings keep the poster's own money
+	// (3,000,000-5,000,000 for an Asia job, euros for a European one). Both
+	// stay empty so normalize reads the currency from the description and
+	// infers the period from the amount.
 	if j.SalaryMin > 0 || j.SalaryMax > 0 {
 		r.SalaryMin, r.SalaryMax = j.SalaryMin, j.SalaryMax
-		r.SalaryCurr, r.SalaryPeriod = "USD", "year"
 	}
 	if j.Slug != "" {
 		r.Extra["slug"] = j.Slug

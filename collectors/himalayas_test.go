@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/code-lucasgabriel/startups-cockpit/dictionaries"
+	"github.com/code-lucasgabriel/startups-cockpit/normalize"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
@@ -267,5 +269,51 @@ func TestHimalayasStopsWhenPageRepeats(t *testing.T) {
 	}
 	if len(seen()) != 2 {
 		t.Errorf("requests = %v, want stop after the repeated page", seen())
+	}
+}
+
+// Himalayas sends the pay period in salaryPeriod (annual, monthly, hourly)
+// and may send a null currency. The collector used to label every amount as
+// yearly, so a 22,000-26,000 USD monthly contract became a 26k yearly pay.
+func TestHimalayasSalaryPeriodAndCurrency(t *testing.T) {
+	srv, _ := boardServer(t, map[string]string{"/jobs/api/search": "himalayas/periods.json"})
+	h := &Himalayas{Client: testClient(), BaseURL: srv.URL, Country: "BR", MaxPages: 1}
+	jobs, err := h.Fetch(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct{ title, curr, period string }{
+		{"Oncologist", "USD", "hour"},
+		{"Fan Chat Specialist — Creator Subscription Platforms (18+)", "USD", "month"},
+		{"Estágio em Recrutamento e Seleção", "BRL", "month"},
+		{"Staff Software Engineer", "USD", "month"},
+		{"Backend Engineer", "", "year"}, // null currency: normalize reads it from the text
+	}
+	if len(jobs) != len(want) {
+		t.Fatalf("jobs = %d, want %d", len(jobs), len(want))
+	}
+	for i, w := range want {
+		boardCheck(t, jobs[i], map[string]any{"Title": w.title, "SalaryCurr": w.curr, "SalaryPeriod": w.period})
+	}
+
+	n := normalize.New(dictionaries.MustLoad(), profile.DefaultConfig())
+	staff := n.Normalize(jobs[3], nil, time.Now())
+	if staff.SalaryMinUSDYear != 264000 || staff.SalaryMaxUSDYear != 312000 {
+		t.Errorf("monthly USD pay = %d-%d a year, want 264000-312000", staff.SalaryMinUSDYear, staff.SalaryMaxUSDYear)
+	}
+	eur := n.Normalize(jobs[4], nil, time.Now())
+	if eur.Currency != "EUR" {
+		t.Errorf("currency = %q, want EUR read from the description", eur.Currency)
+	}
+}
+
+func TestHimalayasPeriod(t *testing.T) {
+	for in, want := range map[string]string{
+		"annual": "year", "Yearly": "year", "monthly": "month", "HOURLY": "hour",
+		"weekly": "", "daily": "", "": "",
+	} {
+		if got := himalayasPeriod(in); got != want {
+			t.Errorf("himalayasPeriod(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

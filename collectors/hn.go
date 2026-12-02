@@ -8,10 +8,13 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
+	"github.com/code-lucasgabriel/startups-cockpit/dictionaries"
 	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/normalize"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
@@ -153,7 +156,7 @@ var (
 	reHNRemote    = regexp.MustCompile(`(?i)\bremote\b`)
 	reHNNoRemote  = regexp.MustCompile(`(?i)\b(no|not|non)[\s-]+remote\b`)
 	reHNOnsite    = regexp.MustCompile(`(?i)\b(on[\s-]?site|onsite|in[\s-]office|hybrid)\b`)
-	reHNSalary    = regexp.MustCompile(`(?i)([$€£]\s?\d|R\$\s?\d|\d\s?k\b|\b(usd|eur|gbp|brl|cad)\b|\bsalary\b|\bcompensation\b|/\s?(yr|year|hr|hour)\b|\bper (year|hour|month)\b)`)
+	reHNSalary    = regexp.MustCompile(`(?i)([$€£₹¥]\s?\d|R\$\s?\d|\d\s?k\b|\b(usd|eur|gbp|brl|cad|inr|jpy)\b|\b(lpa|ctc)\b|\bsalary\b|\bcompensation\b|/\s?(yr|year|hr|hour)\b|\bper (year|hour|month)\b)`)
 	reHNURL       = regexp.MustCompile(`(?i)^(https?://|www\.)\S+$|^\S+\.(com|io|ai|co|dev|org|net|app|xyz|so|tech)(/\S*)?$`)
 	reHNJobType   = regexp.MustCompile(`(?i)^(full[\s-]?time|part[\s-]?time|contract(or)?|freelance|intern(ship)?s?|ft|pt|permanent|temporary|full[\s-]?time,? .*|(full|part)[\s-]?time\s*(/|&|and|,)\s*.*)$`)
 	reHNVisa      = regexp.MustCompile(`(?i)\bvisa\b`)
@@ -164,7 +167,7 @@ var (
 // closing brackets (e.g. "REMOTE (US only)").
 func hnTrim(s string) string {
 	s = strings.TrimFunc(s, func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != ')' && r != ']' && r != '$' && r != '€' && r != '£'
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != ')' && r != ']' && r != '$' && r != '€' && r != '£' && r != '₹' && r != '¥'
 	})
 	// Drop emojis and other symbols inside, then collapse spaces.
 	s = strings.Map(func(r rune) rune {
@@ -176,16 +179,92 @@ func hnTrim(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
-func hnIsLocation(seg string) bool {
-	return reHNRemote.MatchString(seg) || reHNOnsite.MatchString(seg)
+// hnSegment is what one pipe-separated piece of a header holds.
+type hnSegment int
+
+const (
+	hnSkip    hnSegment = iota // empty, salary, URL, job type, visa
+	hnWorkset                  // remote / onsite / hybrid flag, maybe with a place
+	hnRole                     // a job title or a list of roles
+	hnPlace                    // a city, country or region
+	hnOther                    // anything else: a tagline, a stack, a city we do not know
+)
+
+// reHNRoleWord catches titles that normalize.IsEngineeringRole leaves out
+// on purpose (manager, designer, intern...) and the "Multiple roles" style.
+var reHNRoleWord = regexp.MustCompile(`(?i)\b(engineer(s|ing)?|developers?|devs?|programmers?|designers?|managers?|director|head of|leads?|scientists?|researchers?|research|analysts?|architects?|interns?|internships?|cto|ceo|cfo|coo|vp|founders?|co-?founders?|founding|roles?|positions?|openings?|sre|swe|sde|devops|specialists?|consultants?|administrators?|sysadmins?|technicians?|recruiters?|marketers?|writers?|staff|principal|hackers?|generalists?|account executives?|ml|ai|frontend|backend|full[- ]?stack|mobile|qa|ops)\b`)
+
+// reHNCityState matches "Berkeley, CA" and "Dayton, OH": a capitalised place
+// followed by a two-letter state or province code.
+var reHNCityState = regexp.MustCompile(`\b[A-Z][a-zA-Z.'-]+(?:\s[A-Z][a-zA-Z.'-]+)*,\s*[A-Z]{2}\b`)
+
+// reHNURLIn finds a URL inside a segment ("Apply: https://...").
+var reHNURLIn = regexp.MustCompile(`(?i)https?://\S+`)
+
+// hnPlaces is the place half of the location dictionary: every pattern that
+// names a country, region or city, whether or not Brazil can apply.
+var hnPlaces = sync.OnceValue(func() []*regexp.Regexp {
+	l := dictionaries.MustLoad().Locations
+	var out []*regexp.Regexp
+	for _, re := range []*regexp.Regexp{l.Yes, l.YesLocation, l.No, l.NoLocation} {
+		if re != nil {
+			out = append(out, re)
+		}
+	}
+	return out
+})
+
+func hnIsPlace(seg string) bool {
+	if reHNCityState.MatchString(seg) {
+		return true
+	}
+	for _, re := range hnPlaces() {
+		if re.MatchString(seg) {
+			return true
+		}
+	}
+	return false
 }
 
-// ParseHNHeader parses the first line of a "Who is hiring?" comment in the
-// usual "Company | Role | Location | ..." form. Segments are classified:
-// those mentioning remote/onsite/hybrid are the location, salary, URL,
-// job-type and visa segments are ignored, the first remaining segment is
-// the role and the second one (usually a city) is prepended to the
-// location.
+// hnIsLink reports a bare URL or a URL with a short label ("Apply: <url>").
+func hnIsLink(seg string) bool {
+	if reHNURL.MatchString(seg) {
+		return true
+	}
+	return reHNURLIn.MatchString(seg) && len(strings.Fields(reHNURLIn.ReplaceAllString(seg, ""))) <= 2
+}
+
+// hnClassify says what one header segment holds. The checks run from the
+// most to the least certain: a remote/onsite word wins over everything, so
+// "Remote (US)" is a location and never a title.
+func hnClassify(seg string) hnSegment {
+	switch {
+	case seg == "":
+		return hnSkip
+	case reHNRemote.MatchString(seg) || reHNOnsite.MatchString(seg):
+		return hnWorkset
+	case reHNSalary.MatchString(seg), hnIsLink(seg), reHNJobType.MatchString(seg), reHNVisa.MatchString(seg):
+		return hnSkip
+	case normalize.IsEngineeringRole(seg) || reHNRoleWord.MatchString(seg):
+		return hnRole
+	case hnIsPlace(seg):
+		return hnPlace
+	}
+	return hnOther
+}
+
+// ParseHNHeader parses the first line of a "Who is hiring?" comment, a
+// "Company | Role | Location | REMOTE | $salary | url" header whose order
+// after the company varies from post to post. Each segment is classified by
+// what it holds, not by where it is:
+//
+//   - remote/onsite/hybrid segments and places (from the locations
+//     dictionary, or "City, ST") form the location, in header order;
+//   - the first role-like segment is the role;
+//   - salary, URL, job-type and visa segments are ignored;
+//   - an unclassified segment fills the role when no role was found, and
+//     the next one is taken as an unknown city when no place was named.
+//
 // A "(YC W21)" suffix is removed from the company. ok is false when the
 // line has no "|" or the company is empty.
 func ParseHNHeader(text string) (company, role, location string, remote bool, ok bool) {
@@ -198,23 +277,41 @@ func ParseHNHeader(text string) (company, role, location string, remote bool, ok
 	if company == "" || len(company) > 100 {
 		return "", "", "", false, false
 	}
-	var locs, other []string
+	type item struct {
+		seg  string
+		kind hnSegment
+	}
+	var items []item
+	hasPlace := false
 	for _, p := range parts[1:] {
 		seg := hnTrim(p)
-		switch {
-		case seg == "":
-		case hnIsLocation(seg):
-			locs = append(locs, seg)
-		case reHNSalary.MatchString(seg), reHNURL.MatchString(seg), reHNJobType.MatchString(seg), reHNVisa.MatchString(seg):
-		default:
-			other = append(other, seg)
+		kind := hnClassify(seg)
+		if kind == hnSkip {
+			continue
 		}
+		if kind == hnRole && role == "" {
+			role = seg
+		}
+		if kind == hnPlace || kind == hnWorkset && hnIsPlace(seg) {
+			hasPlace = true
+		}
+		items = append(items, item{seg, kind})
 	}
-	if len(other) > 0 {
-		role = other[0]
-	}
-	if len(other) > 1 {
-		locs = append([]string{other[1]}, locs...)
+	var locs []string
+	roleFromOther := role == ""
+	for _, it := range items {
+		switch it.kind {
+		case hnPlace, hnWorkset:
+			locs = append(locs, it.seg)
+		case hnOther:
+			switch {
+			case roleFromOther:
+				role, roleFromOther = it.seg, false
+			case !hasPlace:
+				locs = append(locs, it.seg) // a city the dictionary does not know
+				hasPlace = true
+			}
+		}
 	}
 	location = strings.Join(locs, " | ")
 	for _, l := range locs {
