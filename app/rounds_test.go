@@ -68,7 +68,7 @@ func TestCollectRounds(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := rep.Sources[0]
-	if r.Err != nil || r.Found != 2 || r.New != 2 || r.Companies != 2 || r.Detected != 1 {
+	if r.Err != nil || r.Found != 2 || r.Startups != 2 || r.New != 0 || r.Companies != 2 || r.Detected != 1 {
 		t.Fatalf("report = %+v", r)
 	}
 	v, err := a.Store.GetStartup("vereda")
@@ -101,7 +101,7 @@ func TestCollectRounds(t *testing.T) {
 
 	// A second run finds nothing new and reads no site again (all fresh).
 	rep, err = a.Collect(context.Background(), RoundsSource)
-	if err != nil || rep.Sources[0].New != 0 || rep.Sources[0].Companies != 0 {
+	if err != nil || rep.Sources[0].Startups != 0 || rep.Sources[0].Companies != 0 {
 		t.Errorf("second run = %+v %v", rep.Sources, err)
 	}
 	if !isKnownSource(RoundsSource) || !strings.Contains(strings.Join(KnownSources(), ","), RoundsSource) {

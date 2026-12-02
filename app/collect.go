@@ -29,6 +29,7 @@ type SourceReport struct {
 	Gone       int // jobs of this source marked gone
 	Companies  int // discoverers: companies discovered
 	Detected   int // discoverers: companies whose ATS was detected now
+	Startups   int // rounds: startups seen for the first time
 	Err        error
 }
 
@@ -47,6 +48,16 @@ func (r CollectReport) Failed() []SourceReport {
 		}
 	}
 	return out
+}
+
+// NewStartups is the number of startups with a recent round seen for the
+// first time.
+func (r CollectReport) NewStartups() int {
+	n := 0
+	for _, s := range r.Sources {
+		n += s.Startups
+	}
+	return n
 }
 
 // NewJobs is the number of jobs stored for the first time.

@@ -133,11 +133,14 @@ func skillName(s string) string {
 		"aws": "AWS", "gcp": "GCP", "azure": "Azure", "postgres": "PostgreSQL", "postgresql": "PostgreSQL", "sql": "SQL",
 		"docker": "Docker", "terraform": "Terraform", "rust": "Rust", "ruby": "Ruby", "rails": "Rails", "c#": "C#",
 		"swift": "Swift", "kafka": "Kafka", "redis": "Redis", "graphql": "GraphQL", "php": "PHP", "scala": "Scala",
+		"datadog": "Datadog", "flux": "Flux", "grpc": "gRPC", "argocd": "Argo CD", "helm": "Helm", "linux": "Linux",
+		"prometheus": "Prometheus", "grafana": "Grafana", "elixir": "Elixir", "django": "Django", "fastapi": "FastAPI",
+		"nextjs": "Next.js", "vue": "Vue", "angular": "Angular", "flutter": "Flutter", "spark": "Spark", "dbt": "dbt",
 	}
 	if v, ok := known[strings.ToLower(s)]; ok {
 		return v
 	}
-	return s
+	return strings.ReplaceAll(s, "-", " ") // "distributed-systems" → "distributed systems"
 }
 
 func yearsPT(y float64) string {

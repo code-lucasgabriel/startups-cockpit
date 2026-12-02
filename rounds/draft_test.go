@@ -30,6 +30,10 @@ func TestDraft(t *testing.T) {
 			t.Errorf("body lacks %q:\n%s", want, body)
 		}
 	}
+	_, body2 := Draft(st, &profile.Profile{Skills: map[string]profile.Skill{"distributed-systems": {Level: 3}, "datadog": {Level: 2}}})
+	if !strings.Contains(body2, "principalmente com distributed systems e Datadog.") {
+		t.Errorf("skill names:\n%s", body2)
+	}
 	if strings.Contains(body, "React") {
 		t.Error("level-1 skills are not highlighted")
 	}

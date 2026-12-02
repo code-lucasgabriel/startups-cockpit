@@ -72,6 +72,9 @@ func printCollect(w io.Writer, rep app.CollectReport) {
 	}
 	tw.Flush()
 	fmt.Fprintf(w, "\n%d vagas novas, %d vagas com score recalculado.\n", rep.NewJobs(), rep.Rescored)
+	if n := rep.NewStartups(); n > 0 {
+		fmt.Fprintf(w, "%d startups novas com rodada recente: veja a página Startups.\n", n)
+	}
 	if f := rep.Failed(); len(f) > 0 {
 		fmt.Fprintf(w, "%d fonte(s) com erro: veja `cockpit health`.\n", len(f))
 	}

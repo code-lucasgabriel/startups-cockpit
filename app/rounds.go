@@ -83,7 +83,7 @@ func (a *App) collectRounds(ctx context.Context, src profile.Source) (SourceRepo
 			return rep, err
 		}
 		if isNew {
-			rep.New++
+			rep.Startups++
 		}
 	}
 	limit := DefaultCheckLimit
