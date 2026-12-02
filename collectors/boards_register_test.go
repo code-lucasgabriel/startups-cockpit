@@ -1,6 +1,7 @@
 package collectors
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
@@ -21,10 +22,10 @@ func TestAllSourcesRegistered(t *testing.T) {
 }
 
 func TestBuildDiscoverer(t *testing.T) {
-	if !IsDiscoverer("yc") || IsDiscoverer("greenhouse") {
+	if !IsDiscoverer("yc") || !IsDiscoverer("a16z") || IsDiscoverer("greenhouse") {
 		t.Fatal("IsDiscoverer wrong")
 	}
-	if got := DiscovererNames(); len(got) != 1 || got[0] != "yc" {
+	if got := DiscovererNames(); !slices.Equal(got, []string{"a16z", "yc"}) {
 		t.Errorf("DiscovererNames = %v", got)
 	}
 	d, err := BuildDiscoverer(profile.Source{Name: "yc"}, testClient())

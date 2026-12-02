@@ -29,6 +29,25 @@ fx:
 # verificados em dezembro de 2026; um slug que some vira erro só daquela
 # empresa em `cockpit health`, sem derrubar as outras.
 sources:
+  # Descoberta de empresas: estas fontes listam empresas, não vagas. O
+  # cockpit detecta o ATS de cada uma (Greenhouse, Lever ou Ashby) e as
+  # fontes acima passam a coletar as vagas delas. detect_limit: quantas
+  # empresas sem ATS conhecido testar por rodada.
+  # YC: só empresas contratando, remotas de verdade ou com time na LATAM.
+  - name: yc
+    enabled: true
+    every: 168h
+    params:
+      region: fully remote,latin america,brazil
+      detect_limit: "100"
+  # Portfólio da a16z (jobs.a16z.com). Fica de fora Bio + Health e American
+  # Dynamism (defesa, quase sempre exige cidadania americana).
+  - name: a16z
+    enabled: true
+    every: 168h
+    params:
+      market: enterprise,infra,fintech,consumer,frontier,games,clf
+      detect_limit: "150"
   # Empresas com vagas no Brasil/LATAM ou remotas nas Américas.
   - name: greenhouse
     enabled: true

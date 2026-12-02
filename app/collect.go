@@ -168,7 +168,7 @@ func (a *App) Discover(ctx context.Context) (CollectReport, error) {
 		}
 	}
 	if len(names) == 0 {
-		names = collectors.DiscovererNames()
+		names = []string{"yc"}
 	}
 	return a.Collect(ctx, names...)
 }

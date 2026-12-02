@@ -55,6 +55,7 @@ O `config.example.yaml` já vem com uma seleção voltada para quem mora no Bras
 | `hn` | — | `story_id` | Thread mensal "Who is Hiring?" do Hacker News. |
 | `gupy` | termos de busca | `remote_only`, `max_pages` | Portal da Gupy (busca do portal, `portal.gupy.io`), só vagas remotas por padrão. |
 | `yc` | — | `stage`, `industry`, `region` | Descobre empresas do YC (`cockpit discover`) e detecta o ATS delas. |
+| `a16z` | — | `market`, `min_jobs`, `detect_limit` | Descobre empresas do portfólio da a16z (jobs.a16z.com) e detecta o ATS delas. |
 
 Um slug que deixa de existir vira erro só daquela empresa em `cockpit health`; as outras continuam sendo coletadas.
 

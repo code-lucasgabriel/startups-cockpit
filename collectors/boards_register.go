@@ -22,7 +22,8 @@ func init() {
 // discoverers maps a source name to a Discoverer constructor. Discoverers find
 // companies instead of jobs (e.g. the YC directory).
 var discoverers = map[string]func(profile.Source, *Client) (Discoverer, error){
-	"yc": NewYC,
+	"yc":   NewYC,
+	"a16z": NewA16Z,
 }
 
 // IsDiscoverer reports whether name is a company-discovery source.

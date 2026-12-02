@@ -85,7 +85,7 @@ func init() {
 		{"init", "", "cria config.yaml e profile.yaml a partir dos exemplos", cmdInit},
 		{"score", "[-json] <job.json>", "calcula fit, prontidão e decisão de uma vaga em JSON", cmdScore},
 		{"collect", "[fontes...]", "coleta as fontes habilitadas (ou as citadas) e recalcula scores", cmdCollect},
-		{"discover", "", "descobre empresas (YC) e detecta o ATS delas", cmdDiscover},
+		{"discover", "", "descobre empresas (YC, a16z) e detecta o ATS delas", cmdDiscover},
 		{"rescore", "", "recalcula o score de todas as vagas abertas", cmdRescore},
 		{"renormalize", "", "reaplica as regras às vagas salvas (elegibilidade, salário, família) e recalcula scores", cmdRenormalize},
 		{"run", "", "agendador: coleta cada fonte no seu intervalo e envia o resumo diário", cmdRun},
