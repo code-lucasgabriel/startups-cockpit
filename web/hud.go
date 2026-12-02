@@ -35,6 +35,9 @@ func (s *server) hud() hud {
 		return h
 	}
 	for _, st := range health {
+		if s.sourceDisabled(st.Source) {
+			continue
+		}
 		h.SourcesTotal++
 		if st.Healthy {
 			h.SourcesOK++

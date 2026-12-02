@@ -2,12 +2,15 @@ package web
 
 import (
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"strconv"
 	"testing"
 	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/profile"
 	"github.com/code-lucasgabriel/startups-cockpit/store"
 )
 
@@ -119,4 +122,41 @@ func TestGaugeHelpers(t *testing.T) {
 	if dash(55) != "55 100" || dash(120) != "100 100" {
 		t.Errorf("dash = %q %q", dash(55), dash(120))
 	}
+}
+
+// A source switched off in config.yaml keeps its history on /health but no
+// longer lights the sources alarm.
+func TestDisabledSourceDoesNotAlarm(t *testing.T) {
+	e := newEnv(t)
+	for _, r := range []struct {
+		src   string
+		found int
+		err   error
+	}{{"greenhouse", 10, nil}, {"lever", 0, errors.New("lever plaid: status 404")}} {
+		id, err := e.st.StartRun(r.src, testNow.Add(-time.Hour))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := e.st.FinishRun(id, testNow.Add(-time.Hour+time.Minute), r.found, r.err); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg := e.cfg
+	cfg.Sources = []profile.Source{{Name: "greenhouse", Enabled: true}, {Name: "lever", Enabled: false}}
+	h, err := New(Deps{Store: e.st, Profile: e.prof, Config: cfg, Tracks: e.trk, Now: func() time.Time { return testNow }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s = %d", path, rec.Code)
+		}
+		return rec.Body.String()
+	}
+	body := get("/health")
+	mustContain(t, body, `<tr class="disabled">`, ">desligada<", "lever plaid: status 404")
+	mustNotContain(t, body, `<span class="badge bad">erro</span>`)
+	mustContain(t, get("/"), `class="lamp on" href="/health"`, `<span class="num">1/1</span>`)
 }

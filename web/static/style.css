@@ -159,6 +159,8 @@ tbody tr:hover td { background: rgba(76, 201, 240, .04); }
 tfoot th, tfoot td { border-bottom: 0; background: #0b1012; }
 tr.gap td { background: rgba(255, 181, 71, .07); }
 tr.filtered { opacity: .6; }
+tr.disabled td { color: var(--dim); }
+tr.disabled code { color: var(--dim); }
 td.num, th.num { text-align: right; }
 table.feed td a { color: var(--fg); font-weight: 600; text-decoration: none; }
 table.feed td a:hover { color: var(--cyan); }

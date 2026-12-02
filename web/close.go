@@ -123,9 +123,15 @@ type eligStats struct {
 	UnknownShare     float64
 }
 
+// sourceRow is a source's last runs plus whether config.yaml switched it off.
+type sourceRow struct {
+	store.SourceStatus
+	Disabled bool
+}
+
 type healthPage struct {
 	base
-	Sources []store.SourceStatus
+	Sources []sourceRow
 	Never   []string // enabled sources without any finished run
 	Stats   []eligStats
 }
@@ -136,10 +142,11 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, err)
 		return
 	}
-	p := healthPage{base: s.base("Saúde das fontes", "health"), Sources: src}
+	p := healthPage{base: s.base("Saúde das fontes", "health")}
 	ran := map[string]bool{}
 	for _, st := range src {
 		ran[st.Source] = true
+		p.Sources = append(p.Sources, sourceRow{SourceStatus: st, Disabled: s.sourceDisabled(st.Source)})
 	}
 	for _, cs := range s.d.Config.Sources {
 		if cs.Enabled && !ran[cs.Name] {
@@ -165,4 +172,16 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		p.Stats = append(p.Stats, st)
 	}
 	s.render(w, http.StatusOK, "health", p)
+}
+
+// sourceDisabled reports whether config.yaml lists the source with
+// enabled: false. Its old runs stay visible but no longer count as broken.
+// A source missing from the config is not considered disabled.
+func (s *server) sourceDisabled(name string) bool {
+	for _, cs := range s.d.Config.Sources {
+		if cs.Name == name {
+			return !cs.Enabled
+		}
+	}
+	return false
 }

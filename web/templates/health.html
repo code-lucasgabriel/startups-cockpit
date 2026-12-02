@@ -8,9 +8,9 @@
     <thead><tr><th>Fonte</th><th>Status</th><th>Última execução</th><th>Vagas na última</th><th>Zeros seguidos</th><th>Execuções</th><th>Último erro</th></tr></thead>
     <tbody>
     {{range .Sources}}
-      <tr>
+      <tr{{if .Disabled}} class="disabled"{{end}}>
         <td>{{.Source}}</td>
-        <td>{{if .Healthy}}<span class="badge ok">saudável</span>{{else if .LastError}}<span class="badge bad">erro</span>{{else}}<span class="badge warn">0 vagas</span>{{end}}</td>
+        <td>{{if .Disabled}}<span class="badge" title="enabled: false no config.yaml">desligada</span>{{else if .Healthy}}<span class="badge ok">saudável</span>{{else if .LastError}}<span class="badge bad">erro</span>{{else}}<span class="badge warn">0 vagas</span>{{end}}</td>
         <td class="num">{{datetime .LastFinished}} <small class="muted">({{ago .LastFinished}})</small></td>
         <td class="num">{{.LastFound}}</td>
         <td class="num">{{.ConsecutiveZero}}</td>
@@ -20,7 +20,7 @@
     {{end}}
     </tbody>
   </table>
-  <p class="muted">Uma fonte com várias execuções seguidas sem vagas provavelmente mudou de formato ou de endereço.</p>
+  <p class="muted">Uma fonte com várias execuções seguidas sem vagas provavelmente mudou de formato ou de endereço. Fontes desligadas no config.yaml mostram o histórico, mas não contam como quebradas.</p>
   {{else}}<p class="muted">Nenhuma coleta registrada ainda.</p>{{end}}
   {{if .Never}}<p>Habilitadas no config e nunca executadas: {{join .Never ", "}}.</p>{{end}}
 </section>
