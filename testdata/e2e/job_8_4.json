@@ -1,0 +1,21 @@
+{
+  "id": "ashby:acme:3f2c",
+  "company_id": "acme",
+  "company": "Acme",
+  "title": "Platform Engineer",
+  "url": "https://jobs.ashbyhq.com/acme/3f2c",
+  "family": "platform",
+  "seniority": "mid",
+  "brazil_eligible": "yes",
+  "eligibility_evidence": "Location: Remote (Americas)",
+  "contract_type": "contractor",
+  "currency": "USD",
+  "salary_min_usd_year": 70000,
+  "salary_max_usd_year": 100000,
+  "skills_required": ["go", "kubernetes", "postgresql", "terraform"],
+  "skills_nice": ["kafka", "rust"],
+  "tags": ["early-stage"],
+  "first_seen": "2026-12-01T09:00:00-03:00",
+  "last_seen": "2026-12-02T09:00:00-03:00",
+  "source": "ashby"
+}
