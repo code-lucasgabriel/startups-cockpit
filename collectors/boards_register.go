@@ -16,6 +16,7 @@ func init() {
 	Register("hn", NewHN)
 	Register("github", NewGitHubIssues)
 	Register("gupy", NewGupy)
+	Register("jobicy", NewJobicy)
 }
 
 // discoverers maps a source name to a Discoverer constructor. Discoverers find

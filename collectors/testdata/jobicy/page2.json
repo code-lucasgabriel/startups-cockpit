@@ -1,0 +1,71 @@
+{
+  "apiVersion": "2.4.1",
+  "documentationUrl": "https://jobi.cy/apidocs",
+  "unifiedEndpoint": "https://jobicy.com/api/jobs",
+  "friendlyNotice": "Thanks for using Jobicy API! Please ensure Jobicy is clearly credited with a direct link to the source, and all application buttons redirect to the original job URL provided in this feed. That’s all! You might be building something amazing, we wish you the best of luck!",
+  "jobCount": 2,
+  "lastUpdate": "2026-12-02T14:16:57+00:00",
+  "nextCursor": null,
+  "hasMore": false,
+  "appliedFilters": {
+    "count": 100,
+    "geo": "brazil",
+    "industry": "engineering"
+  },
+  "statusCode": 200,
+  "success": true,
+  "jobs": [
+    {
+      "id": 165201,
+      "url": "https://jobicy.com/jobs/165201-senior-software-engineer-cx-tech",
+      "jobSlug": "165201-senior-software-engineer-cx-tech",
+      "jobTitle": "Senior Software Engineer | CX Tech",
+      "companySlug": "wellhub",
+      "companyName": "Wellhub",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2026/11/86f576549fb3-221.webp",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Part-Time"
+      ],
+      "jobTypeSlugs": [
+        "part-time"
+      ],
+      "jobLevelSlugs": [
+        "senior"
+      ],
+      "jobGeo": "Brazil",
+      "jobLevel": "Senior",
+      "jobExcerpt": "Your wellbeing, our mission. Join a company shaping a healthier world. GET TO KNOW US At Wellhub we're revolutionizing w",
+      "jobDescription": "<p><strong>Your wellbeing, our mission. Join a company shaping a healthier world.</strong></p>\n<p><strong>GET TO KNOW US</strong></p>\n<p>At <a href=\"https://jobicy.com/company/wellhub\" target=\"_blank\" rel=\"noopener\">Wellhub</p>",
+      "pubDate": "2026-12-01T09:49:36+00:00",
+      "expiryDate": "2026-12-31T23:59:59+00:00"
+    },
+    {
+      "id": 158296,
+      "url": "https://jobicy.com/jobs/158296-golang-system-software-engineer-containers-virtualisation",
+      "jobSlug": "158296-golang-system-software-engineer-containers-virtualisation",
+      "jobTitle": "Golang System Software Engineer - Containers / Virtualisation",
+      "companySlug": "canonical-ltd",
+      "companyName": "Canonical",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/b4d068a9-221-1.png",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobTypeSlugs": [
+        "full-time"
+      ],
+      "jobLevelSlugs": [],
+      "jobGeo": "EMEA,  LATAM,  Canada,  USA",
+      "jobLevel": "Any",
+      "jobExcerpt": "Canonical is a leading provider of open source software and operating systems to the global enterprise and technology ma",
+      "jobDescription": "<p>Canonical is a leading provider of open source software &amp; operating systems to the global enterprise.</p>\n<ul><li>Go</li><li>Linux</li></ul>",
+      "pubDate": "2026-12-02T03:15:45+00:00",
+      "expiryDate": "2027-01-02T23:59:59+00:00"
+    }
+  ]
+}

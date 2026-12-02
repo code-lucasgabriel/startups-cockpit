@@ -8,7 +8,7 @@ import (
 
 func TestAllSourcesRegistered(t *testing.T) {
 	c := testClient()
-	for _, name := range []string{"greenhouse", "lever", "ashby", "himalayas", "remotive", "remoteok", "wwr", "hn", "github", "gupy"} {
+	for _, name := range []string{"greenhouse", "lever", "ashby", "himalayas", "remotive", "remoteok", "wwr", "hn", "github", "gupy", "jobicy"} {
 		col, err := Build(profile.Source{Name: name, Slugs: []string{"backend-br/vagas"}}, c)
 		if err != nil {
 			t.Errorf("Build(%q): %v", name, err)
@@ -43,7 +43,7 @@ func TestBoardCollectorsHonorBaseURL(t *testing.T) {
 	src := func(name string) profile.Source {
 		return profile.Source{Name: name, Slugs: []string{"o/r"}, Params: map[string]string{"base_url": " http://mirror.local/ "}}
 	}
-	for _, name := range []string{"himalayas", "remotive", "remoteok", "wwr", "hn", "github", "gupy"} {
+	for _, name := range []string{"himalayas", "remotive", "remoteok", "wwr", "hn", "github", "gupy", "jobicy"} {
 		col, err := Build(src(name), testClient())
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
@@ -76,6 +76,8 @@ func reflectBase(c Collector) string {
 	case *GitHubIssues:
 		return v.BaseURL
 	case *Gupy:
+		return v.BaseURL
+	case *Jobicy:
 		return v.BaseURL
 	}
 	return ""
