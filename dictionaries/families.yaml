@@ -18,6 +18,8 @@ families:
       - '\breliability\b'
       - '\bcloud (engineer|architect|operations)\b'
       - '\bkubernetes\b'
+      - '\bnetwork(s|ing)?\b'
+      - '\bdata cent(er|re)s?\b'
   - family: devtools
     patterns:
       - '\bdeveloper tools?\b'
@@ -55,6 +57,7 @@ families:
       - '\bprotocol\b'
       - '\bsolidity\b'
       - '\bcrypto\b'
+      - '\bstablecoins?\b'
   - family: mobile
     patterns:
       - '\bios\b'
@@ -70,7 +73,7 @@ families:
   # "Member of Technical Staff") are backend unless an earlier rule matched.
   - family: backend
     patterns:
-      - '\bsoftware (engineer|developer|development engineer)\b'
+      - '\bsoftware (engineer(ing)?|developer|development engineer)\b'
       - '\bmember of (the )?technical staff\b'
       - '\bengenheir[oa] de software\b'
       - '\bdesenvolvedor[a]? de software\b'

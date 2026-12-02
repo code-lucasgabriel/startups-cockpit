@@ -44,6 +44,7 @@ var currencyOf = map[string]string{
 	"GBP": "GBP", "£": "GBP",
 	"CA$": "CAD", "C$": "CAD", "CAD": "CAD",
 	"AU$": "AUD", "A$": "AUD", "AUD": "AUD",
+	"₹": "INR",
 }
 
 // hasBRL reports whether text mentions reais.

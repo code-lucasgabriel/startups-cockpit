@@ -174,6 +174,34 @@ func TestNormalizeSalarySources(t *testing.T) {
 			raw:  model.RawJob{Description: "Competitive pay in USD"},
 			min:  0, max: 0, currency: "USD",
 		},
+		// Real cases from boards that label every amount USD per year.
+		{
+			name: "structured INR range sent as USD is dropped",
+			raw:  model.RawJob{SalaryMin: 3_000_000, SalaryMax: 5_000_000, SalaryCurr: "USD", SalaryPeriod: "year"},
+			min:  0, max: 0, currency: "USD",
+		},
+		{
+			name: "structured hourly rate labelled yearly",
+			raw:  model.RawJob{SalaryMin: 40, SalaryMax: 150, SalaryCurr: "USD", SalaryPeriod: "year"},
+			min:  83200, max: 312000, currency: "USD",
+		},
+		{
+			name: "structured monthly BRL labelled yearly",
+			raw:  model.RawJob{SalaryMin: 4500, SalaryMax: 4500, SalaryCurr: "BRL", SalaryPeriod: "year"},
+			min:  10800, max: 10800, currency: "BRL",
+		},
+		{
+			name: "description benefits before the pay range",
+			raw: model.RawJob{Description: "- Professional Development Reimbursement of $2,500 each year\n" +
+				"- $500 stipend for remote office setup in first year + $400 each following year\n" +
+				"- Internet reimbursement up to $75 per month\nCompensation\n$135,000 - $195,000"},
+			min: 135000, max: 195000, currency: "USD",
+		},
+		{
+			name: "description meal voucher is not pay",
+			raw:  model.RawJob{Description: "Benefícios:\n- Vale refeição - R$ 32,94 ;VT e VR no cartão Caju;"},
+			min:  0, max: 0, currency: "BRL",
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

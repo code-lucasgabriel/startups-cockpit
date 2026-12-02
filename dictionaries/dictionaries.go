@@ -49,6 +49,7 @@ type Locations struct {
 	NoLocation     *regexp.Regexp
 	NegatingSuffix *regexp.Regexp
 	RemoteWords    *regexp.Regexp
+	OnsiteWords    *regexp.Regexp
 }
 
 type skillsFile struct {
@@ -72,6 +73,7 @@ type locationsFile struct {
 	NoLocation     []string `yaml:"no_location"`
 	NegatingSuffix string   `yaml:"negating_suffix"`
 	RemoteWords    []string `yaml:"remote_words"`
+	OnsiteWords    []string `yaml:"onsite_words"`
 }
 
 // Load parses the embedded dictionaries.
@@ -166,6 +168,7 @@ func Parse(skillsYAML, familiesYAML, locationsYAML []byte) (*Dicts, error) {
 		{"no", lf.No, &d.Locations.No},
 		{"no_location", lf.NoLocation, &d.Locations.NoLocation},
 		{"remote_words", lf.RemoteWords, &d.Locations.RemoteWords},
+		{"onsite_words", lf.OnsiteWords, &d.Locations.OnsiteWords},
 	}
 	for _, l := range lists {
 		re, err := compile(l.src)

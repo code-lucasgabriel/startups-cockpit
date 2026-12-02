@@ -43,7 +43,7 @@ func (n *Normalizer) Normalize(raw model.RawJob, company *model.Company, now tim
 		name = company.Name
 	}
 
-	elig, evidence := EligibilityWith(n.dicts, raw.Location, raw.Description, raw.Remote)
+	elig, evidence := EligibilityWith(n.dicts, raw.Title, raw.Location, raw.Description, raw.Remote)
 	payText := raw.SalaryText + "\n" + raw.Description
 	required, nice := ExtractSkills(raw.Title+"\n"+raw.Description, n.dicts)
 
@@ -71,15 +71,24 @@ func (n *Normalizer) Normalize(raw model.RawJob, company *model.Company, now tim
 	}
 	if s, ok := n.salary(raw); ok {
 		job.Currency = s.Currency
-		if v, ok := ToUSDYear(s.Min, s.Currency, s.Period, n.cfg); ok {
-			job.SalaryMinUSDYear = v
-		}
-		if v, ok := ToUSDYear(s.Max, s.Currency, s.Period, n.cfg); ok {
-			job.SalaryMaxUSDYear = v
+		lo, okLo := ToUSDYear(s.Min, s.Currency, s.Period, n.cfg)
+		hi, okHi := ToUSDYear(s.Max, s.Currency, s.Period, n.cfg)
+		if okLo && okHi && plausibleUSDYear(lo) && plausibleUSDYear(hi) {
+			job.SalaryMinUSDYear, job.SalaryMaxUSDYear = lo, hi
 		}
 	}
 	return job
 }
+
+// Bounds of a believable yearly pay in USD. Outside them the amount was read
+// in the wrong currency or period (an INR range sent as USD, an hourly rate
+// sent as yearly), and no salary is better than a wrong one.
+const (
+	minUSDYear = 1_000
+	maxUSDYear = 1_500_000
+)
+
+func plausibleUSDYear(v int) bool { return v >= minUSDYear && v <= maxUSDYear }
 
 // salary prefers the source's structured fields, then SalaryText, then the
 // description.
@@ -100,15 +109,17 @@ func (n *Normalizer) salary(raw model.RawJob) (Salary, bool) {
 			s.Currency = "USD"
 		}
 		s.Period = normalizePeriod(raw.SalaryPeriod)
-		if s.Period == "" {
-			s.Period = InferPeriod(s.Max, s.Currency)
+		// Some boards label every amount as yearly: 40 USD or 4,500 BRL a
+		// year is an hourly or monthly figure.
+		if inferred := InferPeriod(s.Max, s.Currency); s.Period == "" || s.Period == PeriodYear && inferred != PeriodYear {
+			s.Period = inferred
 		}
 		return s, true
 	}
 	if s, ok := ParseSalary(raw.SalaryText); ok {
 		return s, true
 	}
-	return ParseSalary(raw.Description)
+	return ParseDescriptionSalary(raw.Description)
 }
 
 // normalizePeriod maps source spellings ("YEAR", "annual", "monthly",

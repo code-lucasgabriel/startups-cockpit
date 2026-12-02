@@ -11,7 +11,7 @@ import (
 // account manager, product manager and so on.
 var (
 	reEngRole = regexp.MustCompile(`(?i)\b(engineer(ing)?|engenheir[oa]|developer|desenvolvedor[a]?|programmer|programador[a]?|sre|devops|devsecops|mlops|swe|sde|architect|arquitet[oa]|member of (the )?technical staff|mts|data scientist|tech lead|technical lead|hacker|coder)\b`)
-	reNonEng  = regexp.MustCompile(`(?i)\b(sales|pre[- ]?sales|account|customer|support|success|solutions?|partner|forward[- ]deployed|field|implementation|professional services|consultant|recruit(er|ing)|talent|marketing|brand|designer|counsel|legal|finance|accountant|product manager|program manager|project manager|business development|operations manager|relations|advocate|evangelist)\b`)
+	reNonEng  = regexp.MustCompile(`(?i)\b(sales|pre[- ]?sales|account|customer|support|success|solutions?|partner|forward[- ]deployed|field|implementation|professional services|consultant|recruit(er|ing)|talent|marketing|designer|counsel|legal|finance|accountant|product manager|program manager|project manager|business development|operations manager|relations|advocate|evangelist|gtm|go[- ]to[- ]market|demo|assistant|compliance|response|data cent(er|re) operations)\b`)
 )
 
 // IsEngineeringRole reports whether a job title is a software engineering

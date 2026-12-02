@@ -30,6 +30,7 @@ func TestLoadEmbedded(t *testing.T) {
 		"exclude": l.Exclude, "yes": l.Yes, "yes_location": l.YesLocation,
 		"yes_description": l.YesDescription, "no": l.No, "no_location": l.NoLocation,
 		"negating_suffix": l.NegatingSuffix, "remote_words": l.RemoteWords,
+		"onsite_words": l.OnsiteWords,
 	} {
 		if re == nil {
 			t.Errorf("locations %s not compiled", name)

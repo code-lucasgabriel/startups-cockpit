@@ -9,6 +9,8 @@ func TestIsEngineeringRole(t *testing.T) {
 		"Engenheiro de Software Pleno", "Desenvolvedora Back-end", "Staff Architect",
 		"Engineering Manager, Dashboard", "Product Security Engineer", "Associate Software Engineer",
 		"Growth Engineer", "Data Scientist",
+		// "Brand" in a team name is not a brand designer.
+		"Engineering Manager, Brand Safety & Verification",
 	}
 	no := []string{
 		"Provider Experience Associate", "Legislative Counsel", "Strategic Growth Executive",
@@ -17,6 +19,12 @@ func TestIsEngineeringRole(t *testing.T) {
 		"Product Manager, Observability", "Senior Brand Designer", "Technical Recruiter",
 		"Senior Technical Account Manager", "Head of Solutions Architecture, EMEA",
 		"Developer Relations", "Developer Advocate",
+		// From real postings: the title borrows "developer", "engineer" or
+		// "architect" for a role that does not build software.
+		"Sr. Director, Developer GTM", "GTM AI Engineer", "Executive Assistant - Developer Platform",
+		"Demo Architect, EMEA", "Compliance Engineer",
+		"Response Engineer - Cloudflare Managed Defense Center (CMDC)",
+		"Data Center Operations Engineer", "Engineering Manager, Data Center Operations",
 	}
 	for _, title := range yes {
 		if !IsEngineeringRole(title) {
