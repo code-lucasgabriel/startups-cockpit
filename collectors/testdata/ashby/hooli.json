@@ -1,0 +1,146 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9",
+      "title": "Staff Data Engineer",
+      "department": "Engineering",
+      "team": "Data Platform",
+      "employmentType": "FullTime",
+      "location": "Remote - Brazil",
+      "secondaryLocations": [
+        {
+          "location": "Remote - Argentina",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Argentina"
+            }
+          }
+        },
+        {
+          "location": "Remote - Brazil",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Brazil"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-11-10T18:30:00.000+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "São Paulo",
+          "addressCountry": "Brazil",
+          "addressLocality": "São Paulo"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/hooli/3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9",
+      "applyUrl": "https://jobs.ashbyhq.com/hooli/3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9/application",
+      "descriptionHtml": "<p>Build our lakehouse.</p>",
+      "descriptionPlain": "Build our lakehouse.\n\nWe use Spark and dbt.",
+      "shouldDisplayCompensationOnJobPostings": true,
+      "compensation": {
+        "compensationTierSummary": "$7K – $9K • Offers Equity",
+        "scrapeableCompensationSalarySummary": "$7K - $9K",
+        "compensationTiers": [
+          {
+            "id": "tier-1",
+            "tierSummary": "$7K – $9K • Offers Equity",
+            "title": "Brazil",
+            "additionalInformation": null,
+            "components": []
+          }
+        ],
+        "summaryComponents": [
+          {
+            "id": "comp-equity",
+            "summary": "Offers Equity",
+            "compensationType": "EquityPercentage",
+            "interval": "NONE",
+            "currencyCode": null,
+            "minValue": null,
+            "maxValue": null
+          },
+          {
+            "id": "comp-salary",
+            "summary": "$7K – $9K",
+            "compensationType": "Salary",
+            "interval": "1 MONTH",
+            "currencyCode": "USD",
+            "minValue": 7000,
+            "maxValue": 9000
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1c2d3e4-0000-4000-8000-000000000002",
+      "title": "Backend Engineer",
+      "department": "Engineering",
+      "team": "Core",
+      "employmentType": "FullTime",
+      "location": "New York, NY",
+      "secondaryLocations": [],
+      "publishedAt": "2026-10-01T12:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "Hybrid",
+      "jobUrl": "https://jobs.ashbyhq.com/hooli/b1c2d3e4-0000-4000-8000-000000000002",
+      "descriptionHtml": "<p>Python &amp; Postgres.</p><ul><li>3 days in office</li></ul>",
+      "descriptionPlain": "",
+      "compensation": {
+        "compensationTierSummary": "",
+        "scrapeableCompensationSalarySummary": "$150K - $190K",
+        "summaryComponents": [
+          {
+            "id": "comp-salary-2",
+            "summary": "$150K – $190K",
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "usd",
+            "minValue": 150000,
+            "maxValue": 190000
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1c2d3e4-0000-4000-8000-000000000003",
+      "title": "Internal Transfer Only",
+      "employmentType": "FullTime",
+      "location": "Remote",
+      "secondaryLocations": [],
+      "publishedAt": "2026-10-05T12:00:00.000+00:00",
+      "isListed": false,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "jobUrl": "https://jobs.ashbyhq.com/hooli/b1c2d3e4-0000-4000-8000-000000000003",
+      "descriptionPlain": "Not public."
+    },
+    {
+      "id": "b1c2d3e4-0000-4000-8000-000000000004",
+      "title": "Hourly QA Tester",
+      "employmentType": "Contract",
+      "location": "Remote - Americas",
+      "publishedAt": "not a date",
+      "isRemote": false,
+      "jobUrl": "https://jobs.ashbyhq.com/hooli/b1c2d3e4-0000-4000-8000-000000000004",
+      "descriptionPlain": "Test our apps.",
+      "compensation": {
+        "compensationTierSummary": "$30 – $45 per hour",
+        "summaryComponents": [
+          {
+            "compensationType": "Salary",
+            "interval": "1 HOUR",
+            "currencyCode": "USD",
+            "minValue": 30,
+            "maxValue": null
+          }
+        ]
+      }
+    }
+  ]
+}

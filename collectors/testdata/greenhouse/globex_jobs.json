@@ -1,0 +1,46 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/globex/jobs/7001",
+      "internal_job_id": 9001,
+      "location": {
+        "name": "LATAM (Remote)"
+      },
+      "metadata": null,
+      "id": 7001,
+      "updated_at": "2026-10-01T12:00:00Z",
+      "requisition_id": null,
+      "title": "Backend Engineer (Go)",
+      "company_name": "Globex Corporation",
+      "first_published": "2026-09-28T08:00:00Z",
+      "language": "en",
+      "content": "&lt;div&gt;Join Globex.&lt;/div&gt;&lt;div&gt;Contractor role, paid in USD.&lt;/div&gt;",
+      "departments": [
+        {
+          "id": 1,
+          "name": "Engineering",
+          "child_ids": [],
+          "parent_id": null
+        },
+        {
+          "id": 2,
+          "name": "Payments",
+          "child_ids": [],
+          "parent_id": 1
+        }
+      ],
+      "offices": [
+        {
+          "id": 3,
+          "name": "LATAM",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total": 1
+  }
+}
