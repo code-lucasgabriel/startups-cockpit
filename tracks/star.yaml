@@ -1,0 +1,20 @@
+id: star
+name: Histórias STAR
+stage: preparar
+evidence: >-
+  Texto escrito + resposta gravada em inglês com até 2 min (link da gravação)
+  e autoavaliação >= 3/5.
+note: >-
+  Grave e ouça de volta. Peça para um mentor ou colega ouvir pelo menos as
+  histórias de conflito e de falha.
+resources:
+  - {name: interviewing.io, url: "https://interviewing.io"}
+items:
+  - {id: impact-project, title: "Projeto de impacto"}
+  - {id: conflict, title: "Conflito"}
+  - {id: failure, title: "Falha"}
+  - {id: leadership, title: "Liderança"}
+  - {id: deadline, title: "Prazo apertado"}
+  - {id: ambiguity, title: "Ambiguidade"}
+  - {id: fast-learning, title: "Aprendizado rápido"}
+  - {id: ownership, title: "Ownership"}

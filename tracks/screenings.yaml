@@ -1,0 +1,27 @@
+id: screenings
+name: Screenings
+stage: entrevistar
+evidence: >-
+  Resposta gravada com timer (link da gravação) + autoavaliação na rubrica
+  >= 3/5.
+note: >-
+  Mocks com pessoas (interviewing.io, mentores, recrutadores da sua rede)
+  mostram o que a gravação sozinha não mostra.
+resources:
+  - {name: interviewing.io, url: "https://interviewing.io"}
+items:
+  - {id: pitch-1min, title: "Pitch de 1 minuto (tell me about yourself)", group: recruiter}
+  - {id: why-remote, title: "Por que trabalho remoto?", group: recruiter}
+  - {id: why-company, title: "Por que esta empresa?", group: recruiter}
+  - {id: why-leaving, title: "Por que está saindo do emprego atual?", group: recruiter}
+  - {id: salary-expectations, title: "Pretensão salarial", group: recruiter}
+  - {id: availability, title: "Disponibilidade e prazo para começar", group: recruiter}
+  - {id: timezone-overlap, title: "Fuso horário e sobreposição de horário", group: recruiter}
+  - {id: contract-type, title: "Tipo de contrato (contractor, EOR, PJ)", group: recruiter}
+  - {id: other-processes, title: "Outros processos em andamento", group: recruiter}
+  - {id: recent-project, title: "Projeto recente de que mais se orgulha", group: hiring_manager}
+  - {id: technical-decision, title: "Decisão técnica difícil e o trade-off", group: hiring_manager}
+  - {id: async-communication, title: "Como você se comunica em time remoto e assíncrono", group: hiring_manager}
+  - {id: working-style, title: "Como você gosta de trabalhar / ser gerenciado", group: hiring_manager}
+  - {id: growth-goals, title: "Onde quer estar em 2–3 anos", group: hiring_manager}
+  - {id: questions-for-them, title: "Perguntas para fazer ao entrevistador", group: hiring_manager}

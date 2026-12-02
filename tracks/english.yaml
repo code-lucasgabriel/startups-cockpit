@@ -1,0 +1,13 @@
+id: english
+name: Inglês
+stage: entrevistar
+evidence: >-
+  Sessão diária de pelo menos 15 min (ou gravação do dia) com autoavaliação
+  1–5. O progresso da trilha é a sequência atual de dias / 30.
+note: >-
+  Gravar sozinho ajuda, mas conversa com gente de verdade (parceiros de
+  conversa, mocks no interviewing.io) é o que destrava a fala na entrevista.
+resources:
+  - {name: interviewing.io, url: "https://interviewing.io"}
+items:
+  - {id: daily-session, title: "Sessão diária de 15 min (fala gravada)"}

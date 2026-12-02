@@ -1,0 +1,24 @@
+id: code_review
+name: Code review / case study
+stage: entrevistar
+evidence: >-
+  Comentários escritos (nota ou link) + comparação com a revisão real dos
+  mantenedores do projeto.
+note: >-
+  Escolha PRs já revisados e mergeados de projetos open source da sua stack,
+  para poder comparar seus comentários com os dos mantenedores.
+resources:
+  - {name: GitHub Explore, url: "https://github.com/explore"}
+items:
+  - {id: oss-pr-01, title: "Revisão de PR open source 1"}
+  - {id: oss-pr-02, title: "Revisão de PR open source 2"}
+  - {id: oss-pr-03, title: "Revisão de PR open source 3"}
+  - {id: oss-pr-04, title: "Revisão de PR open source 4"}
+  - {id: oss-pr-05, title: "Revisão de PR open source 5"}
+  - {id: oss-pr-06, title: "Revisão de PR open source 6"}
+  - {id: oss-pr-07, title: "Revisão de PR open source 7"}
+  - {id: oss-pr-08, title: "Revisão de PR open source 8"}
+  - {id: oss-pr-09, title: "Revisão de PR open source 9"}
+  - {id: oss-pr-10, title: "Revisão de PR open source 10"}
+  - {id: take-home-1, title: "Take-home 1"}
+  - {id: take-home-2, title: "Take-home 2"}

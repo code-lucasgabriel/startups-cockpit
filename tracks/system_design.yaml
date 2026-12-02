@@ -1,0 +1,33 @@
+# Problemas clássicos de system design. Só os nomes (P6).
+id: system_design
+name: System design
+stage: entrevistar
+spaced: true
+evidence: >-
+  Design escrito em até 45 min, autoavaliado com a rubrica própria
+  (requisitos, API, dados, escala, trade-offs) com nota >= 3/5. Revisões
+  espaçadas em 1, 3, 7, 14 e 30 dias.
+note: >-
+  A rubrica própria tem ponto cego. Faça pelo menos alguns mocks com pessoas
+  (interviewing.io, mentores, alguém sênior da sua rede).
+resources:
+  - {name: Hello Interview, url: "https://www.hellointerview.com"}
+  - {name: ByteByteGo, url: "https://bytebytego.com"}
+  - {name: Designing Data-Intensive Applications, url: "https://dataintensive.net"}
+  - {name: interviewing.io, url: "https://interviewing.io"}
+items:
+  - {id: url-shortener, title: "Encurtador de URL"}
+  - {id: rate-limiter, title: "Rate limiter"}
+  - {id: news-feed, title: "Feed de notícias"}
+  - {id: chat, title: "Chat (mensagens em tempo real)"}
+  - {id: job-queue, title: "Fila de jobs / processamento assíncrono"}
+  - {id: distributed-cache, title: "Cache distribuído"}
+  - {id: notifications, title: "Sistema de notificações"}
+  - {id: key-value-store, title: "Key-value store distribuído"}
+  - {id: web-crawler, title: "Web crawler"}
+  - {id: search-autocomplete, title: "Autocomplete de busca"}
+  - {id: file-storage, title: "Armazenamento e sync de arquivos"}
+  - {id: video-streaming, title: "Streaming de vídeo"}
+  - {id: ride-sharing, title: "Ride sharing / localização em tempo real"}
+  - {id: payment-system, title: "Sistema de pagamentos"}
+  - {id: metrics-monitoring, title: "Coleta de métricas e alertas"}

@@ -1,0 +1,15 @@
+id: positioning
+name: Posicionamento
+stage: preparar
+evidence: Checklist com o link do artefato publicado (documento, perfil, repositório).
+note: >-
+  Peça revisão do CV e do LinkedIn para alguém que contrata para vagas remotas
+  internacionais.
+items:
+  - {id: cv-international, title: "CV internacional (inglês, 1–2 páginas)"}
+  - {id: linkedin-english, title: "LinkedIn em inglês"}
+  - {id: headline, title: "Headline"}
+  - {id: cover-letter-1, title: "Template de cover letter 1"}
+  - {id: cover-letter-2, title: "Template de cover letter 2"}
+  - {id: cover-letter-3, title: "Template de cover letter 3"}
+  - {id: portfolio-github, title: "Portfólio / GitHub"}
