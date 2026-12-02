@@ -1,0 +1,35 @@
+{
+  "0-legal-notice": "Remotive API Legal Notice: please link back to Remotive and do not redistribute.",
+  "00-warning": "This API is limited to 4 requests per day.",
+  "job-count": 2,
+  "total-job-count": 2,
+  "jobs": [
+    {
+      "id": 1934567,
+      "url": "https://remotive.com/remote-jobs/software-dev/senior-go-engineer-1934567",
+      "title": " Senior Go Engineer ",
+      "company_name": "Delta Data",
+      "company_logo": "https://remotive.com/job/1934567/logo",
+      "category": "Software Development",
+      "tags": ["golang", "AWS", "Kubernetes"],
+      "job_type": "full_time",
+      "publication_date": "2024-11-28T14:21:05",
+      "candidate_required_location": "Americas",
+      "salary": "$80k - $110k",
+      "description": "<p>Join our <b>data</b> team.</p><p>Remote within UTC-3 &plusmn; 3h.</p>"
+    },
+    {
+      "id": 1934568,
+      "url": "https://remotive.com/remote-jobs/devops/sre-1934568",
+      "title": "SRE",
+      "company_name": "Epsilon",
+      "category": "",
+      "tags": [],
+      "job_type": "",
+      "publication_date": "",
+      "candidate_required_location": "Worldwide",
+      "salary": "",
+      "description": ""
+    }
+  ]
+}

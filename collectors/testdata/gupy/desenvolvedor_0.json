@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "id": 8010001,
+      "companyId": 501,
+      "name": "Pessoa Desenvolvedora Backend Sênior (Go)",
+      "description": "<p>Venha fazer parte do time de <strong>Pagamentos</strong>!</p>",
+      "careerPageId": 601,
+      "careerPageName": "Lambda Bank",
+      "careerPageLogo": "https://cdn.example.com/lambda.png",
+      "type": "vacancy_type_effective",
+      "publishedDate": "2024-11-29T13:45:10.123Z",
+      "applicationDeadline": "2024-12-31",
+      "isRemoteWork": true,
+      "city": "",
+      "state": "",
+      "country": "Brasil",
+      "jobUrl": "https://lambdabank.gupy.io/jobs/8010001?jobBoardSource=gupy_portal",
+      "workplaceType": "remote",
+      "disabilities": true,
+      "skills": [],
+      "careerPageUrl": "https://lambdabank.gupy.io",
+      "badges": {"friendlyBadge": false}
+    },
+    {
+      "id": 8010002,
+      "companyId": 502,
+      "name": "Desenvolvedor Full Stack",
+      "description": "Atuação presencial.",
+      "careerPageName": "Mu Varejo",
+      "type": "vacancy_type_effective",
+      "publishedDate": "2024-11-28T10:00:00.000Z",
+      "isRemoteWork": false,
+      "city": "Campinas",
+      "state": "São Paulo",
+      "country": "Brasil",
+      "jobUrl": "https://muvarejo.gupy.io/jobs/8010002",
+      "workplaceType": "on-site",
+      "careerPageUrl": "https://muvarejo.gupy.io"
+    }
+  ],
+  "pagination": {"offset": 0, "limit": 2, "total": 3}
+}

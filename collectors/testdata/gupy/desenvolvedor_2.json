@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "id": 8010003,
+      "companyId": 503,
+      "name": "Desenvolvedor Mobile (PJ)",
+      "description": "React Native &amp; Kotlin",
+      "careerPageName": "Nu Saúde",
+      "type": "vacancy_type_legal_entity",
+      "publishedDate": "2024-11-27T08:00:00.000Z",
+      "isRemoteWork": true,
+      "city": "Recife",
+      "state": "Pernambuco",
+      "country": "Brasil",
+      "jobUrl": "https://nu-saude.gupy.io/jobs/8010003",
+      "workplaceType": "remote",
+      "careerPageUrl": "https://carreiras.nusaude.example.com"
+    }
+  ],
+  "pagination": {"offset": 2, "limit": 2, "total": 3}
+}

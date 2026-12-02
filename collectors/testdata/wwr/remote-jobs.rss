@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>We Work Remotely: Remote jobs in design, programming, marketing and more</title>
+    <link>https://weworkremotely.com/remote-jobs.rss</link>
+    <description>Remote jobs</description>
+    <item>
+      <title>Theta Health: Senior Backend Engineer</title>
+      <region>Anywhere in the World</region>
+      <country>Anywhere</country>
+      <category>Back-End Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; Remote&lt;/p&gt;&lt;p&gt;We use Go &amp;amp; Postgres.&lt;/p&gt;</description>
+      <pubDate>Mon, 02 Dec 2024 10:30:00 +0000</pubDate>
+      <expires_at>Wed, 01 Jan 2025 10:30:00 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/theta-health-senior-backend-engineer</guid>
+      <link>https://weworkremotely.com/remote-jobs/theta-health-senior-backend-engineer</link>
+    </item>
+    <item>
+      <title>Iota Co: Staff Engineer: Platform</title>
+      <region>Latin America Only</region>
+      <category>DevOps and Sysadmin</category>
+      <type>Contract</type>
+      <description><![CDATA[<div>Platform team</div>]]></description>
+      <pubDate>Sun, 01 Dec 2024 08:00:00 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/iota-co-staff-engineer-platform</guid>
+      <link></link>
+    </item>
+    <item>
+      <title>Untitled role</title>
+      <description>x</description>
+      <pubDate>bad date</pubDate>
+      <link>https://weworkremotely.com/remote-jobs/untitled</link>
+    </item>
+  </channel>
+</rss>

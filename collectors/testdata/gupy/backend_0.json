@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "id": 8010001,
+      "name": "Pessoa Desenvolvedora Backend Sênior (Go)",
+      "careerPageName": "Lambda Bank",
+      "type": "vacancy_type_effective",
+      "publishedDate": "2024-11-29T13:45:10.123Z",
+      "country": "Brasil",
+      "jobUrl": "https://lambdabank.gupy.io/jobs/8010001?jobBoardSource=gupy_portal",
+      "workplaceType": "remote",
+      "careerPageUrl": "https://lambdabank.gupy.io"
+    },
+    {
+      "id": 8010004,
+      "name": "Engenheiro de Software Backend",
+      "description": "",
+      "careerPageName": "Xi Logística",
+      "type": "vacancy_type_talent_pool",
+      "publishedDate": "",
+      "city": "",
+      "state": "",
+      "country": "",
+      "jobUrl": "https://xilog.gupy.io/jobs/8010004",
+      "workplaceType": "remote",
+      "careerPageUrl": ""
+    }
+  ],
+  "pagination": {"offset": 0, "limit": 2, "total": 2}
+}

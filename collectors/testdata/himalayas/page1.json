@@ -1,0 +1,46 @@
+{
+  "updatedAt": 1733097600,
+  "offset": 0,
+  "limit": 2,
+  "totalCount": 3,
+  "jobs": [
+    {
+      "title": "Senior Backend Engineer (Go)",
+      "excerpt": "Build the payments platform.",
+      "companyName": "Acme Pay",
+      "companySlug": "acme-pay",
+      "companyLogo": "https://cdn.example.com/acme.png",
+      "employmentType": "Full Time",
+      "minSalary": 90000,
+      "maxSalary": 120000,
+      "currency": "USD",
+      "seniority": ["Senior"],
+      "locationRestrictions": ["Brazil", "Argentina"],
+      "timezoneRestrictions": [-3, -5],
+      "categories": ["Backend", "Golang"],
+      "parentCategories": ["Software Development"],
+      "description": "<p>We are hiring a <strong>Go</strong> engineer.</p><ul><li>Kubernetes</li><li>Postgres</li></ul>",
+      "pubDate": 1733011200,
+      "expiryDate": 1738195200,
+      "applicationLink": "https://boards.greenhouse.io/acmepay/jobs/123",
+      "guid": "https://himalayas.app/companies/acme-pay/jobs/senior-backend-engineer-go"
+    },
+    {
+      "title": "Frontend Developer",
+      "companyName": "Beta Labs",
+      "companySlug": "",
+      "employmentType": "Contractor",
+      "minSalary": null,
+      "maxSalary": null,
+      "currency": "USD",
+      "seniority": [],
+      "locationRestrictions": [{"alpha2": "BR", "name": "Brazil"}],
+      "timezoneRestrictions": [],
+      "categories": [],
+      "description": "React &amp; TypeScript",
+      "pubDate": 0,
+      "applicationLink": "",
+      "guid": "https://himalayas.app/companies/beta-labs/jobs/frontend-developer"
+    }
+  ]
+}

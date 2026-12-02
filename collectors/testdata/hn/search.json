@@ -1,0 +1,36 @@
+{
+  "hits": [
+    {
+      "objectID": "42297424",
+      "title": "Ask HN: Who wants to be hired? (December 2024)",
+      "author": "whoishiring",
+      "created_at_i": 1733155200,
+      "_tags": ["story", "author_whoishiring", "story_42297424"]
+    },
+    {
+      "objectID": "42297422",
+      "title": "Ask HN: Freelancer? Seeking freelancer? (December 2024)",
+      "author": "whoishiring",
+      "created_at_i": 1733155200,
+      "_tags": ["story", "author_whoishiring", "story_42297422"]
+    },
+    {
+      "objectID": "42297420",
+      "title": "Ask HN: Who is hiring? (December 2024)",
+      "author": "whoishiring",
+      "created_at_i": 1733155199,
+      "_tags": ["story", "author_whoishiring", "story_42297420"]
+    },
+    {
+      "objectID": "42017580",
+      "title": "Ask HN: Who is hiring? (November 2024)",
+      "author": "whoishiring",
+      "created_at_i": 1730476800,
+      "_tags": ["story", "author_whoishiring", "story_42017580"]
+    }
+  ],
+  "nbHits": 4,
+  "page": 0,
+  "nbPages": 1,
+  "hitsPerPage": 20
+}

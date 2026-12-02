@@ -1,0 +1,42 @@
+[
+  {
+    "last_updated": 1733097600,
+    "legal": "API Terms of Service: Please link back (with follow) to the URL on Remote OK and mention Remote OK as a source."
+  },
+  {
+    "slug": "remote-senior-golang-engineer-zeta-1092345",
+    "id": "1092345",
+    "epoch": 1732960800,
+    "date": "2024-11-30T10:00:00+00:00",
+    "company": "Zeta Systems",
+    "company_logo": "https://remoteok.com/assets/img/jobs/zeta.png",
+    "position": "Senior Golang Engineer",
+    "tags": ["golang", "backend", "Senior"],
+    "logo": "",
+    "description": "<p>Zeta builds <em>observability</em> tools.</p><br/>Apply now!",
+    "location": "LATAM",
+    "salary_min": 70000,
+    "salary_max": 100000,
+    "apply_url": "https://remoteok.com/remote-jobs/remote-senior-golang-engineer-zeta-1092345/apply",
+    "url": "https://remoteOK.com/remote-jobs/remote-senior-golang-engineer-zeta-1092345"
+  },
+  {
+    "slug": "remote-react-developer-eta-1092346",
+    "id": 1092346,
+    "epoch": 1732874400,
+    "date": "2024-11-29T10:00:00+00:00",
+    "company": "Eta",
+    "position": "React Developer",
+    "tags": [],
+    "description": "React",
+    "location": "",
+    "salary_min": 0,
+    "salary_max": 0,
+    "apply_url": "",
+    "url": "https://remoteOK.com/remote-jobs/remote-react-developer-eta-1092346"
+  },
+  {
+    "id": "",
+    "position": ""
+  }
+]
