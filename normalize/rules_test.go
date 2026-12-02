@@ -12,6 +12,7 @@ import (
 func TestEligibility(t *testing.T) {
 	cases := []struct {
 		name     string
+		title    string
 		location string
 		desc     string
 		remote   bool
@@ -52,8 +53,53 @@ func TestEligibility(t *testing.T) {
 		{name: "us-based role", location: "Remote", desc: "This is a US-based role.", want: model.EligibleNo},
 		{name: "us-based company hiring globally", location: "Remote", desc: "We are a US-based company hiring globally.", want: model.EligibleYes},
 
-		{name: "desc yes beats location united states", location: "United States", remote: true, desc: "We hire in LATAM and pay in USD.", want: model.EligibleYes, evidence: "We hire in LATAM"},
-		{name: "desc work from anywhere beats US location", location: "United States", remote: true, desc: "Work from anywhere — we are fully distributed.", want: model.EligibleYes},
+		// A country in the location beats the description: on real postings
+		// the description's "LATAM" or "globally" is the market or the
+		// company, not where this job can be done.
+		{name: "location united states beats desc latam", location: "United States", remote: true, desc: "We hire in LATAM and pay in USD.", want: model.EligibleNo, evidence: "Location: United States"},
+		{name: "location united states beats work from anywhere", location: "United States", remote: true, desc: "Work from anywhere — we are fully distributed.", want: model.EligibleNo},
+		{name: "remote emea beats we hire globally", location: "Remote, EMEA", remote: true, desc: "We hire globally. We believe you can do your best work from anywhere.", want: model.EligibleNo},
+		{name: "remote global with we hire globally", location: "Remote, Global", remote: true, desc: "We hire globally.", want: model.EligibleYes},
+		{name: "recruiting the latam market from the us", location: "Remote, United States", desc: "Share market insights across the United States, Canada, and Latin America.", want: model.EligibleNo},
+		{name: "asia with work from anywhere", location: "Asia", remote: true, desc: "Location: Remote - India\n- Work from anywhere: Remote-first Culture", want: model.EligibleNo},
+		{name: "asia only", location: "Asia Only", remote: true, want: model.EligibleNo},
+		{name: "mexico", location: "Remote, Mexico", remote: true, want: model.EligibleNo},
+
+		// Title hints.
+		{name: "title (USA) beats anywhere", title: "Software Engineer Intern 2027 (USA)", location: "Anywhere in the World", remote: true, want: model.EligibleNo, evidence: "Title: Software Engineer Intern 2027 (USA)"},
+		{name: "title - US Remote", title: "Senior Software Engineer  (Java)- US Remote", location: "Anywhere in the World", remote: true, want: model.EligibleNo},
+		{name: "title city", title: "Named Sales Director, PacNW (Seattle)", location: "Hybrid", want: model.EligibleNo},
+		{name: "title (US Based) beats title brazil", title: "Senior Customer Engineer - Brazil (US Based)", location: "Distributed", remote: true, want: model.EligibleNo},
+		{name: "title latam", title: "Intake Trainer (LATAM)", location: "", remote: true, want: model.EligibleYes},
+		{name: "title amer", title: "Support Engineer (AMER)", location: "Remote", remote: true, want: model.EligibleYes},
+		{name: "title global head is not a place", title: "VP, Global Head of Trust & Safety", location: "Hybrid", want: model.EligibleNo},
+		{name: "role words are not places", title: "US Bank Integration Engineer", location: "Remote", remote: true, want: model.EligibleUnknown},
+
+		// Board regions with a country (We Work Remotely) and location lines.
+		{name: "anywhere plus a country", location: "Anywhere in the World; United States of America", remote: true, want: model.EligibleNo},
+		{name: "anywhere plus brazil", location: "Anywhere in the World; Brazil", remote: true, want: model.EligibleYes},
+		{name: "headquarters line beats board anywhere", location: "Anywhere in the World", remote: true, desc: "Headquarters: Remote - United States\nWe are hiring.", want: model.EligibleNo, evidence: "Remote - United States"},
+		{name: "available locations line", location: "Hybrid", desc: "Available Locations: Austin, TX | London, UK", want: model.EligibleNo},
+		{name: "location line worldwide", location: "", remote: true, desc: "Location: Remote, worldwide", want: model.EligibleYes},
+		{name: "location line brazil", location: "Distributed", remote: true, desc: "Headquarters: Brazil, Remote", want: model.EligibleYes},
+
+		// On-site jobs: a market mention in the description is not a yes.
+		{name: "hybrid latam market", location: "Hybrid", desc: "Join the team covering Enterprise accounts in the LATAM area.", want: model.EligibleNo},
+		{name: "onsite with brazil mention", location: "Brooklyn, NYC (ONSITE)", desc: "Coming up: new installations in Brazil and Singapore.", want: model.EligibleNo},
+
+		// Regions and time zones.
+		{name: "amer location", location: "Remote, AMER", remote: true, want: model.EligibleYes},
+		{name: "amer but north american time zones", location: "Remote, AMER", remote: true, desc: "It's a full-time position with a required location in North American time zones.", want: model.EligibleNo},
+		{name: "americas and europe", location: "REMOTE (Americas & Europe)", remote: true, want: model.EligibleYes},
+		{name: "open to all nationalities", location: "", remote: true, desc: "- Fully remote, open to all nationalities", want: model.EligibleYes},
+		{name: "north america", location: "North America", remote: true, desc: "You can work from anywhere within this region.", want: model.EligibleNo},
+		{name: "city or remote", location: "NYC OR REMOTE", remote: true, want: model.EligibleUnknown},
+		{name: "city / remote", location: "Athens, Greece / REMOTE", remote: true, want: model.EligibleUnknown},
+		{name: "hybrid title beats latam location", title: "Collections Analyst / English / French / Hybrid", location: "Latin America Only", remote: true, want: model.EligibleNo},
+		{name: "hybrid with latam title", title: "Business Development Representative (BDR), LATAM Spanish Speaking", location: "Hybrid", want: model.EligibleNo},
+		{name: "location line with a dash", location: "Distributed", remote: true, desc: "Available Location - Germany", want: model.EligibleNo},
+		{name: "long country list with brazil", location: "Albania, Algeria, Argentina, Australia, Austria, Brazil, Canada, Chile, Colombia, Germany, India, Mexico, United States", remote: true, want: model.EligibleYes},
+		{name: "long country list but based-in bullet", location: "Albania, Algeria, Argentina, Australia, Austria, Brazil, Canada, Chile, Colombia, Germany, India, Mexico, United States", remote: true, desc: "Requirements:\n- Based in the US, UK, Europe, or Australia.", want: model.EligibleNo},
 		{name: "desc yes over desc no when specific", location: "Remote", desc: "Open to candidates in Brazil. US citizens receive a 401k.", want: model.EligibleYes},
 		{name: "brazil excluded in description", location: "Remote", desc: "We hire across LATAM, except Brazil.", want: model.EligibleNo},
 		{name: "work from anywhere in the us", location: "Remote", desc: "Work from anywhere in the US!", want: model.EligibleUnknown},
@@ -74,9 +120,9 @@ func TestEligibility(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, ev := Eligibility(c.location, c.desc, c.remote)
+			got, ev := Eligibility(c.title, c.location, c.desc, c.remote)
 			if got != c.want {
-				t.Errorf("Eligibility(%q, %q, %v) = %q (%q), want %q", c.location, c.desc, c.remote, got, ev, c.want)
+				t.Errorf("Eligibility(%q, %q, %q, %v) = %q (%q), want %q", c.title, c.location, c.desc, c.remote, got, ev, c.want)
 			}
 			if c.evidence != "" && !strings.Contains(ev, c.evidence) {
 				t.Errorf("evidence = %q, want containing %q", ev, c.evidence)
@@ -158,6 +204,8 @@ func TestSeniority(t *testing.T) {
 		{"Leadership Development Engineer", ""},
 		{"Headless CMS Developer", ""},
 		{"Engineer, AI/ML", ""},
+		{"Engineering Manager, Labs", model.SeniorityStaff},
+		{"Senior Manager, Software Engineering", model.SeniorityStaff},
 	}
 	for _, c := range cases {
 		if got := Seniority(c.title); got != c.want {
@@ -251,8 +299,18 @@ func TestParseSalary(t *testing.T) {
 		{"$150k - $120k", Salary{120000, 150000, "USD", PeriodYear}, true},
 		{"$4000", Salary{4000, 4000, "USD", PeriodMonth}, true},
 		{"80k-100k", Salary{80000, 100000, "USD", PeriodYear}, true},
+		// An ISO code beats a bare "$", and a code after a word still counts.
+		{"The salary for the Product Intern is $2.800.000 COP monthly.", Salary{2800000, 2800000, "COP", PeriodMonth}, true},
+		{"Estimated annual salary is between 418K-574K Swedish SEK.", Salary{418000, 574000, "SEK", PeriodYear}, true},
+		{"Poland base salary range: 296,000 - 444,000 PLN", Salary{296000, 444000, "PLN", PeriodYear}, true},
 
 		{"5+ years of experience", Salary{}, false},
+		{"complex six-figure ($100K+) expansions", Salary{}, false},
+		{"Experience closing transactions >$100k ACV", Salary{}, false},
+		{"Up to $25k towards family building", Salary{}, false},
+		{"$4.2T in card spend", Salary{}, false},
+		{"20% of collected QuickStart (list price US$1,040)", Salary{}, false},
+		{"Internet reimbursement up to $75 per month", Salary{}, false},
 		{"We raised $50M from top investors", Salary{}, false},
 		{"Backed by $2 billion fund", Salary{}, false},
 		{"401(k) matching", Salary{}, false},
@@ -264,6 +322,40 @@ func TestParseSalary(t *testing.T) {
 		got, ok := ParseSalary(c.text)
 		if ok != c.ok || got != c.want {
 			t.Errorf("ParseSalary(%q) = %+v, %v; want %+v, %v", c.text, got, ok, c.want, c.ok)
+		}
+	}
+}
+
+// TestParseDescriptionSalary covers amounts from real job descriptions that
+// are not the job's pay.
+func TestParseDescriptionSalary(t *testing.T) {
+	cases := []struct {
+		text string
+		want Salary
+		ok   bool
+	}{
+		{"Base Salary Range: $95,625.00 - $140,250.00.", Salary{95625, 140250, "USD", PeriodYear}, true},
+		{"The salary for the Product Management Intern is $800 USD Gross as an independent contractor.", Salary{800, 800, "USD", PeriodMonth}, true},
+		{"Bolsa Estágio:R$ 1.500,00", Salary{1500, 1500, "BRL", PeriodMonth}, true},
+		{"Compensation: $20–35 USD/hour", Salary{20, 35, "USD", PeriodHour}, true},
+		// A list of benefits is not one range, and the real pay comes later.
+		{"- 401k\n$49,680—$58,400 USD", Salary{49680, 58400, "USD", PeriodYear}, true},
+		{"Experience closing transactions >$100k ACV\nBase Salary Range: $95,625.00 - $140,250.00", Salary{95625, 140250, "USD", PeriodYear}, true},
+		{"For Texas based hires: Estimated annual salary of $231,000-$275,000+ OTE", Salary{231000, 275000, "USD", PeriodYear}, true},
+		{"Software Engineer | Lisbon, Portugal | Hybrid | €25k–€35k + meal allowance + health insurance", Salary{25000, 35000, "EUR", PeriodYear}, true},
+
+		{"- Professional Development Reimbursement of $2,500 each year", Salary{}, false},
+		{"- $500 stipend for remote office setup in first year + $400 each following year", Salary{}, false},
+		{"- Vale refeição - R$ 32,94 ;VT e VR no cartão Caju;", Salary{}, false},
+		{"Cartão de Benefícios Caju – R$ 700,00 mensais para você usar do seu jeito", Salary{}, false},
+		{"helped its members set aside an average of more than $1,800 annually.", Salary{}, false},
+		{"US$0 base, US$0 per dial. 20% of collected QuickStart (list price US$1,040) is US$208, paid only if the demo closed.", Salary{}, false},
+		{"- $500 per year for wellness expenses", Salary{}, false},
+	}
+	for _, c := range cases {
+		got, ok := ParseDescriptionSalary(c.text)
+		if ok != c.ok || got != c.want {
+			t.Errorf("ParseDescriptionSalary(%q) = %+v, %v; want %+v, %v", c.text, got, ok, c.want, c.ok)
 		}
 	}
 }
@@ -367,6 +459,12 @@ func TestFamily(t *testing.T) {
 		{"Product Designer", ""},
 		{"Bios Firmware Engineer", ""},
 		{"Infrared Sensor Engineer", ""},
+		// From real postings.
+		{"Senior Software Engineer, Cloud Networking", model.FamilyInfra},
+		{"System Engineer - Network Systems", model.FamilyInfra},
+		{"Director of Engineering, Dedicated Infrastructure & Platforms", model.FamilyInfra},
+		{"Engineering Manager, Stablecoins", model.FamilyWeb3},
+		{"Software Engineering Intern (OCaml)", model.FamilyBackend},
 	}
 	for _, c := range cases {
 		if got := Family(c.title); got != c.want {

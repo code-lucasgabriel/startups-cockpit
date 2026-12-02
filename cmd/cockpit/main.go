@@ -87,6 +87,7 @@ func init() {
 		{"collect", "[fontes...]", "coleta as fontes habilitadas (ou as citadas) e recalcula scores", cmdCollect},
 		{"discover", "", "descobre empresas (YC) e detecta o ATS delas", cmdDiscover},
 		{"rescore", "", "recalcula o score de todas as vagas abertas", cmdRescore},
+		{"renormalize", "", "reaplica as regras às vagas salvas (elegibilidade, salário, família) e recalcula scores", cmdRenormalize},
 		{"run", "", "agendador: coleta cada fonte no seu intervalo e envia o resumo diário", cmdRun},
 		{"digest", "[-since 24h] [-send] [-html]", "resumo das vagas novas elegíveis", cmdDigest},
 		{"feed", "[-min-fit N] [-family X] [-all] [-limit N]", "vagas ordenadas por fit", cmdFeed},

@@ -8,7 +8,7 @@ import (
 
 var (
 	reIntern = regexp.MustCompile(`(?i)\b(intern|internship|est[áa]gio|estagi[áa]ri[oa]|co-?op)\b`)
-	reStaff  = regexp.MustCompile(`(?i)\b(staff|principal|lead|architect|head|director|vp|vice president|distinguished|fellow)\b`)
+	reStaff  = regexp.MustCompile(`(?i)\b(staff|principal|lead|architect|head|director|vp|vice president|distinguished|fellow|engineering manager|manager,? (software )?engineering)\b`)
 	reSenior = regexp.MustCompile(`(?i)(\bsenior\b|\bsr\b\.?|\bs[êe]nior\b|\bmid[- ]senior\b)`)
 	reMid    = regexp.MustCompile(`(?i)\b(mid|mid[- ]level|intermediate|pleno)\b`)
 	reJunior = regexp.MustCompile(`(?i)(\bjunior\b|\bj[úu]nior\b|\bjr\b\.?|\bentry[- ]level\b|\bentry\b|\bnew grad(uate)?\b|\bassociate\b|\btrainee\b)`)

@@ -26,10 +26,18 @@ type Salary struct {
 }
 
 const (
-	curPat = `(?:R\$|US\$|U\$|CA\$|C\$|AU\$|A\$|USD|BRL|EUR|GBP|CAD|AUD|€|£|\$)`
-	numPat = `\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?`
-	sepPat = `\s*(?:-|–|—|~)\s*|\s+(?:to|a|até|and|-)\s+`
-	perPat = `\s*(?:/\s*|per\s+|an?\s+|ao\s+|por\s+|p/\s*)?(?:` +
+	curPat = `(?:R\$|US\$|U\$|CA\$|C\$|AU\$|A\$|` + isoPat + `|€|£|₹|\$)`
+	// isoPat lists the ISO codes a salary may be written in. Codes without
+	// an FX rate in the config still matter: they keep a "$" or a bare
+	// number from being read as USD ("$2.800.000 COP", "418K-574K SEK").
+	// They are case-sensitive so words like "pen" or "try" never match.
+	isoPat   = `(?-i:\b(?:` + isoCodes + `)\b)`
+	isoCodes = `USD|BRL|EUR|GBP|CAD|AUD|SEK|NOK|DKK|CHF|PLN|CZK|HUF|RON|INR|JPY|CNY|HKD|SGD|NZD|KRW|IDR|MYR|THB|VND|ILS|AED|ZAR|MXN|COP|ARS|CLP|PEN|UYU`
+	// Numbers, separators and markers never span lines: a list of benefits
+	// ("- 401k" then "- $500 stipend") is not one range.
+	numPat = `\d{1,3}(?:[., \x{00a0}]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?`
+	sepPat = `[ \t]*(?:-|–|—|~)[ \t]*|[ \t]+(?:to|a|até|and|-)[ \t]+`
+	perPat = `[ \t]*(?:/[ \t]*|per[ \t]+|an?[ \t]+|ao[ \t]+|por[ \t]+|p/[ \t]*)?(?:` +
 		`(?P<year>(?:year|yr|annum|annually|annual|ano|anual|pa)\b|p\.a\.)|` +
 		`(?P<month>(?:month|mo|mês|mes|mensal|monthly)\b)|` +
 		`(?P<hour>(?:hour|hr|h|hora|hourly)\b))`
@@ -37,18 +45,30 @@ const (
 
 // reSalary matches "[cur] num [k] [cur] [sep [cur] num [k] [cur]] [period]".
 // reMagnitude catches "$50M raised" and "$2 billion": funding, not pay.
-var reMagnitude = regexp.MustCompile(`(?i)^\s?(m|mm|b|bn|million|billion|mi|bi|milhões|bilhões)\b`)
+var reMagnitude = regexp.MustCompile(`(?i)^\s?(m|mm|b|bn|t|tn|million|billion|trillion|mi|bi|milhões|bilhões)\b`)
 
 var reSalary = regexp.MustCompile(`(?i)` +
-	`(?:(?P<c1>` + curPat + `)\s?)?(?P<n1>` + numPat + `)(?:\s?(?P<k1>(?:k|mil)\b))?(?:\s?(?P<c2>` + curPat + `))?` +
-	`(?:(?:` + sepPat + `)(?:(?P<c3>` + curPat + `)\s?)?(?P<n2>` + numPat + `)(?:\s?(?P<k2>(?:k|mil)\b))?(?:\s?(?P<c4>` + curPat + `))?)?` +
+	`(?:(?P<c1>` + curPat + `)[ \t]?)?(?P<n1>` + numPat + `)(?:[ \t]?(?P<k1>(?:k|mil)\b))?(?:[ \t]?(?P<c2>` + curPat + `))?` +
+	`(?:(?:` + sepPat + `)(?:(?P<c3>` + curPat + `)[ \t]?)?(?P<n2>` + numPat + `)(?:[ \t]?(?P<k2>(?:k|mil)\b))?(?:[ \t]?(?P<c4>` + curPat + `))?)?` +
 	`(?P<per>` + perPat + `)?`)
 
 // ParseSalary finds the first salary in text: a single value or a range,
 // with currency and period. A match needs a currency marker, or a range
 // with a "k" suffix ("120k-150k"), so plain numbers ("5+ years") are not
 // salaries. When the period is not written it is inferred from the amount.
-func ParseSalary(text string) (Salary, bool) {
+// Amounts that are clearly something else are skipped: benefits ("Internet
+// reimbursement up to $75 per month"), deal sizes ("$100K+ expansions") and
+// prices. Use it for a field that holds only pay; for free text use
+// ParseDescriptionSalary.
+func ParseSalary(text string) (Salary, bool) { return parseSalary(text, false) }
+
+// ParseDescriptionSalary is ParseSalary for a whole job description, where
+// most amounts are not pay. A single amount with no period and no "k" also
+// needs a pay word just before it ("salary", "compensation", "base"...), so
+// "$500 for your home office" or "$2,500 each year" are not salaries.
+func ParseDescriptionSalary(text string) (Salary, bool) { return parseSalary(text, true) }
+
+func parseSalary(text string, strict bool) (Salary, bool) {
 	names := reSalary.SubexpNames()
 	for _, m := range reSalary.FindAllStringSubmatchIndex(text, -1) {
 		g := map[string]string{}
@@ -57,14 +77,29 @@ func ParseSalary(text string) (Salary, bool) {
 				g[name] = text[m[2*i]:m[2*i+1]]
 			}
 		}
-		cur := firstNonEmpty(g["c1"], g["c2"], g["c3"], g["c4"])
+		cur := pickCurrency(g["c1"], g["c2"], g["c3"], g["c4"])
+		if c := trailingCurrency(text[m[1]:]); c != "" && (cur == "" || cur == "$") {
+			cur = c // "418K-574K Swedish SEK", "$2.800.000 pesos COP"
+		}
 		isRange := g["n2"] != ""
 		hasK := g["k1"] != "" || g["k2"] != ""
+		hasPeriod := g["year"] != "" || g["month"] != "" || g["hour"] != ""
 		if cur == "" && !(isRange && hasK) {
 			continue
 		}
 		// The match must not start inside a word or number ("abc$5", "x12k").
 		if m[0] > 0 && isWordByte(text[m[0]-1]) {
+			continue
+		}
+		before, after := lineBefore(text, m[0]), text[m[1]:min(len(text), m[1]+30)]
+		if notPay(before, after) {
+			continue
+		}
+		// "$100K+" is a threshold, not a pay ("$231,000-$275,000+" still is).
+		if !isRange && strings.HasPrefix(after, "+") {
+			continue
+		}
+		if strict && !isRange && !hasK && !hasPeriod && !rePayWord.MatchString(before) {
 			continue
 		}
 		if magnitudeAfter(text, m, names, "n1", "k1") || magnitudeAfter(text, m, names, "n2", "k2") {
@@ -101,6 +136,9 @@ func ParseSalary(text string) (Salary, bool) {
 		s := Salary{Min: lo, Max: hi}
 		if cur != "" {
 			s.Currency = currencyOf[strings.ToUpper(cur)]
+			if s.Currency == "" && reISO.MatchString(cur) {
+				s.Currency = cur
+			}
 		}
 		if s.Currency == "" {
 			s.Currency = Currency(text)
@@ -121,6 +159,57 @@ func ParseSalary(text string) (Salary, bool) {
 		return s, true
 	}
 	return Salary{}, false
+}
+
+// reISO matches a bare ISO currency code.
+var reISO = regexp.MustCompile(`^(?:` + isoCodes + `)$`)
+
+// reTrailingCurrency finds a currency code written after the amount, maybe
+// after one word: "418K-574K Swedish SEK".
+var reTrailingCurrency = regexp.MustCompile(`^[\s)]*(?:[A-Za-z]+\s+)?(` + isoCodes + `)\b`)
+
+func trailingCurrency(s string) string {
+	if m := reTrailingCurrency.FindStringSubmatch(s); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// pickCurrency returns the most specific currency marker of a match: an ISO
+// code or a symbol such as "R$" or "€" beats a bare "$", which many
+// countries use ("$2.800.000 COP").
+func pickCurrency(markers ...string) string {
+	for _, c := range markers {
+		if c != "" && c != "$" {
+			return c
+		}
+	}
+	return firstNonEmpty(markers...)
+}
+
+// lineBefore returns up to 80 bytes of text before i, on the same line.
+func lineBefore(text string, i int) string {
+	start := max(0, i-80)
+	if k := strings.LastIndexByte(text[start:i], '\n'); k >= 0 {
+		start += k + 1
+	}
+	return text[start:i]
+}
+
+var (
+	// reNotPayBefore marks an amount that is a benefit, a price or a deal
+	// size, from the words before it.
+	reNotPayBefore = regexp.MustCompile(`(?i)(reimburs|allowance|budget|raised|funding|valuation|revenue|\barr\b|\bacv\b|price|\bcost|spend|worth|transactions?|\bdeals?\b|expansions?|benef[íi]cio|\bvale\b|aux[íi]lio|cart[ãa]o|wellness|\bgym\b|internet|insurance|401\(?k|per word|>\s*$|more than\s*$)`)
+	// reNotPayAfter does the same from the words right after the amount, on
+	// the same line.
+	reNotPayAfter = regexp.MustCompile(`(?i)^([^\n+,;]{0,12}?\b(towards?|in (funding|revenue|arr|sales)|raised|of funding|arr|acv|per word|budget|allowance|stipend for|reimburs\w*|wellness|expenses|equipment)\b)`)
+	// rePayWord is a pay word near a single amount in a description.
+	rePayWord = regexp.MustCompile(`(?i)(salar|sal[áa]rio|\bpay\b|compensation|remunera|\bwages?\b|\bbase\b|\bote\b|earn|\brate\b|bolsa|income|range|annual|gross|bruto|ganho)`)
+)
+
+// notPay reports whether the amount between before and after is not pay.
+func notPay(before, after string) bool {
+	return reNotPayBefore.MatchString(before) || reNotPayAfter.MatchString(after)
 }
 
 // InferPeriod guesses the pay period of an amount with no written period.

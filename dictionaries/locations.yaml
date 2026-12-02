@@ -2,27 +2,38 @@
 #
 # Patterns are Go regular expressions (RE2), matched case-insensitively.
 #
-# Order of evaluation (see normalize.Eligibility):
-#   1. exclude in location or description          -> no  (Brazil explicitly left out)
-#   2. no in location                               -> no
-#   3. yes / yes_location in location               -> yes
-#   4. yes in description                           -> yes (specific: Brazil, LATAM...)
-#   5. no in description                            -> no  (beats a generic remote)
-#   6. yes_description in description               -> yes (contextual: "work from anywhere")
-#   7. no_location in location                      -> no  (weak: "United States" alone)
-#   8. remote with no region                        -> unknown
-#   9. a non-remote location elsewhere              -> no  (on-site)
+# Three places say where a job can be done: the location field, hints in the
+# title ("(USA)", "- Brazil", ", EMEA") and location lines inside the
+# description ("Headquarters: Remote - United States", "Available Locations:
+# Austin, TX"). Order of evaluation (see normalize.Eligibility):
+#
+#   1. exclude anywhere, or no in location / title       -> no
+#   2. yes in location (a short list of places)           -> yes
+#   3. no_location in location or title, or no /
+#      no_location in a description location line         -> no  (another country)
+#   4. yes in title or in a description location line     -> yes
+#   5. yes in description (job not on-site)               -> yes
+#   6. no in description                                  -> no
+#   7. yes_location in location, title or location line,
+#      or a long country list that includes Brazil        -> yes (broad)
+#   8. yes_description in description (job not on-site)   -> yes
+#   9. remote with no region                              -> unknown
+#  10. a non-remote location                              -> no  (on-site)
+#
+# A place named in the location or title beats a generic "we hire globally"
+# in the description: false yeses are the worst error, because they send the
+# person to jobs they cannot take.
 #
 # A yes match immediately followed by negating_suffix ("anywhere in the US")
 # is ignored.
 
-# Brazil explicitly excluded. Checked first, in both fields.
+# Brazil explicitly excluded. Checked first, everywhere.
 exclude:
   - '(excluding|except|exclude|not including|other than|outside of)\s+(brazil|brasil)\b'
   - '\b(brazil|brasil)\s+(is\s+)?(excluded|not (eligible|supported|available|included))'
   - '\b(not hiring in|cannot hire in|can''t hire in|unable to hire in)\s+(brazil|brasil)\b'
 
-# Specific yes: valid in both location and description.
+# Specific yes: valid in location, title and description.
 yes:
   - '\bbrazil(ian)?\b'
   - '\bbrasil(eiro|eira)?\b'
@@ -41,10 +52,12 @@ yes:
   - '\brecife\b'
   - '\bcampinas\b'
 
-# Broad yes words: only trusted in the location field, because in a
-# description they are too common ("global leader", "users worldwide").
+# Broad yes words: only trusted in the location, the title and description
+# location lines, because in free text they are too common ("global leader",
+# "users worldwide").
 yes_location:
   - '\bamericas\b'
+  - '\bamer\b'
   - '\bworldwide\b'
   - '\banywhere\b'
   - '\bglobal(ly)?\b'
@@ -61,8 +74,9 @@ yes_description:
   - '\b(hire|hiring|hires|recruit|recruiting|employ|employing)\s+(talent\s+|people\s+|engineers\s+)?(globally|worldwide|internationally|across the globe|around the world)\b'
   - '\b(in|across|from|throughout) the americas\b'
   - '\bremote\s*[(\[–:,-]\s*(worldwide|global|anywhere|americas)\b'
+  - '\bopen to (candidates of )?all (nationalities|countries)\b'
 
-# Strong no: valid in both location and description.
+# Strong no: valid in location, title and description.
 no:
   - '\bu\.?s\.?a?\.?[- ]only\b'
   - '\bunited states[- ]only\b'
@@ -76,23 +90,33 @@ no:
   - '\b(eu|e\.u\.)[- ]only\b'
   - '\b(uk|u\.k\.)[- ]only\b'
   - '\bcanada[- ]only\b'
-  - '\b(europe|emea|apac)[- ]only\b'
+  - '\b(europe|emea|apac|apj|asia|africa|oceania|middle east|mena|north america)[- ]only\b'
+  # Time zone requirements that leave Brazil out.
+  - '\b(in|within)\s+(the\s+)?north american? time\s?zones?\b'
+  - '\b(in|within)\s+(the\s+)?(emea|apac|european|asian?)\s+time\s?zones?\b'
+  # A requirement bullet: "- Based in the US, UK, Europe, or Australia."
+  - '(?m:^[\s*•·-]*(currently\s+)?(based|located|living|residing)\s+in\s+(the\s+)?(u\.?s\.?a?|united states|uk|u\.k\.|united kingdom|canada|europe|eu|australia|india|singapore)\b)'
 
-# Weak no: only from the location field. A yes in the description wins.
+# Another country, region or city: valid in location, title and description
+# location lines. A specific yes in the location still wins ("LATAM, USA").
 no_location:
   - '\bunited states\b'
   - '\bu\.?s\.?a?\b'
   - '\bu\.?s\.?[- ]based\b'
   - '\bcanada\b'
   - '\bunited kingdom\b'
-  - '\b(uk|u\.k\.)\b'
+  - '\b(uk|u\.k\.|uki)\b'
   - '\beurope(an union)?\b'
-  - '\b(eu|emea|apac|dach|nordics)\b'
-  - '\b(germany|france|spain|portugal|netherlands|ireland|poland|india|australia|singapore|japan|israel)\b'
-  - '\b(new york|san francisco|seattle|austin|boston|chicago|los angeles|denver|london|berlin|amsterdam|toronto|vancouver|bangalore|bengaluru)\b'
+  - '\b(eu|emea|apac|apj|anz|dach|nordics|mena|cis|sea)\b'
+  - '\b(asia|africa|oceania|middle east|north america)\b'
+  - '\b(germany|france|spain|portugal|netherlands|ireland|poland|italy|greece|sweden|norway|denmark|finland|switzerland|austria|belgium|czechia|romania|ukraine|turkey)\b'
+  - '\b(india|australia|new zealand|singapore|japan|south korea|korea|china|hong kong|taiwan|vietnam|philippines|indonesia|malaysia|thailand|pakistan|israel|uae|ksa|saudi arabia|egypt|nigeria|kenya|south africa)\b'
+  - '\b(mexico|méxico|colombia|chile|argentina|peru|uruguay|costa rica)\b'
+  - '\b(new york|nyc|san francisco|sf|bay area|seattle|austin|boston|chicago|los angeles|denver|atlanta|miami|dallas|houston|washington|philadelphia|raleigh|toronto|vancouver|montreal)\b'
+  - '\b(london|berlin|munich|paris|amsterdam|dublin|madrid|barcelona|lisbon|warsaw|stockholm|zurich|tel aviv|bangalore|bengaluru|mumbai|delhi|hyderabad|pune|tokyo|sydney|melbourne)\b'
 
 # A yes match followed by this is not a yes ("anywhere in the US").
-negating_suffix: '^[\s,(]*(in|within|across|from)\s+(the\s+)?(u\.?s\.?a?\.?|united states|canada|uk|u\.k\.|united kingdom|europe|eu|emea|apac)\b'
+negating_suffix: '^[\s,(]*(in|within|across|from)\s+(the\s+)?(u\.?s\.?a?\.?|united states|canada|uk|u\.k\.|united kingdom|europe|eu|emea|apac|mainland|greece|india)\b'
 
 # Words that mark a location as remote.
 remote_words:
@@ -100,3 +124,14 @@ remote_words:
   - '\bremoto\b'
   - '\bwfh\b'
   - '\bdistributed\b'
+  - '\bhome[- ]office\b'
+
+# Words that mark a location as on-site: the description cannot turn such a
+# job into a yes, because a mention of "LATAM" there is usually the market,
+# not where the person works.
+onsite_words:
+  - '\bhybrid\b'
+  - '\bon-?site\b'
+  - '\bin[- ]office\b'
+  - '\bin[- ]person\b'
+  - '\bpresencial\b'
