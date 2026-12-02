@@ -16,6 +16,29 @@ Cockpit pessoal para devs no Brasil em busca de vagas remotas em startups, pagas
 - **Fonte oficial antes de scraping:** APIs públicas dos ATSs, respeitando termos de uso e rate limits.
 - **Local-first:** seus dados ficam com você.
 
+## Como usar
+
+Precisa de Go 1.26 ou mais novo.
+
+```sh
+go install ./cmd/cockpit        # ou: make build (gera bin/cockpit)
+cockpit init                    # cria config.yaml e profile.yaml a partir dos exemplos
+```
+
+1. Edite o `profile.yaml`: skills com nível (0 a 3), senioridade aceita, piso salarial, famílias e metas.
+2. No `config.yaml`, habilite as fontes que quer (`enabled: true`) e, nos ATSs, liste os slugs das empresas.
+3. Rode:
+
+```sh
+cockpit collect                 # coleta, normaliza e calcula o score
+cockpit feed                    # vagas elegíveis ordenadas por fit
+cockpit job <id>                # detalhe, prontidão por trilha e kit de aplicação
+cockpit today                   # sessão de prática do dia
+cockpit serve                   # interface web em http://127.0.0.1:8080
+```
+
+Para avaliar uma vaga solta, sem banco: `cockpit score vaga.json`. Para coletar sozinho no intervalo de cada fonte e mandar o resumo diário (Telegram ou e-mail), deixe `cockpit run` rodando. `cockpit help` lista todos os comandos.
+
 ## Status
 
 Em desenvolvimento.

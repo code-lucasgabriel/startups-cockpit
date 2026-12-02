@@ -1,0 +1,11 @@
+{
+  "source": "greenhouse",
+  "external_id": "42",
+  "company": "Orbit Labs",
+  "company_slug": "orbit",
+  "title": "Senior Backend Engineer",
+  "url": "https://boards.greenhouse.io/orbit/jobs/42",
+  "location": "Remote - US only",
+  "remote": true,
+  "description": "We build payments APIs in Go and PostgreSQL. You must be located in the United States."
+}
