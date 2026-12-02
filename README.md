@@ -41,4 +41,14 @@ Para avaliar uma vaga solta, sem banco: `cockpit score vaga.json`. Para coletar 
 
 ## Status
 
-Em desenvolvimento.
+Fases 0 a 4 do roadmap implementadas: perfil, coleta (Greenhouse, Lever, Ashby, Himalayas, Remotive, RemoteOK, We Work Remotely, HN, YC, GitHub e Gupy), normalização, score de fit, prontidão, trilhas, pipeline e fechamento, com CLI e interface web local. Ainda não feitas: aplicação assistida com Playwright (fase 5) e a camada de IA opcional (fase 6).
+
+O plano completo está em [`docs/startup-jobs-cockpit.md`](docs/startup-jobs-cockpit.md).
+
+## Desenvolvimento
+
+```sh
+make ci     # gofmt, go vet, staticcheck, testes com -race e build
+```
+
+O mesmo conjunto roda no GitHub Actions a cada push e pull request.
