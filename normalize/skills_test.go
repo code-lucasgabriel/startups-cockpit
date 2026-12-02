@@ -33,6 +33,10 @@ func TestGoContextRule(t *testing.T) {
 		{"backend in Java or Go", true},
 		{"Languages: GO, JAVA", true},
 		{"Proficiency in Go to build APIs", true},
+		{"- Go in production", true},
+		{"Go at scale (millions of rps)", true},
+		{"- Go skills", true},
+		{"Go in and fix things", false},
 
 		// The verb and idioms.
 		{"Our go-to-market team", false},

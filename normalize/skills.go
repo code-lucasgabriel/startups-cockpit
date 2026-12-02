@@ -155,7 +155,7 @@ var (
 	// Words before "go" that make it the verb ("let's go", "on the go").
 	reGoVerbBefore = regexp.MustCompile(`(?i)(?:\blet'?s|\blet us|\bon the|\bready to|\bgood to|\bway to|\bwill|\bcan|\bto|\bwe|\byou|\bthey|\bmust|\bshould|\bwould|\bcould|\b(?:don't|didn't|never))\s+$`)
 	// After a sentence-initial "Go", the next token must look technical.
-	reGoStartOK = regexp.MustCompile(`(?i)^(?:\s*$|-(?:based|powered|native|first|centric)\b|\s*[,;:/)(&]|\s+(?:and|or|is|was|lang|language|developer|engineer|engineering|services?|microservices|backend|programming|code|codebase|experience|expertise|\d)\b)`)
+	reGoStartOK = regexp.MustCompile(`(?i)^(?:\s*$|-(?:based|powered|native|first|centric)\b|\s*[,;:/)(&]|\s+(?:and|or|is|was|lang|language|developer|engineer|engineering|services?|microservices|backend|programming|code|codebase|experience|expertise|skills|knowledge|proficiency|modules|generics|in\s+prod(?:uction)?|at\s+scale|\d)\b)`)
 	// "to Go" is the language when a migration or skill verb precedes it.
 	reGoToLang = regexp.MustCompile(`(?i)\b(?:from \w+(?:\s\w+)?|migrat\w*|port\w*|rewrit\w*|moved?|switch\w*|transition\w*|contribut\w*|translat\w*)\s+to\s+$`)
 )
