@@ -13,21 +13,6 @@ import (
 	"github.com/code-lucasgabriel/startups-cockpit/store"
 )
 
-// shortDecision is the decision label that fits a table column.
-func shortDecision(d string) string {
-	switch d {
-	case score.DecisionApplyNow:
-		return "aplicar agora"
-	case score.DecisionPrepareThenApply:
-		return "preparar e aplicar"
-	case score.DecisionApplyIfFast:
-		return "aplicar se rápido"
-	case score.DecisionIgnore:
-		return "ignorar"
-	}
-	return d
-}
-
 func cmdFeed(c *cli, args []string) error {
 	fs := c.newFlags("feed")
 	minFit := fs.Int("min-fit", 0, "fit mínimo")
@@ -66,7 +51,7 @@ func cmdFeed(c *cli, args []string) error {
 	}
 	fmt.Fprintln(tw, header)
 	for _, it := range items {
-		line := fmt.Sprintf("%d\t%d\t%s\t%s\t%s\t%s\t%s\t%s", it.Score.Fit, it.Score.Readiness, shortDecision(it.Score.Decision),
+		line := fmt.Sprintf("%d\t%d\t%s\t%s\t%s\t%s\t%s\t%s", it.Score.Fit, it.Score.Readiness, score.DecisionShort(a.Decide(it.Score)),
 			oneLine(it.Job.Company, 24), oneLine(it.Job.Title, 40), eligibilityShort(it.Job.BrazilEligible, it.Score.VerifyLocation),
 			it.Job.ID, it.Job.URL)
 		if *all {

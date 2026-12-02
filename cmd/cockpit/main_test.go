@@ -312,6 +312,8 @@ func TestWorkflow(t *testing.T) {
 
 	out = h.must("feed")
 	contains(t, out, "FIT", "Platform Engineer", id, "verificar local", "https://boards.greenhouse.io/acme/jobs/1")
+	// Decisions with no practice logged: readiness never blocks applying.
+	contains(t, out, "aplicar agora", "verificar local  Acme")
 	if strings.Index(out, "Platform Engineer") > strings.Index(out, "Backend Engineer") {
 		t.Error("feed not ordered by fit")
 	}

@@ -73,6 +73,14 @@ func (a *App) Evaluate(j model.Job) (model.Score, error) {
 	return score.Evaluate(j, a.Profile, a.EffectiveConfig(), progress, company), nil
 }
 
+// Decide returns the decision for a stored score with the configured
+// thresholds. Callers that show a decision use it rather than the stored
+// field, so a score saved under older rules or thresholds still shows the
+// decision Evaluate would store today.
+func (a *App) Decide(sc model.Score) string {
+	return score.Decide(sc, a.Config.Decision)
+}
+
 // Rescore recomputes and saves the score of every open job: fit, readiness
 // from the current track progress, the company's interview weights and the
 // decision. It returns how many jobs were scored.

@@ -180,8 +180,8 @@ table.feed td a:hover { color: var(--cyan); }
 .box.ok a, .box.warn a, .box.bad a { color: inherit; }
 .decision { white-space: normal; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .2rem .55rem; }
 .d-apply-now { background: #0f3322; color: var(--green); border-color: var(--green); box-shadow: var(--glow-green); }
-.d-prepare-then-apply { background: #33250c; color: var(--amber); border-color: var(--amber); box-shadow: var(--glow-amber); }
-.d-apply-if-fast { background: var(--info-bg); color: var(--cyan); border-color: #1d4a5c; }
+.d-verify-then-apply { background: #33250c; color: var(--amber); border-color: var(--amber); box-shadow: var(--glow-amber); }
+.d-apply { background: var(--info-bg); color: var(--cyan); border-color: #1d4a5c; }
 table.feed .decision { font-size: .66rem; max-width: 12rem; }
 .d-ignore { background: #111719; color: var(--dim); border-color: var(--bezel); }
 

@@ -126,14 +126,12 @@ func Readiness(job model.Job, progress map[string]float64, company map[string]fl
 }
 
 // Evaluate scores a job end to end: fit and hard filters, readiness, the
-// biggest gap and the 8.5 decision. A job that fails a hard filter is
-// always DecisionIgnore, whatever its numbers: it is out of the feed.
+// biggest gap and the decision (see Decide: it uses the fit and the
+// filters, never readiness). A job that fails a hard filter is always
+// DecisionIgnore, whatever its numbers: it is out of the feed.
 func Evaluate(job model.Job, p *profile.Profile, cfg profile.Config, progress map[string]float64, company map[string]float64) model.Score {
 	s := Fit(job, p, cfg)
 	s.Readiness, s.BiggestGap = Readiness(job, progress, company)
-	s.Decision = Decide(s.Fit, s.Readiness)
-	if !s.Passed() {
-		s.Decision = DecisionIgnore
-	}
+	s.Decision = Decide(s, cfg.Decision)
 	return s
 }

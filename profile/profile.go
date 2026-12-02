@@ -83,6 +83,58 @@ type Weights struct {
 // DefaultWeights are the weights from section 8 of the plan.
 var DefaultWeights = Weights{Skills: 0.40, Family: 0.20, Goals: 0.20, Seniority: 0.10, Compensation: 0.10}
 
+// DecisionThresholds are the fit cut-offs of the per-job decision (see
+// score.Decide). Readiness is deliberately not part of it: applying is a
+// volume and timing game, and how prepared you are matters for the
+// interview, not for whether to send the application.
+type DecisionThresholds struct {
+	// ApplyNowFit is the minimum fit for "apply now".
+	ApplyNowFit int `yaml:"apply_now_fit"`
+	// ApplyFit is the minimum fit for "apply"; below it the job is ignored.
+	ApplyFit int `yaml:"apply_fit"`
+}
+
+// DefaultDecisionThresholds are the defaults of DecisionThresholds.
+//
+// Why 45 and 30, and not the 70 of the first plan: the fit is
+// 100·(0.40·skills + 0.20·family + 0.20·goals + 0.10·seniority +
+// 0.10·compensation) and every subscore is 0.5 when there is nothing to
+// judge. Two reference points follow from that:
+//
+//   - 30 is a job whose skills match nothing and whose other components are
+//     all neutral (0.4·0 + 0.6·0.5). Below it the job has no skill overlap
+//     and something else against it too: it is meant for someone else.
+//   - 45 is a job whose skills average a bit above level 1 of 3 (skills
+//     ≈ 0.375) with the rest neutral, or one with weak skills but a good
+//     family, goals and pay. Skills dominate the sum and a junior's levels
+//     are mostly 1-2 of 3, so a junior's real best fits sit around 45-55;
+//     70 needs a near-perfect stack match (the plan's 8.4 example, with Go
+//     at 3/3, scores 74) and in practice never fired.
+//
+// On a real junior database (40 jobs past the filters, fits 15-48) these
+// give 2 "apply now", 25 "apply", 2 "verify location" and 11 "ignore",
+// where the old 70/60 matrix said "ignore" to all 40. Both can be
+// overridden in config.yaml under "decision".
+var DefaultDecisionThresholds = DecisionThresholds{ApplyNowFit: 45, ApplyFit: 30}
+
+// OrDefault returns t, or DefaultDecisionThresholds when t is the zero
+// value (a Config built in code without them).
+func (t DecisionThresholds) OrDefault() DecisionThresholds {
+	if t == (DecisionThresholds{}) {
+		return DefaultDecisionThresholds
+	}
+	return t
+}
+
+// Validate checks 0 ≤ ApplyFit ≤ ApplyNowFit ≤ 100.
+func (t DecisionThresholds) Validate() error {
+	if t.ApplyFit < 0 || t.ApplyNowFit > 100 || t.ApplyFit > t.ApplyNowFit {
+		return fmt.Errorf("config: decision thresholds must satisfy 0 <= apply_fit (%d) <= apply_now_fit (%d) <= 100",
+			t.ApplyFit, t.ApplyNowFit)
+	}
+	return nil
+}
+
 // Source configures one collector.
 type Source struct {
 	Name    string            `yaml:"name"`            // collector name, e.g. "greenhouse"
@@ -97,6 +149,7 @@ type Config struct {
 	DBPath    string             `yaml:"db_path"`
 	UserAgent string             `yaml:"user_agent"`
 	Weights   Weights            `yaml:"weights"`
+	Decision  DecisionThresholds `yaml:"decision"`
 	FX        map[string]float64 `yaml:"fx"` // units of currency per 1 USD, e.g. BRL: 5.0, EUR: 0.92
 	Sources   []Source           `yaml:"sources"`
 	AI        struct {
@@ -120,6 +173,7 @@ func DefaultConfig() Config {
 		DBPath:    "cockpit.db",
 		UserAgent: "startups-cockpit/0.1 (personal job search tool)",
 		Weights:   DefaultWeights,
+		Decision:  DefaultDecisionThresholds,
 		FX:        map[string]float64{"USD": 1, "BRL": 5.0, "EUR": 0.92},
 	}
 }
@@ -189,6 +243,10 @@ func LoadConfig(path string) (Config, error) {
 	}
 	if c.Weights == (Weights{}) {
 		c.Weights = DefaultWeights
+	}
+	c.Decision = c.Decision.OrDefault()
+	if err := c.Decision.Validate(); err != nil {
+		return c, err
 	}
 	return c, nil
 }

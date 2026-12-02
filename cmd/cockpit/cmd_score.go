@@ -123,7 +123,7 @@ func printScore(w io.Writer, a *app.App, j model.Job, sc model.Score) {
 	fmt.Fprintf(w, "Fit: %d/100   Prontidão: %d/100\n", sc.Fit, sc.Readiness)
 	fmt.Fprintf(w, "Decisão: %s\n", score.DecisionLabel(sc.Decision))
 	if sc.BiggestGap != "" {
-		fmt.Fprintf(w, "Maior lacuna: %s\n", a.TrackName(sc.BiggestGap))
+		fmt.Fprintf(w, "Maior lacuna: %s (estude antes da entrevista)\n", a.TrackName(sc.BiggestGap))
 	}
 	fmt.Fprintf(w, "Elegibilidade: %s\n", eligibilityText(j, sc))
 	if sc.Passed() {

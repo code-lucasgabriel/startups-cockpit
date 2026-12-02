@@ -9,6 +9,14 @@ weights:
   seniority: 0.10
   compensation: 0.10
 
+# Decisão por vaga: depende só do fit e dos filtros duros; a prontidão vira
+# conselho do que estudar antes da entrevista. Fit >= apply_now_fit: "Aplicar
+# agora"; entre apply_fit e apply_now_fit: "Aplicar se tiver tempo"; abaixo
+# de apply_fit: "Ignorar". Local não confirmado: "Verificar local e aplicar".
+decision:
+  apply_now_fit: 45
+  apply_fit: 30
+
 # Unidades de cada moeda por 1 USD, fixadas no dia da coleta.
 fx:
   USD: 1

@@ -54,7 +54,7 @@ func TestScoreFileSection84(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if j.ID != "ashby:acme:3f2c" || sc.Fit != 74 || sc.Readiness != 0 || sc.Decision != score.DecisionPrepareThenApply {
+	if j.ID != "ashby:acme:3f2c" || sc.Fit != 74 || sc.Readiness != 0 || sc.Decision != score.DecisionApplyNow {
 		t.Errorf("job=%s fit=%d readiness=%d decision=%s", j.ID, sc.Fit, sc.Readiness, sc.Decision)
 	}
 	if !strings.Contains(sc.Breakdown.Summary, "Batem: go (3), kubernetes (2), postgresql (2).") {
@@ -603,5 +603,52 @@ func TestAlertsSkipDisabledSources(t *testing.T) {
 	}
 	if !slices.Equal(got, []string{"manual", "wwr"}) {
 		t.Errorf("alerts = %v", got)
+	}
+}
+
+// TestDigestRecomputesDecision: a score stored under the old fit ×
+// readiness rules (or other thresholds) shows the decision Evaluate would
+// store today, and the thresholds come from the config.
+func TestDigestRecomputesDecision(t *testing.T) {
+	a, _ := newTestApp(t, profile.DefaultConfig())
+	seed(t, a)
+	sc, _, err := a.Store.GetScore("test:acme:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := score.Decide(sc, profile.DefaultDecisionThresholds); sc.Decision != want {
+		t.Fatalf("stored decision %q, want %q", sc.Decision, want)
+	}
+	sc.Decision = "prepare_then_apply" // legacy value
+	if err := a.Store.SaveScore(sc, a.Now()); err != nil {
+		t.Fatal(err)
+	}
+	digestDecision := func() string {
+		t.Helper()
+		d, err := a.Digest(time.Time{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, j := range d.Jobs {
+			if j.JobID == "test:acme:1" {
+				if j.DecisionLabel != score.DecisionLabel(j.Decision) {
+					t.Errorf("label %q for %q", j.DecisionLabel, j.Decision)
+				}
+				return j.Decision
+			}
+		}
+		t.Fatal("job not in digest")
+		return ""
+	}
+	if got, want := digestDecision(), score.Decide(sc, profile.DecisionThresholds{}); got != want {
+		t.Errorf("digest decision = %q, want %q", got, want)
+	}
+	a.Config.Decision = profile.DecisionThresholds{ApplyNowFit: 100, ApplyFit: 100}
+	if got := digestDecision(); got != score.DecisionIgnore {
+		t.Errorf("fit %d under thresholds 100/100: %q, want ignore", sc.Fit, got)
+	}
+	a.Config.Decision = profile.DecisionThresholds{ApplyNowFit: 100, ApplyFit: 0}
+	if got := digestDecision(); got != score.DecisionApply {
+		t.Errorf("fit %d under thresholds 100/0: %q, want apply", sc.Fit, got)
 	}
 }
