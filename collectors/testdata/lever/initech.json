@@ -1,0 +1,88 @@
+[
+  {
+    "additional": "<div>We are an equal opportunity employer.</div>",
+    "additionalPlain": "We are an equal opportunity employer.",
+    "categories": {
+      "commitment": "Full-time",
+      "department": "R&D",
+      "location": "Remote - LATAM",
+      "team": "Infrastructure",
+      "allLocations": ["Remote - LATAM", "Remote - US"]
+    },
+    "createdAt": 1764000000000,
+    "descriptionPlain": "Initech is hiring an SRE to keep our TPS pipeline running.",
+    "description": "<div>Initech is hiring an SRE to keep our TPS pipeline running.</div>",
+    "id": "5c1f8e2a-1b3d-4e5f-8a9b-0c1d2e3f4a5b",
+    "lists": [
+      {
+        "text": "What you'll do",
+        "content": "<li>Run Terraform and Kubernetes</li><li>Be on call one week a month</li>"
+      },
+      {
+        "text": "Requirements",
+        "content": "<li>5+ years with Linux</li><li>Fluent English</li>"
+      }
+    ],
+    "text": "Site Reliability Engineer",
+    "country": "BR",
+    "workplaceType": "remote",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "",
+    "descriptionBodyPlain": "",
+    "hostedUrl": "https://jobs.lever.co/initech/5c1f8e2a-1b3d-4e5f-8a9b-0c1d2e3f4a5b",
+    "applyUrl": "https://jobs.lever.co/initech/5c1f8e2a-1b3d-4e5f-8a9b-0c1d2e3f4a5b/apply",
+    "salaryRange": {
+      "currency": "usd",
+      "interval": "per-year-salary",
+      "min": 90000,
+      "max": 120000
+    },
+    "salaryDescription": "<div>Paid as a contractor in USD.</div>",
+    "salaryDescriptionPlain": "Paid as a contractor in USD."
+  },
+  {
+    "additionalPlain": "",
+    "categories": {
+      "commitment": "Contract",
+      "department": "R&D",
+      "location": "Austin, TX",
+      "team": "Frontend"
+    },
+    "createdAt": 1763000000000,
+    "descriptionPlain": "Build our customer portal.",
+    "id": "a0b1c2d3-0000-4000-8000-000000000002",
+    "lists": [],
+    "text": "Frontend Contractor",
+    "country": "US",
+    "workplaceType": "hybrid",
+    "hostedUrl": "https://jobs.lever.co/initech/a0b1c2d3-0000-4000-8000-000000000002",
+    "applyUrl": "https://jobs.lever.co/initech/a0b1c2d3-0000-4000-8000-000000000002/apply",
+    "salaryRange": {
+      "currency": "USD",
+      "interval": "per-hour-wage",
+      "min": 60,
+      "max": 80
+    }
+  },
+  {
+    "categories": {
+      "commitment": "Part-time",
+      "location": "Remote",
+      "team": "Support"
+    },
+    "createdAt": 1762000000000,
+    "descriptionPlain": "Answer tickets.",
+    "id": "a0b1c2d3-0000-4000-8000-000000000003",
+    "lists": [],
+    "text": "Support Specialist",
+    "workplaceType": "unspecified",
+    "hostedUrl": "https://jobs.lever.co/initech/a0b1c2d3-0000-4000-8000-000000000003",
+    "salaryRange": {
+      "currency": "USD",
+      "interval": "per-week-salary",
+      "min": 800,
+      "max": 1000
+    }
+  }
+]

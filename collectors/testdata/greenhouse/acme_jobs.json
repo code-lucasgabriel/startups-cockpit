@@ -1,0 +1,78 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4012345006",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null
+        }
+      ],
+      "internal_job_id": 2203456006,
+      "location": {
+        "name": "Remote - Americas"
+      },
+      "metadata": null,
+      "id": 4012345006,
+      "updated_at": "2026-11-20T14:03:11-05:00",
+      "requisition_id": "ENG-142",
+      "title": "Senior Platform Engineer ",
+      "first_published": "2026-11-02T09:15:00-05:00",
+      "language": "en",
+      "content": "&lt;p&gt;&lt;strong&gt;About Acme&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We build developer tooling for &amp;quot;boring&amp;quot; infrastructure.&lt;/p&gt;\n&lt;h3&gt;What you&amp;#39;ll do&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Own our Kubernetes platform&lt;/li&gt;\n&lt;li&gt;Write Go services&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;Compensation: $140k&amp;nbsp;-&amp;nbsp;$180k USD&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 4001234006,
+          "name": "Engineering",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4005678006,
+          "name": "Remote",
+          "location": "Remote",
+          "child_ids": [],
+          "parent_id": null
+        },
+        {
+          "id": 4005678007,
+          "name": "New York",
+          "location": "New York, NY",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    },
+    {
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4012345099",
+      "data_compliance": [],
+      "internal_job_id": 2203456099,
+      "location": {
+        "name": "San Francisco, CA"
+      },
+      "metadata": [
+        {
+          "id": 4023456006,
+          "name": "Employment Type",
+          "value": "Full-time",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4012345099,
+      "updated_at": "2026-11-25T10:00:00-08:00",
+      "requisition_id": "PM-7",
+      "title": "Product Manager",
+      "content": "&lt;p&gt;On-site role.&lt;/p&gt;",
+      "departments": [],
+      "offices": []
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}
