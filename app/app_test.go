@@ -605,4 +605,3 @@ func TestAlertsSkipDisabledSources(t *testing.T) {
 		t.Errorf("alerts = %v", got)
 	}
 }
-

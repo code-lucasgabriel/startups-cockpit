@@ -1,0 +1,45 @@
+name: "Seu Nome"
+links:
+  linkedin: https://www.linkedin.com/in/seu-perfil
+  github: https://github.com/seu-usuario
+location:
+  country: BR
+  timezone: America/Sao_Paulo
+  max_tz_diff_hours: 5
+
+seniority:
+  current: junior          # intern | junior | mid | senior | staff
+  accept: [junior, mid]
+
+compensation:
+  currencies: [USD, BRL]
+  floor:
+    USD_month: 3000
+    BRL_month: 9000
+  contracts: [contractor, pj, clt, eor]
+
+target_families:
+  platform: 1.0
+  infra: 1.0
+  devtools: 0.8
+  backend: 0.6
+  data: 0.5
+
+goals:                      # pesos de 0 a 1
+  international_company: 1.0
+  usd_pay: 0.9
+  early_stage: 0.7
+  web3_infra: 0.6
+  open_source: 0.4
+
+skills:                     # nível 0-3 · anos
+  go:          {level: 3, years: 2}
+  kubernetes:  {level: 2, years: 1}
+  postgresql:  {level: 2, years: 1}
+  kafka:       {level: 1, years: 1}
+  terraform:   {level: 1, years: 0.5}
+  python:      {level: 2, years: 3}
+
+companies:
+  favorite: [supabase]
+  blocked: []

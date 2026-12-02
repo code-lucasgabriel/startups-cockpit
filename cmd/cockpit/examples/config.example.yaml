@@ -1,0 +1,48 @@
+db_path: cockpit.db
+user_agent: "startups-cockpit/0.1 (personal job search tool)"
+
+# Pesos do fit (seção 8). Somam 1.
+weights:
+  skills: 0.40
+  family: 0.20
+  goals: 0.20
+  seniority: 0.10
+  compensation: 0.10
+
+# Unidades de cada moeda por 1 USD, fixadas no dia da coleta.
+fx:
+  USD: 1
+  BRL: 5.0
+  EUR: 0.92
+
+sources:
+  - name: greenhouse
+    enabled: false
+    every: 6h
+    slugs: []
+  - name: lever
+    enabled: false
+    every: 6h
+    slugs: []
+  - name: ashby
+    enabled: false
+    every: 6h
+    slugs: []
+  - name: himalayas
+    enabled: false
+    every: 24h
+  - name: hn
+    enabled: false
+    every: 720h
+
+ai:
+  enabled: false
+  provider: ""
+  model: ""
+  api_key: ""
+
+notify:
+  email: ""
+  telegram:
+    token: ""
+    chat_id: ""
