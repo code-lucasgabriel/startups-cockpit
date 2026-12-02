@@ -115,6 +115,36 @@ CREATE TABLE fx_rates (
 	PRIMARY KEY (date, currency)
 );
 `,
+	// 2: dismissal reasons and what is learned from them.
+	`
+-- Why a job was dismissed, with a snapshot of the job attributes the
+-- learning rules use (family, seniority, skills), taken at dismissal time.
+CREATE TABLE dismissals (
+	job_id     TEXT PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+	reason     TEXT NOT NULL,
+	company_id TEXT NOT NULL DEFAULT '',
+	company    TEXT NOT NULL DEFAULT '',
+	family     TEXT NOT NULL DEFAULT '',
+	seniority  TEXT NOT NULL DEFAULT '',
+	skills     TEXT NOT NULL DEFAULT 'null',
+	at         TEXT NOT NULL
+);
+CREATE INDEX dismissals_reason ON dismissals(reason);
+
+-- Companies hidden from the feed; key is CompanyKey of their jobs.
+CREATE TABLE muted_companies (
+	key    TEXT PRIMARY KEY,
+	name   TEXT NOT NULL DEFAULT '',
+	job_id TEXT NOT NULL DEFAULT '',
+	at     TEXT NOT NULL
+);
+
+-- Profile suggestions the user chose to ignore, by suggestion id.
+CREATE TABLE ignored_suggestions (
+	id TEXT PRIMARY KEY,
+	at TEXT NOT NULL
+);
+`,
 }
 
 // SchemaVersion returns the number of migrations applied to the database.

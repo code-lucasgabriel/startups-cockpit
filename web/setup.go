@@ -115,6 +115,7 @@ type setupForm struct {
 	Families, Goals                   map[string]string
 	Skills                            []skillField
 	Favorite, Blocked                 string
+	Avoid                             string // avoid_skills, comma separated
 }
 
 // cvSummary tells the person what was read from the CV.
@@ -144,6 +145,7 @@ type setupPage struct {
 	FamilyScale []weightOption
 	Goals       []goalQuestion
 	Contracts   []string
+	Learn       learnPanel // what the dismissals taught
 }
 
 func (s *server) setupPage(f setupForm) setupPage {
@@ -161,6 +163,7 @@ func (s *server) setupPage(f setupForm) setupPage {
 		FamilyScale: familyOptions,
 		Goals:       goalQuestions,
 		Contracts:   contractOptions,
+		Learn:       s.loadLearn(p),
 	}
 }
 
@@ -173,6 +176,7 @@ func (s *server) handleSetup(w http.ResponseWriter, r *http.Request) {
 		f = formFromProfile(p)
 	}
 	page := s.setupPage(f)
+	page.Flash = flashes[r.URL.Query().Get("ok")]
 	if r.URL.Query().Get("manual") != "" {
 		page.ShowProfile = true
 	}
@@ -285,12 +289,11 @@ func (s *server) handleSaveProfile(w http.ResponseWriter, r *http.Request) {
 		s.render(w, http.StatusUnprocessableEntity, "setup", page)
 		return
 	}
-	if err := profile.Save(s.d.ProfilePath, p); err != nil {
+	if err := s.saveProfile(p); err != nil {
 		page.Errors = map[string]string{"form": err.Error()}
 		s.render(w, http.StatusUnprocessableEntity, "setup", page)
 		return
 	}
-	s.setProfile(p)
 	if s.d.OnProfileSaved != nil {
 		if err := s.d.OnProfileSaved(p); err != nil {
 			s.serverError(w, fmt.Errorf("perfil salvo, mas o recálculo dos scores falhou: %w", err))
@@ -397,6 +400,7 @@ func formFromProfile(p *profile.Profile) setupForm {
 	}
 	f.Favorite = strings.Join(p.Companies.Favorite, ", ")
 	f.Blocked = strings.Join(p.Companies.Blocked, ", ")
+	f.Avoid = strings.Join(p.AvoidSkills, ", ")
 	return f
 }
 
@@ -452,7 +456,7 @@ func formFromRequest(r *http.Request) setupForm {
 		FloorUSD: strings.TrimSpace(pf.Get("floor_usd")), FloorBRL: strings.TrimSpace(pf.Get("floor_brl")),
 		TZ: strings.TrimSpace(pf.Get("tz")), Years: strings.TrimSpace(pf.Get("years")),
 		Families: map[string]string{}, Goals: map[string]string{},
-		Favorite: pf.Get("favorite"), Blocked: pf.Get("blocked"),
+		Favorite: pf.Get("favorite"), Blocked: pf.Get("blocked"), Avoid: pf.Get("avoid"),
 	}
 	for _, fam := range families {
 		f.Families[fam] = pf.Get("family_" + fam)
@@ -631,6 +635,12 @@ func profileFromForm(f setupForm, prev *profile.Profile) (*profile.Profile, map[
 	}
 	p.Companies.Favorite = splitList(f.Favorite)
 	p.Companies.Blocked = splitList(f.Blocked)
+	for _, sk := range splitList(f.Avoid) {
+		if c := canonicalSkill(sk); !slices.Contains(p.AvoidSkills, c) {
+			p.AvoidSkills = append(p.AvoidSkills, c)
+		}
+	}
+	slices.Sort(p.AvoidSkills)
 
 	if len(errs) == 0 {
 		if err := p.Validate(); err != nil {

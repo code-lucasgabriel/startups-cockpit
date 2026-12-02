@@ -64,3 +64,14 @@
 {{define "elig"}}{{if eq (print .BrazilEligible) "yes"}}<span class="badge ok" title="{{.EligibilityEvidence}}">elegível do Brasil</span>{{else if eq (print .BrazilEligible) "no"}}<span class="badge bad" title="{{.EligibilityEvidence}}">não elegível</span>{{else}}<span class="badge warn" title="{{if .EligibilityEvidence}}{{.EligibilityEvidence}}{{else}}Nenhuma evidência de elegibilidade encontrada no anúncio.{{end}}">verificar local</span>{{end}}{{end}}
 
 {{define "csrf"}}<input type="hidden" name="csrf" value="{{.}}">{{end}}
+
+{{/* Dismiss with a reason: a disclosure (no script) whose buttons each post
+     the dismissal with one reason. */}}
+{{define "dismiss"}}<details class="dismiss">
+  <summary>Descartar</summary>
+  <form method="post" action="{{.Action}}" class="reasons">
+    {{template "csrf" .CSRF}}<input type="hidden" name="to" value="dismissed">{{if .Back}}<input type="hidden" name="back" value="{{.Back}}">{{end}}
+    <span class="r-label">Por quê?</span>
+    {{range .Reasons}}<button type="submit" name="reason" value="{{.Value}}" class="secondary">{{.Label}}</button>{{end}}
+  </form>
+</details>{{end}}

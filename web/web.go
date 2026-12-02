@@ -143,6 +143,9 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("GET /setup", s.handleSetup)
 	mux.HandleFunc("POST /setup/cv", s.handleSetupCV)
 	mux.HandleFunc("POST /setup", s.handleSaveProfile)
+	mux.HandleFunc("POST /setup/learn/apply", s.handleApplySuggestion)
+	mux.HandleFunc("POST /setup/learn/ignore", s.handleIgnoreSuggestion)
+	mux.HandleFunc("POST /setup/learn/unmute", s.handleUnmute)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})

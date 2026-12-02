@@ -42,7 +42,10 @@ type Profile struct {
 	TargetFamilies map[string]float64 `yaml:"target_families"`
 	Goals          map[string]float64 `yaml:"goals"`
 	Skills         map[string]Skill   `yaml:"skills"`
-	Companies      struct {
+	// AvoidSkills are skills the person does not want to work with
+	// (canonical names). Jobs that ask for them lose fit.
+	AvoidSkills []string `yaml:"avoid_skills,omitempty"`
+	Companies   struct {
 		Favorite []string `yaml:"favorite"`
 		Blocked  []string `yaml:"blocked"`
 	} `yaml:"companies"`
@@ -54,6 +57,16 @@ func (p *Profile) SkillLevel(canonical string) int {
 		return s.Level
 	}
 	return 0
+}
+
+// Avoids reports whether the person avoids a skill, ignoring case.
+func (p *Profile) Avoids(skill string) bool {
+	for _, a := range p.AvoidSkills {
+		if strings.EqualFold(a, skill) {
+			return true
+		}
+	}
+	return false
 }
 
 // FloorUSDYear returns the salary floor in USD per year. It uses USD_month

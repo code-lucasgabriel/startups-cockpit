@@ -7,6 +7,52 @@ Comece pelo CV: ele sugere skills e senioridade, e você confirma tudo antes de 
 {{end}}
 {{if not .Editable}}<p class="error" role="alert">Este servidor foi iniciado sem um arquivo de perfil para gravar; as mudanças não serão salvas.</p>{{end}}
 
+{{if not .Onboarding}}
+<section class="panel learned" id="aprendido">
+  <h2>Aprendido com seus descartes</h2>
+  {{with .Learn}}
+  {{with .Err}}<p class="error" role="alert">{{.}}</p>{{end}}
+  {{if .Dismissals}}
+  <p class="muted">{{.Dismissals}} {{if eq .Dismissals 1}}vaga descartada{{else}}vagas descartadas{{end}} com motivo:
+    {{range .ByReason}}<span class="chip">{{.Label}} × {{.N}}</span>{{end}}</p>
+  {{else}}
+  <p class="muted">Ainda não há descartes com motivo. Ao descartar uma vaga, escolha por quê: os motivos viram sugestões aqui, e nada muda no perfil sem você aplicar.</p>
+  {{end}}
+
+  {{if .Suggestions}}
+  <h3>Sugestões para o perfil</h3>
+  <ul class="suggestions">
+    {{range .Suggestions}}
+    <li>
+      <div><strong>{{.Text}}</strong><br><small class="muted">{{.Why}}</small></div>
+      <div class="buttons">
+        <form method="post" action="/setup/learn/apply">{{template "csrf" $.CSRF}}<input type="hidden" name="id" value="{{.ID}}"><button type="submit" {{if not $.Editable}}disabled{{end}}>Aplicar</button></form>
+        <form method="post" action="/setup/learn/ignore">{{template "csrf" $.CSRF}}<input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="secondary">Ignorar</button></form>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+  <p class="muted">Aplicar grava no profile.yaml e pontua as vagas de novo. Tudo continua editável no formulário abaixo.</p>
+  {{else if .Dismissals}}
+  <p class="muted">Nenhuma sugestão por enquanto: elas aparecem quando os mesmos motivos se repetem.</p>
+  {{end}}
+
+  {{if .Muted}}
+  <h3>Empresas silenciadas</h3>
+  <p class="muted">Descartadas como "empresa não me interessa": as vagas delas saem do feed (aparecem em "incluir descartadas").</p>
+  <ul class="suggestions">
+    {{range .Muted}}
+    <li>
+      <div><strong>{{.Name}}</strong> <small class="muted">desde {{date .At}}</small></div>
+      <form method="post" action="/setup/learn/unmute">{{template "csrf" $.CSRF}}<input type="hidden" name="key" value="{{.Key}}"><button type="submit" class="secondary">Desfazer</button></form>
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
+  {{end}}
+</section>
+{{end}}
+
 <section class="panel">
   <h2>1 · Currículo</h2>
   {{with .CVError}}<p class="error" role="alert">{{.}}</p>{{end}}
@@ -118,6 +164,7 @@ Comece pelo CV: ele sugere skills e senioridade, e você confirma tudo antes de 
       {{end}}
       </tbody>
     </table>
+    <label>Skills que você evita (vagas que pedem perdem fit) <input type="text" name="avoid" value="{{.Form.Avoid}}" placeholder="separe por vírgula, ex.: java, php"></label>
   </section>
 
   <section class="panel">

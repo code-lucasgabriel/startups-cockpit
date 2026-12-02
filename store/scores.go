@@ -13,7 +13,7 @@ import (
 // FeedFilter narrows Feed. Zero values mean "no filter".
 type FeedFilter struct {
 	IncludeFiltered  bool      // also jobs that failed a hard filter
-	IncludeDismissed bool      // also jobs whose application state is dismissed
+	IncludeDismissed bool      // also dismissed jobs and jobs of muted companies
 	NewSince         time.Time // first_seen >= NewSince
 	MinFit           int
 	Family           string
@@ -105,6 +105,7 @@ func (s *Store) Feed(f FeedFilter) ([]FeedItem, error) {
 	if !f.IncludeDismissed {
 		where = append(where, "(a.state IS NULL OR a.state <> ?)")
 		args = append(args, model.StateDismissed)
+		where = append(where, "NOT EXISTS (SELECT 1 FROM muted_companies m WHERE m.key = "+companyKeySQL+")")
 	}
 	if !f.NewSince.IsZero() {
 		where = append(where, "j.first_seen >= ?")

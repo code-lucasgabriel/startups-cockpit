@@ -92,7 +92,9 @@
     <label>Nota da transição (opcional) <input type="text" name="note" maxlength="2000" value="{{.NoteDraft}}"></label>
     <div class="buttons">{{range .Next}}<button type="submit" name="to" value="{{.}}">→ {{stateLabel .}}</button>{{end}}</div>
   </form>
-  {{else}}<p class="muted">Estado final: não há próximas transições.</p>{{end}}
+  {{end}}
+  {{if .CanDismiss}}{{template "dismiss" .Dismiss}}{{end}}
+  {{if not (or .Next .CanDismiss)}}<p class="muted">Estado final: não há próximas transições.</p>{{end}}
 
   {{if .App.History}}
   <h3>Histórico</h3>
