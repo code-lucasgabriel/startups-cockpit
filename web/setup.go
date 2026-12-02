@@ -23,9 +23,37 @@ import (
 // blankSkillRows is how many empty skill rows the form offers for additions.
 const blankSkillRows = 6
 
-// weightOptions is the scale used for goals and job families.
+// weightOptions is the scale used for goals.
 var weightOptions = []weightOption{
-	{"0", "não importa"}, {"0.3", "pouco"}, {"0.6", "importa"}, {"1", "muito"},
+	{"0", "tanto faz"}, {"0.3", "seria bom"}, {"0.6", "importante"}, {"1", "essencial"},
+}
+
+// familyOptions is the scale used for job families. "Não quero" filters
+// the family's jobs out of the feed.
+var familyOptions = []weightOption{
+	{"0", "não quero"}, {"0.5", "aceito"}, {"1", "quero"},
+}
+
+// familyLabels say what each family means.
+var familyLabels = map[string]string{
+	model.FamilyPlatform: "Plataforma: ferramentas e serviços internos para outros devs",
+	model.FamilyInfra:    "Infra / SRE / DevOps: nuvem, confiabilidade, observabilidade",
+	model.FamilyDevtools: "Devtools: produtos para desenvolvedores, CI/CD, compiladores",
+	model.FamilyBackend:  "Backend: APIs, serviços, full-stack com foco no servidor",
+	model.FamilyData:     "Dados / ML: pipelines, engenharia de dados, MLOps",
+	model.FamilyFrontend: "Frontend: interfaces web",
+	model.FamilyWeb3:     "Web3: blockchain, smart contracts, protocolos",
+	model.FamilyMobile:   "Mobile: iOS, Android, React Native, Flutter",
+}
+
+type familyRow struct{ ID, Label string }
+
+func familyRows() []familyRow {
+	out := make([]familyRow, 0, len(families))
+	for _, f := range families {
+		out = append(out, familyRow{f, familyLabels[f]})
+	}
+	return out
 }
 
 type weightOption struct{ Value, Label string }
@@ -83,7 +111,7 @@ type setupForm struct {
 	Name, LinkedIn, GitHub, Portfolio string
 	Current                           string
 	Accept, Currencies, Contracts     map[string]bool
-	FloorUSD, FloorBRL, TZ            string
+	FloorUSD, FloorBRL, TZ, Years     string
 	Families, Goals                   map[string]string
 	Skills                            []skillField
 	Favorite, Blocked                 string
@@ -111,8 +139,9 @@ type setupPage struct {
 	Errors      map[string]string
 	Seniorities []seniorityOption
 	Levels      []weightOption
-	Families    []string
+	Families    []familyRow
 	Weights     []weightOption
+	FamilyScale []weightOption
 	Goals       []goalQuestion
 	Contracts   []string
 }
@@ -127,8 +156,9 @@ func (s *server) setupPage(f setupForm) setupPage {
 		Form:        f,
 		Seniorities: seniorityOptions(),
 		Levels:      skillLevels,
-		Families:    families,
+		Families:    familyRows(),
 		Weights:     weightOptions,
+		FamilyScale: familyOptions,
 		Goals:       goalQuestions,
 		Contracts:   contractOptions,
 	}
@@ -293,10 +323,11 @@ func defaultForm() setupForm {
 	return f
 }
 
-func fmtWeight(v float64) string {
-	// Snap to the nearest option so the select shows it.
+// fmtWeight snaps v to the nearest option, so a hand-edited weight still
+// shows as one of the choices.
+func fmtWeight(v float64, opts []weightOption) string {
 	best, bestD := "0", 2.0
-	for _, o := range weightOptions {
+	for _, o := range opts {
 		ov, _ := strconv.ParseFloat(o.Value, 64)
 		if d := abs(ov - v); d < bestD {
 			best, bestD = o.Value, d
@@ -343,11 +374,12 @@ func formFromProfile(p *profile.Profile) setupForm {
 	f.FloorUSD = fmtFloat(p.Compensation.Floor["USD_month"])
 	f.FloorBRL = fmtFloat(p.Compensation.Floor["BRL_month"])
 	f.TZ = fmtFloat(p.Location.MaxTZDiffHours)
+	f.Years = fmtFloat(p.YearsExperience)
 	for fam, w := range p.TargetFamilies {
-		f.Families[fam] = fmtWeight(w)
+		f.Families[fam] = fmtWeight(w, familyOptions)
 	}
 	for g, w := range p.Goals {
-		f.Goals[g] = fmtWeight(w)
+		f.Goals[g] = fmtWeight(w, weightOptions)
 	}
 	names := make([]string, 0, len(p.Skills))
 	for n := range p.Skills {
@@ -380,6 +412,9 @@ func mergeSuggestion(f setupForm, sug cv.Suggestion, firstRun bool) setupForm {
 	}
 	if f.GitHub == "" {
 		f.GitHub = sug.Links["github"]
+	}
+	if sug.Years > 0 && (firstRun || f.Years == "") {
+		f.Years = fmtFloat(sug.Years)
 	}
 	if sug.Seniority != "" && (firstRun || f.Current == "") {
 		f.Current = string(sug.Seniority)
@@ -415,7 +450,7 @@ func formFromRequest(r *http.Request) setupForm {
 		Current: pf.Get("current"),
 		Accept:  set(pf["accept"]), Currencies: set(pf["currency"]), Contracts: set(pf["contract"]),
 		FloorUSD: strings.TrimSpace(pf.Get("floor_usd")), FloorBRL: strings.TrimSpace(pf.Get("floor_brl")),
-		TZ:       strings.TrimSpace(pf.Get("tz")),
+		TZ: strings.TrimSpace(pf.Get("tz")), Years: strings.TrimSpace(pf.Get("years")),
 		Families: map[string]string{}, Goals: map[string]string{},
 		Favorite: pf.Get("favorite"), Blocked: pf.Get("blocked"),
 	}
@@ -544,18 +579,26 @@ func profileFromForm(f setupForm, prev *profile.Profile) (*profile.Profile, map[
 		p.Location.MaxTZDiffHours = tz
 	}
 
+	if f.Years == "" {
+		errs["years"] = "Informe seus anos de experiência (pode ser aproximado)."
+	} else if y, err := strconv.ParseFloat(strings.ReplaceAll(f.Years, ",", "."), 64); err != nil || y < 0 || y > 60 {
+		errs["years"] = "Anos de experiência devem ser um número de 0 a 60."
+	} else {
+		p.YearsExperience = y
+	}
+
 	p.TargetFamilies = map[string]float64{}
 	for fam, raw := range f.Families {
-		if w, ok := weightValue(raw); ok && w > 0 {
+		if w, ok := weightValue(raw, familyOptions); ok && w > 0 {
 			p.TargetFamilies[fam] = w
 		}
 	}
 	if len(p.TargetFamilies) == 0 {
-		errs["families"] = "Escolha ao menos uma área de interesse."
+		errs["families"] = "Marque ao menos uma área como \"quero\" ou \"aceito\"."
 	}
 	p.Goals = map[string]float64{}
 	for g, raw := range f.Goals {
-		if w, ok := weightValue(raw); ok && w > 0 {
+		if w, ok := weightValue(raw, weightOptions); ok && w > 0 {
 			p.Goals[g] = w
 		}
 	}
@@ -600,8 +643,8 @@ func profileFromForm(f setupForm, prev *profile.Profile) (*profile.Profile, map[
 	return p, nil
 }
 
-func weightValue(raw string) (float64, bool) {
-	for _, o := range weightOptions {
+func weightValue(raw string, opts []weightOption) (float64, bool) {
+	for _, o := range opts {
 		if o.Value == raw {
 			v, _ := strconv.ParseFloat(raw, 64)
 			return v, true

@@ -125,7 +125,7 @@ func (s *server) application(jobID string) (model.Application, bool, error) {
 func (s *server) renderJob(w http.ResponseWriter, r *http.Request, job model.Job, status int, fe formErrs) {
 	p := jobPage{
 		base:         s.base(job.Title, "feed"),
-		Job:          job,
+		Job:          withFamily(job),
 		LoopTracks:   model.LoopTracks,
 		StateErr:     fe.state,
 		InterviewErr: fe.interview,

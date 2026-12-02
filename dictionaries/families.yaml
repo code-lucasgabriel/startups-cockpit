@@ -66,3 +66,11 @@ families:
   - family: backend
     patterns:
       - '\bfull[- ]?stack\b'
+  # Not in the plan: generic software titles ("Software Engineer, Compute",
+  # "Member of Technical Staff") are backend unless an earlier rule matched.
+  - family: backend
+    patterns:
+      - '\bsoftware (engineer|developer|development engineer)\b'
+      - '\bmember of (the )?technical staff\b'
+      - '\bengenheir[oa] de software\b'
+      - '\bdesenvolvedor[a]? de software\b'

@@ -319,17 +319,29 @@ tr.st-done td:first-child { border-left: 3px solid var(--green); }
 .profile-form .panel h2 { margin-top: 0; }
 .profile-form .f-actions { margin: 0 0 1.5rem; justify-content: flex-end; }
 legend { font: 600 .66rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; padding: 0 .3rem; }
-table.goals { max-width: 46rem; }
-table.goals th { font-weight: 400; vertical-align: middle; }
-table.goals td { width: 11rem; }
+table.choices { max-width: 60rem; }
+table.choices th { font-family: inherit; font-weight: 400; font-size: .92rem; text-transform: none; letter-spacing: 0; color: var(--fg); vertical-align: middle; background: transparent; }
+table.choices td { width: 1%; white-space: nowrap; vertical-align: middle; }
+/* Segmented choice: radio buttons drawn as one row of switches. */
+.seg { display: inline-flex; border: 1px solid var(--bezel-hi); border-radius: 3px; overflow: hidden; }
+.seg label { position: relative; display: flex; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { padding: .35rem .75rem; font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); background: #0a0e0f; border-left: 1px solid var(--bezel-hi); }
+.seg label:first-child span { border-left: 0; }
+.seg label:hover span { color: var(--fg); }
+.seg input:checked + span { color: #120c02; background: var(--amber); box-shadow: var(--glow-amber); font-weight: 700; }
+.seg input:focus-visible + span { outline: 1px solid var(--cyan); outline-offset: -2px; }
 table.skills-edit { max-width: 46rem; }
 table.skills-edit td { padding: .3rem .5rem; vertical-align: middle; }
 table.skills-edit input[name=skill_name] { width: 100%; }
 input.short { width: 4.5rem; }
 
-/* Whole feed row opens the job: the title link stretches over the row;
-   actions and tooltipped badges sit above it. */
-table.feed tr.row { position: relative; cursor: pointer; }
-table.feed a.row-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-table.feed td.actions form, table.feed .badge { position: relative; z-index: 2; }
+/* Whole feed row opens the job: every cell but the actions holds a link
+   stretched over it (positioned on the cell, so it never leaks out of the
+   table); badges with tooltips sit above it. */
+table.feed tr.row { cursor: pointer; }
+table.feed tr.row td { position: relative; }
+table.feed a.cell-link { position: absolute; inset: 0; z-index: 1; }
+table.feed tr.row .badge { position: relative; z-index: 2; }
 table.feed tr.row:hover a.row-link { color: var(--cyan); }

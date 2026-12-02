@@ -20,9 +20,12 @@ type Skill struct {
 
 // Profile is the structured profile that drives the score.
 type Profile struct {
-	Name     string            `yaml:"name"`
-	Links    map[string]string `yaml:"links"` // e.g. linkedin, github, cv, portfolio
-	Location struct {
+	Name  string            `yaml:"name"`
+	Links map[string]string `yaml:"links"` // e.g. linkedin, github, cv, portfolio
+	// YearsExperience is the person's total years working in tech. Jobs that
+	// ask for much more are filtered out; 0 means not informed.
+	YearsExperience float64 `yaml:"years_experience,omitempty"`
+	Location        struct {
 		Country        string  `yaml:"country"`
 		Timezone       string  `yaml:"timezone"`
 		MaxTZDiffHours float64 `yaml:"max_tz_diff_hours"`

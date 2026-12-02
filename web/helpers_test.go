@@ -84,7 +84,7 @@ func seedJobs() []model.Job {
 			FirstSeen:      days(3), Source: "remoteok",
 		},
 		{
-			ID: idSlash, CompanyID: "acme", Company: "Acme", Title: "Go Contributor",
+			ID: idSlash, CompanyID: "acme", Company: "Acme", Title: "Go Developer",
 			URL: "https://github.com/acme/jobs/issues/12", Family: model.FamilyDevtools,
 			BrazilEligible: model.EligibleYes, SkillsRequired: []string{"go"},
 			FirstSeen: days(4), Source: "github",

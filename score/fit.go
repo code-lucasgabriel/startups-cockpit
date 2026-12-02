@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/normalize"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
@@ -36,6 +37,9 @@ const (
 	FilterContract    = "contract"
 	FilterTimezone    = "timezone"
 	FilterCompany     = "company"
+	FilterRole        = "role"
+	FilterFamily      = "family"
+	FilterExperience  = "experience"
 )
 
 // Goal ids understood by the scorer. Any other goal in the profile counts
@@ -56,6 +60,10 @@ const (
 	tagOpenSource = "open-source"
 	tagTZPrefix   = "tz:"
 )
+
+// experienceSlack is how many years short of a job's stated requirement
+// still counts: requirements are often soft.
+const experienceSlack = 2
 
 // neutral is the subscore used when there is nothing to judge.
 const neutral = 0.5
@@ -82,6 +90,10 @@ func Fit(job model.Job, p *profile.Profile, cfg profile.Config) model.Score {
 	}
 	floor := p.FloorUSDYear(cfg.FX["BRL"])
 
+	if job.Family == "" {
+		// Jobs stored before a dictionary update get the current rules.
+		job.Family = normalize.Family(job.Title)
+	}
 	s := model.Score{JobID: job.ID}
 	s.HardFilterFails, s.VerifyLocation = hardFilters(job, p, floor)
 
@@ -153,6 +165,19 @@ func hardFilters(job model.Job, p *profile.Profile, floor float64) (fails []stri
 					FilterTimezone, fmtOffset(off), fmtNum(diff), fmtNum(maxDiff)))
 				break
 			}
+		}
+	}
+
+	if !normalize.IsEngineeringRole(job.Title) {
+		fails = append(fails, FilterRole+": não parece vaga de engenharia de software")
+	} else if job.Family != "" && len(p.TargetFamilies) > 0 && p.TargetFamilies[job.Family] <= 0 {
+		fails = append(fails, fmt.Sprintf("%s: %s não está entre as áreas que você quer", FilterFamily, job.Family))
+	}
+
+	if have := p.YearsExperience; have > 0 {
+		if need := normalize.MinYears(job.Description); float64(need) > have+experienceSlack {
+			fails = append(fails, fmt.Sprintf("%s: pede %d+ anos de experiência, você tem %s",
+				FilterExperience, need, fmtNum(have)))
 		}
 	}
 

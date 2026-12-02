@@ -277,7 +277,7 @@ func TestJobIDWithSlash(t *testing.T) {
 	e := newEnv(t)
 	body := e.mustGet("/?family=devtools")
 	mustContain(t, body, `href="/jobs/github:acme:acme%2Fjobs%2312"`)
-	mustContain(t, e.mustGet(jobPath(idSlash)), "Go Contributor")
+	mustContain(t, e.mustGet(jobPath(idSlash)), "Go Developer")
 	rec := e.post(jobPath(idSlash)+"/state", url.Values{"to": {"saved"}})
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("POST = %d", rec.Code)
@@ -565,7 +565,7 @@ func TestPipelinePage(t *testing.T) {
 	}
 	body := e.mustGet("/pipeline")
 	mustContain(t, body,
-		"Salvas", "Aplicadas", "Encerradas", "Platform Engineer", "Backend Developer", "Go Contributor",
+		"Salvas", "Aplicadas", "Encerradas", "Platform Engineer", "Backend Developer", "Go Developer",
 		"Vaga aplicada há 10 dias sem resposta.",
 		"1 vaga(s) descartada(s) fora do quadro.",
 		// kubernetes is required by both saved/applied jobs; level 2.

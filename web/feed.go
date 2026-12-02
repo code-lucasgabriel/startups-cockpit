@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/normalize"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
 	"github.com/code-lucasgabriel/startups-cockpit/score"
 	"github.com/code-lucasgabriel/startups-cockpit/store"
@@ -14,6 +15,15 @@ import (
 
 // feedLimit caps the feed so a large database still renders quickly.
 const feedLimit = 500
+
+// withFamily fills a job's family with the current title rules when it was
+// stored without one, as the scorer does.
+func withFamily(j model.Job) model.Job {
+	if j.Family == "" {
+		j.Family = normalize.Family(j.Title)
+	}
+	return j
+}
 
 // families are offered in the feed's family filter.
 var families = []string{
@@ -107,7 +117,7 @@ func (s *server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			state = model.StateNew
 		}
 		rows = append(rows, feedRow{
-			Job:        it.Job,
+			Job:        withFamily(it.Job),
 			Fit:        it.Score.Fit,
 			Readiness:  rd,
 			Gap:        gap,

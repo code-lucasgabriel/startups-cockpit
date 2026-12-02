@@ -74,11 +74,11 @@ func (e *env) postCV(fileName string, data []byte, text, token string) *httptest
 
 func validProfileForm() url.Values {
 	return url.Values{
-		"name": {"Ana Lima"}, "current": {"senior"}, "accept": {"senior", "staff"},
+		"name": {"Ana Lima"}, "years": {"7,5"}, "current": {"senior"}, "accept": {"senior", "staff"},
 		"github":   {"https://github.com/analima"},
 		"currency": {"USD"}, "contract": {"contractor", "pj"},
 		"floor_usd": {"5000"}, "floor_brl": {"20.000"}, "tz": {"4"},
-		"family_platform": {"1"}, "family_infra": {"0.6"}, "family_frontend": {"0"},
+		"family_platform": {"1"}, "family_infra": {"0.5"}, "family_frontend": {"0"},
 		"goal_usd_pay": {"1"}, "goal_early_stage": {"0.3"}, "goal_web3_infra": {"0"},
 		"skill_name":  {"Golang", "kubernetes", "terraform", "", "cobol"},
 		"skill_level": {"3", "2", "1", "1", "0"},
@@ -122,7 +122,7 @@ func TestSetupCVUploadPrefillsForm(t *testing.T) {
 	}
 	body := rec.Body.String()
 	mustContain(t, body, "Lido: cv.txt", `value="Ana Lima"`, `value="https://github.com/analima"`,
-		`<option value="senior" selected>`, `name="skill_name" value="go"`, `name="skill_name" value="kubernetes"`)
+		`<option value="senior" selected>`, `name="years" value="8"`, `name="skill_name" value="go"`, `name="skill_name" value="kubernetes"`)
 	if len(*saved) != 0 {
 		t.Error("reading the CV must not save the profile")
 	}
@@ -191,6 +191,9 @@ func TestSaveProfileWritesAndRescores(t *testing.T) {
 	if p.Name != "Ana Lima" || p.Seniority.Current != model.SenioritySenior || len(p.Seniority.Accept) != 2 {
 		t.Errorf("identity = %q %q %v", p.Name, p.Seniority.Current, p.Seniority.Accept)
 	}
+	if p.YearsExperience != 7.5 {
+		t.Errorf("years = %v, want 7.5", p.YearsExperience)
+	}
 	if p.Skills["go"].Level != 3 || p.Skills["go"].Years != 6 {
 		t.Errorf("Golang should be saved as go 3/6y, got %+v", p.Skills)
 	}
@@ -203,7 +206,7 @@ func TestSaveProfileWritesAndRescores(t *testing.T) {
 	if p.Compensation.Floor["BRL_month"] != 20000 || p.Compensation.Floor["USD_month"] != 5000 {
 		t.Errorf("floors = %v", p.Compensation.Floor)
 	}
-	if p.TargetFamilies["platform"] != 1 || p.TargetFamilies["infra"] != 0.6 || p.TargetFamilies["frontend"] != 0 {
+	if p.TargetFamilies["platform"] != 1 || p.TargetFamilies["infra"] != 0.5 || p.TargetFamilies["frontend"] != 0 {
 		t.Errorf("families = %v", p.TargetFamilies)
 	}
 	if p.Goals["usd_pay"] != 1 || p.Goals["web3_infra"] != 0 {
@@ -224,6 +227,7 @@ func TestSaveProfileValidation(t *testing.T) {
 	e, path, saved := newSetupEnv(t, nil)
 	f := validProfileForm()
 	f.Set("name", "")
+	f.Set("years", "muitos")
 	f.Del("accept")
 	f.Set("floor_usd", "muito")
 	f.Set("family_platform", "0")
@@ -236,7 +240,7 @@ func TestSaveProfileValidation(t *testing.T) {
 	}
 	body := rec.Body.String()
 	mustContain(t, body, "Informe seu nome", "ao menos uma senioridade", "Pisos salariais",
-		"ao menos uma área", "de 0 a 3", "https://")
+		"ao menos uma área", "de 0 a 3", "Anos de experiência devem ser", "https://")
 	// What was typed is kept.
 	mustContain(t, body, `value="muito"`, `name="skill_name" value="Golang"`)
 	if len(*saved) != 0 {
@@ -257,5 +261,14 @@ func TestSaveProfileWithoutPath(t *testing.T) {
 
 func TestFeedRowIsALink(t *testing.T) {
 	e := newEnv(t)
-	mustContain(t, e.mustGet("/"), `<a class="row-link" href="/jobs/`)
+	mustContain(t, e.mustGet("/"), `<a class="row-link" href="/jobs/`, `<a class="cell-link" href="/jobs/`)
+}
+
+func TestWithFamilyUsesCurrentRules(t *testing.T) {
+	if got := withFamily(model.Job{Title: "Software Engineer, Compute"}).Family; got != model.FamilyBackend {
+		t.Errorf("family = %q, want backend", got)
+	}
+	if got := withFamily(model.Job{Title: "Software Engineer", Family: model.FamilyData}).Family; got != model.FamilyData {
+		t.Errorf("a stored family must be kept, got %q", got)
+	}
 }

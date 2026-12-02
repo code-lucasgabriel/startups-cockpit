@@ -61,7 +61,7 @@ func familyRow(job model.Job) map[string]float64 {
 // Otherwise the family row is used and, if job.InterviewHints name loop
 // tracks, each hinted track gets +0.15 before renormalizing.
 func LoopWeights(job model.Job, company map[string]float64) map[string]float64 {
-	if w := normalize(company); w != nil {
+	if w := normalizeWeights(company); w != nil {
 		return w
 	}
 	w := make(map[string]float64, len(model.LoopTracks))
@@ -76,14 +76,14 @@ func LoopWeights(job model.Job, company map[string]float64) map[string]float64 {
 		}
 	}
 	if hinted {
-		return normalize(w)
+		return normalizeWeights(w)
 	}
 	return w
 }
 
-// normalize keeps the loop tracks with positive weight and scales them to
+// normalizeWeights keeps the loop tracks with positive weight and scales them to
 // sum 1. It returns nil when nothing positive is left.
-func normalize(in map[string]float64) map[string]float64 {
+func normalizeWeights(in map[string]float64) map[string]float64 {
 	var sum float64
 	for _, t := range model.LoopTracks {
 		if v := in[t]; v > 0 {

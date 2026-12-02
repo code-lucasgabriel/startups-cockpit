@@ -42,6 +42,9 @@ Comece pelo CV: ele sugere skills e senioridade, e você confirma tudo antes de 
           {{range .Seniorities}}<option value="{{.Value}}" {{if eq .Value $.Form.Current}}selected{{end}}>{{.Label}}</option>{{end}}
         </select>
         {{with .Errors.current}}<span class="error">{{.}}</span>{{end}}</label>
+      <label>Anos de experiência em tecnologia <input type="text" inputmode="decimal" name="years" value="{{.Form.Years}}" required placeholder="ex.: 6">
+        <small class="muted">Vagas que pedem bem mais que isso saem do feed.</small>
+        {{with .Errors.years}}<span class="error">{{.}}</span>{{end}}</label>
       <label>LinkedIn <input type="url" name="linkedin" value="{{.Form.LinkedIn}}" placeholder="https://linkedin.com/in/…"></label>
       <label>GitHub <input type="url" name="github" value="{{.Form.GitHub}}" placeholder="https://github.com/…"></label>
       <label>Portfólio <input type="url" name="portfolio" value="{{.Form.Portfolio}}" placeholder="https://…"></label>
@@ -55,22 +58,27 @@ Comece pelo CV: ele sugere skills e senioridade, e você confirma tudo antes de 
 
   <section class="panel">
     <h2>3 · Seus objetivos</h2>
-    <p class="muted">Quanto cada coisa pesa na hora de escolher uma vaga?</p>
-    <table class="goals">
+    <h3>Em que área você quer trabalhar?</h3>
+    <p class="muted">Vagas de áreas marcadas como "não quero" saem do feed. "Quero" pesa mais que "aceito" no fit.</p>
+    {{with .Errors.families}}<p class="error">{{.}}</p>{{end}}
+    <table class="choices">
       <tbody>
-      {{range .Goals}}{{$sel := index $.Form.Goals .ID}}
-      <tr><th scope="row"><label for="goal_{{.ID}}">{{.Question}}</label></th>
-        <td><select id="goal_{{.ID}}" name="goal_{{.ID}}">{{range $.Weights}}<option value="{{.Value}}" {{if eq .Value $sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></td></tr>
+      {{range .Families}}{{$sel := index $.Form.Families .ID}}{{$name := print "family_" .ID}}
+      <tr><th scope="row">{{.Label}}</th>
+        <td><div class="seg" role="radiogroup" aria-label="{{.Label}}">{{range $.FamilyScale}}<label><input type="radio" name="{{$name}}" value="{{.Value}}" {{if eq .Value $sel}}checked{{end}}><span>{{.Label}}</span></label>{{end}}</div></td></tr>
       {{end}}
       </tbody>
     </table>
-    <h3>Que tipo de vaga você quer?</h3>
-    {{with .Errors.families}}<p class="error">{{.}}</p>{{end}}
-    <div class="grid">
-      {{range .Families}}{{$sel := index $.Form.Families .}}
-      <label>{{.}}<select name="family_{{.}}">{{range $.Weights}}<option value="{{.Value}}" {{if eq .Value $sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+    <h3>O que pesa na escolha?</h3>
+    <p class="muted">Vagas que atendem o que é "essencial" sobem mais no ranking. Nada aqui tira vagas do feed.</p>
+    <table class="choices">
+      <tbody>
+      {{range .Goals}}{{$sel := index $.Form.Goals .ID}}{{$name := print "goal_" .ID}}
+      <tr><th scope="row">{{.Question}}</th>
+        <td><div class="seg" role="radiogroup" aria-label="{{.Question}}">{{range $.Weights}}<label><input type="radio" name="{{$name}}" value="{{.Value}}" {{if eq .Value $sel}}checked{{end}}><span>{{.Label}}</span></label>{{end}}</div></td></tr>
       {{end}}
-    </div>
+      </tbody>
+    </table>
   </section>
 
   <section class="panel">

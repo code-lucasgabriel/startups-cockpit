@@ -470,7 +470,7 @@ func saveProfileVia(t *testing.T, hd http.Handler, host string) {
 		t.Fatalf("no csrf token on /setup (%d)", rec.Code)
 	}
 	form := url.Values{
-		"csrf": {m[1]}, "name": {"Ana Lima"}, "current": {"senior"}, "accept": {"senior"},
+		"csrf": {m[1]}, "name": {"Ana Lima"}, "years": {"6"}, "current": {"senior"}, "accept": {"senior"},
 		"currency": {"USD"}, "contract": {"contractor"}, "family_platform": {"1"},
 		"skill_name": {"go"}, "skill_level": {"3"},
 	}

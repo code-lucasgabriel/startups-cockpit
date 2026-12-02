@@ -363,7 +363,7 @@ func TestFamily(t *testing.T) {
 		{"Mobile Engineer", model.FamilyMobile},
 		{"React Native Developer", model.FamilyMobile},
 		{"Full Stack Engineer", model.FamilyBackend},
-		{"Software Engineer", ""},
+		{"Software Engineer", model.FamilyBackend},
 		{"Product Designer", ""},
 		{"Bios Firmware Engineer", ""},
 		{"Infrared Sensor Engineer", ""},

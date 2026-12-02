@@ -214,7 +214,7 @@ func TestTimezoneUsesCurrentOffset(t *testing.T) {
 	p := &profile.Profile{}
 	p.Location.Timezone = "America/New_York"
 	p.Location.MaxTZDiffHours = 4.5
-	j := model.Job{BrazilEligible: model.EligibleYes, Tags: []string{"tz:0"}}
+	j := model.Job{Title: "Software Engineer", BrazilEligible: model.EligibleYes, Tags: []string{"tz:0"}}
 
 	now = func() time.Time { return time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC) }
 	if s := Fit(j, p, profile.DefaultConfig()); s.Passed() {
@@ -392,7 +392,8 @@ func TestFitWeightsAndEdges(t *testing.T) {
 	})
 	t.Run("empty job", func(t *testing.T) {
 		s := Fit(model.Job{ID: "x"}, loadExampleProfile(t), profile.DefaultConfig())
-		if s.JobID != "x" || !s.VerifyLocation || !s.Passed() {
+		// No title: not recognizably an engineering role.
+		if s.JobID != "x" || !s.VerifyLocation || len(s.HardFilterFails) != 1 || !strings.HasPrefix(s.HardFilterFails[0], FilterRole) {
 			t.Errorf("score = %+v", s)
 		}
 		// skills .5, family 0, goals 1/3.6 (only international), seniority .5, comp .5
@@ -413,4 +414,43 @@ func TestFitWeightsAndEdges(t *testing.T) {
 			t.Errorf("summary = %q", s.Breakdown.Summary)
 		}
 	})
+}
+
+func TestRoleFamilyAndExperienceFilters(t *testing.T) {
+	p := loadExampleProfile(t) // targets platform, infra, devtools, backend, data
+	cfg := profile.DefaultConfig()
+	fails := func(j model.Job) []string {
+		j.BrazilEligible = model.EligibleYes
+		return Fit(j, p, cfg).HardFilterFails
+	}
+	has := func(fs []string, prefix string) bool {
+		return slices.ContainsFunc(fs, func(f string) bool { return strings.HasPrefix(f, prefix+":") })
+	}
+	for _, title := range []string{"Legislative Counsel", "Strategic Growth Executive", "Account Executive", "Sales Engineer"} {
+		if f := fails(model.Job{Title: title}); !has(f, FilterRole) {
+			t.Errorf("%q: fails = %v, want role", title, f)
+		}
+	}
+	if f := fails(model.Job{Title: "Senior Frontend Engineer", Family: model.FamilyFrontend}); !has(f, FilterFamily) {
+		t.Errorf("frontend not targeted: fails = %v", f)
+	}
+	// A job stored without family gets it from the current rules.
+	s := Fit(model.Job{Title: "Software Engineer, Compute", BrazilEligible: model.EligibleYes}, p, cfg)
+	if !s.Passed() || comp(t, s, ComponentFamily).Value != p.TargetFamilies[model.FamilyBackend] {
+		t.Errorf("generic software engineer: %+v", s)
+	}
+
+	j := model.Job{Title: "Platform Engineer", Description: "You have 8+ years of experience with Go."}
+	p.YearsExperience = 5
+	if f := fails(j); !has(f, FilterExperience) {
+		t.Errorf("8 years asked, 5 had: fails = %v", f)
+	}
+	p.YearsExperience = 6 // within the slack
+	if f := fails(j); has(f, FilterExperience) {
+		t.Errorf("8 years asked, 6 had: fails = %v", f)
+	}
+	p.YearsExperience = 0 // not informed: no filter
+	if f := fails(j); has(f, FilterExperience) {
+		t.Errorf("years not informed: fails = %v", f)
+	}
 }

@@ -130,14 +130,16 @@ func TestEndToEnd(t *testing.T) {
 		t.Errorf("unknown eligibility must pass with the verify badge: %+v", unknown)
 	}
 
-	// Feed: eligible and unknown jobs by fit, the US-only job left out.
+	// Feed: eligible and unknown jobs by fit. Left out: the US-only job, and
+	// the frontend and mobile jobs, areas the profile does not target.
 	want := []string{
 		"hn:gamma:1001",
 		"greenhouse:acmecloud:1",
 		"greenhouse:delta:10",
 		"greenhouse:acmecloud:3",
-		"ashby:betaworks:b1",
-		"ashby:betaworks:b2",
+	}
+	if sc, _, _ := a.Store.GetScore("ashby:betaworks:b1"); !slices.ContainsFunc(sc.HardFilterFails, func(f string) bool { return strings.HasPrefix(f, "family:") }) {
+		t.Errorf("frontend job should fail the family filter: %v", sc.HardFilterFails)
 	}
 	if got := feedIDs(t, a); !slices.Equal(got, want) {
 		t.Errorf("feed = %v\nwant   %v", got, want)
@@ -154,7 +156,7 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !d.Since.Equal(clk.Now().Add(-24*time.Hour)) || d.TotalJobs != 6 || len(d.Jobs) != 6 {
+	if !d.Since.Equal(clk.Now().Add(-24*time.Hour)) || d.TotalJobs != 4 || len(d.Jobs) != 4 {
 		t.Fatalf("digest since=%v total=%d jobs=%d", d.Since, d.TotalJobs, len(d.Jobs))
 	}
 	top := d.Jobs[0]
@@ -168,7 +170,7 @@ func TestEndToEnd(t *testing.T) {
 		t.Errorf("alerts = %v", got)
 	}
 	text := d.Text()
-	for _, frag := range []string{"6 vagas novas elegíveis", "DevOps Engineer, Gamma", "[verificar local]", "himalayas: 0 vagas em 1 coleta seguida", "lever: 0 vagas", "erro:"} {
+	for _, frag := range []string{"4 vagas novas elegíveis", "DevOps Engineer, Gamma", "[verificar local]", "himalayas: 0 vagas em 1 coleta seguida", "lever: 0 vagas", "erro:"} {
 		if !strings.Contains(text, frag) {
 			t.Errorf("digest text lacks %q:\n%s", frag, text)
 		}
@@ -206,8 +208,6 @@ func TestEndToEnd(t *testing.T) {
 		"greenhouse:acmecloud:1",
 		"greenhouse:acmecloud:4",
 		"greenhouse:delta:10",
-		"ashby:betaworks:b1",
-		"ashby:betaworks:b2",
 	}
 	if got := feedIDs(t, a); !slices.Equal(got, want) {
 		t.Errorf("feed round 1 = %v\nwant           %v", got, want)
