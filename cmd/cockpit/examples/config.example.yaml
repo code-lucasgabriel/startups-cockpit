@@ -15,24 +15,113 @@ fx:
   BRL: 5.0
   EUR: 0.92
 
+# Fontes de vagas. A lista padrão foca em vagas de engenharia que aceitam
+# quem mora no Brasil: boards brasileiros, empresas que contratam no Brasil
+# ou na América Latina e boards remotos filtrados por país. Slugs de ATS
+# verificados em dezembro de 2026; um slug que some vira erro só daquela
+# empresa em `cockpit health`, sem derrubar as outras.
 sources:
+  # Empresas com vagas no Brasil/LATAM ou remotas nas Américas.
   - name: greenhouse
-    enabled: false
+    enabled: true
     every: 6h
-    slugs: []
+    slugs:
+      # Brasileiras
+      - quintoandar
+      - vtex
+      - gympass      # Wellhub
+      - ebanx
+      - stone
+      - inter
+      - c6bank
+      - xpinc
+      - jusbrasil
+      - incognia
+      # Estrangeiras com time no Brasil/LATAM ou vagas "Americas"
+      - clara
+      - canonical
+      - gitlab
+      - brex
+      - consensys    # MetaMask
   - name: lever
-    enabled: false
+    enabled: true
     every: 6h
-    slugs: []
+    slugs:
+      - neon
+      - toptal
   - name: ashby
-    enabled: false
+    enabled: true
     every: 6h
-    slugs: []
+    slugs:
+      - kraken.com
+      - duck-duck-go
+      - resend
+      - oyster
+      - toku
+      - belvo
+      - supabase
+      - posthog
+  # Repositórios de vagas da comunidade brasileira (cada issue é uma vaga).
+  # Sem token a API do GitHub aceita 60 requisições por hora; params.token
+  # aumenta o limite.
+  - name: github
+    enabled: true
+    every: 12h
+    slugs:
+      - backend-br/vagas
+      - frontendbr/vagas
+      - react-brasil/vagas
+      - dotnetdevbr/vagas
+      - phpdevbr/vagas
+      - DevOps-Brasil/Vagas
+      - qa-brasil/vagas
+      - androiddevbr/vagas
+      - CocoaHeadsBrasil/vagas
+  # Gupy: slugs são termos de busca. Só vagas remotas (remote_only).
+  # Desligada: em dezembro de 2026 a API que o coletor usa passou a
+  # responder 404 (veja o README).
+  - name: gupy
+    enabled: false
+    every: 24h
+    slugs:
+      - desenvolvedor
+      - engenheiro de software
+      - software engineer
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - engenheiro de dados
+    params:
+      max_pages: "3"
+  # Jobicy: API pública de vagas remotas. geo=brazil inclui vagas abertas
+  # à LATAM e a qualquer lugar. Credite o Jobicy e mantenha o link da vaga.
+  - name: jobicy
+    enabled: true
+    every: 24h
+    params:
+      geo: brazil
+      industry: engineering,data-science,admin,qa-testing,cybersecurity
   - name: himalayas
+    enabled: true
+    every: 24h
+    params:
+      country: BR
+  - name: remotive
+    enabled: true
+    every: 24h
+    params:
+      category: software-dev
+  - name: wwr
+    enabled: true
+    every: 24h
+    params:
+      category: remote-back-end-programming-jobs,remote-front-end-programming-jobs,remote-full-stack-programming-jobs,remote-devops-sysadmin-jobs
+  - name: remoteok
     enabled: false
     every: 24h
   - name: hn
-    enabled: false
+    enabled: true
     every: 720h
 
 ai:

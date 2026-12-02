@@ -328,6 +328,7 @@ stateDiagram-v2
 | **Remotive** | `https://remotive.com/api/remote-jobs` | diário | Mesma restrição de redistribuição. |
 | **RemoteOK** | `https://remoteok.com/api` | diário | Exige atribuição/link de volta. |
 | **We Work Remotely** | `https://weworkremotely.com/remote-jobs.rss` (+ RSS por categoria) | diário | Uso livre com atribuição. |
+| **Jobicy** | `https://jobicy.com/api/jobs?geo=brazil&industry=engineering` | diário | API pública sem chave, vagas dos últimos 7 dias, filtro por país (inclui LATAM e "anywhere"). Pede crédito e link para a vaga original. |
 
 ### 6.2 Prioridade 2: descoberta via VCs
 
