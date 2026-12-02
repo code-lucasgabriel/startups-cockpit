@@ -1,0 +1,31 @@
+{
+  "id": "greenhouse:northwindhealth:4471023",
+  "company_id": "northwindhealth",
+  "company": "Northwind Health",
+  "title": "Senior Backend Engineer, Payments",
+  "url": "https://boards.greenhouse.io/northwindhealth/jobs/4471023",
+  "location": "San Francisco, CA or Remote",
+  "family": "backend",
+  "seniority": "senior",
+  "brazil_eligible": "no",
+  "eligibility_evidence": "Candidates must be authorized to work in the United States.",
+  "currency": "USD",
+  "salary_min_usd_year": 160000,
+  "salary_max_usd_year": 190000,
+  "skills_required": [
+    "aws",
+    "django",
+    "go",
+    "postgresql",
+    "python",
+    "redis",
+    "snowflake"
+  ],
+  "skills_nice": [
+    "kafka"
+  ],
+  "description": "Northwind Health is a Series C company helping clinics get paid faster.\n\nResponsibilities\n- Design and build payment APIs in Python (Django) and Go\n- Work with our data team on Snowflake pipelines\n\nQualifications\n- 6+ years of backend experience\n- Python, PostgreSQL, Redis\n- Experience with AWS\n\nPreferred qualifications\n- Experience with Kafka\n\nCandidates must be authorized to work in the United States. We go above and beyond for our customers, and our go-to-market team is growing.\n\nThe base salary range for this role is $160,000 - $190,000 per year plus equity and 401(k).",
+  "first_seen": "2026-12-02T09:00:00-03:00",
+  "last_seen": "2026-12-02T09:00:00-03:00",
+  "source": "greenhouse"
+}

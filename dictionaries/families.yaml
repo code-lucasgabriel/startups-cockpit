@@ -1,0 +1,68 @@
+# Job families detected from the title (plan section 11.5).
+#
+# Rules are tried in order; the first family with a matching pattern wins.
+# Patterns are Go regular expressions (RE2), matched case-insensitively
+# against the title.
+
+families:
+  - family: platform
+    patterns:
+      - '\bplatform\b'
+  - family: infra
+    patterns:
+      - '\binfrastructure\b'
+      - '\binfra\b'
+      - '\bsre\b'
+      - '\bdev\s?ops\b'
+      - '\bdevsecops\b'
+      - '\breliability\b'
+      - '\bcloud (engineer|architect|operations)\b'
+      - '\bkubernetes\b'
+  - family: devtools
+    patterns:
+      - '\bdeveloper tools?\b'
+      - '\bdev\s?tools\b'
+      - '\bdx\b'
+      - '\bdeveloper (experience|productivity)\b'
+      - '\b(internal )?tooling\b'
+      - '\binternal tools\b'
+      - '\bbuild (and|&) release\b'
+      - '\brelease engineer'
+      - '\bcompilers?\b'
+  - family: data
+    patterns:
+      - '\bdata engineer'
+      - '\banalytics engineer'
+      - '\bdata (platform|infrastructure)\b'
+      - '\b(ml|machine learning) engineer'
+      - '\bmlops\b'
+      - '\bdata scientist\b'
+  - family: frontend
+    patterns:
+      - '\bfront[- ]?end\b'
+      - '\bui engineer\b'
+      - '\bweb developer\b'
+  - family: backend
+    patterns:
+      - '\bback[- ]?end\b'
+      - '\bapi engineer\b'
+      - '\bserver[- ]side\b'
+  - family: web3
+    patterns:
+      - '\bblockchain\b'
+      - '\bweb3\b'
+      - '\bsmart contracts?\b'
+      - '\bprotocol\b'
+      - '\bsolidity\b'
+      - '\bcrypto\b'
+  - family: mobile
+    patterns:
+      - '\bios\b'
+      - '\bandroid\b'
+      - '\bmobile\b'
+      - '\breact native\b'
+      - '\bflutter\b'
+  # Not in the plan: full-stack titles fall back to backend.
+  - family: backend
+    patterns:
+      - '\bfull[- ]?stack\b'

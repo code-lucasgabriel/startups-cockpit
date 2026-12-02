@@ -1,0 +1,14 @@
+{
+  "raw": {
+    "source": "gupy",
+    "external_id": "8812345",
+    "company": "Pagamentos Ágeis",
+    "company_slug": "",
+    "title": "Desenvolvedor(a) Backend Go Pleno",
+    "url": "https://pagamentosageis.gupy.io/jobs/8812345",
+    "location": "Remoto",
+    "remote": true,
+    "description": "Sobre a vaga\nVaga 100% remota para pessoas em qualquer lugar do Brasil.\n\nResponsabilidades\n- Desenvolver microsserviços em Go\n- Manter filas no RabbitMQ\n\nRequisitos\n- Go (golang)\n- PostgreSQL\n- Docker\n\nDiferenciais\n- Kubernetes\n- AWS\n\nContratação PJ\nFaixa salarial: R$ 12.000 a R$ 15.000 /mês"
+  },
+  "company": null
+}
