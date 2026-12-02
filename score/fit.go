@@ -222,8 +222,17 @@ type skillsResult struct {
 	value                  float64
 	detail                 string
 	matched, weak, missing []string
-	matchedL, weakL        []int // levels, parallel to matched/weak
+	matchedL, weakL        []int    // levels, parallel to matched/weak
+	avoided                []string // skills the job asks for that the profile avoids
 }
+
+// Penalties on the skills subscore for each skill the job asks for that the
+// profile lists in avoid_skills. A required skill weighs more than a
+// nice-to-have one; the subscore never goes below 0.
+const (
+	avoidPenaltyRequired = 0.5
+	avoidPenaltyNice     = 0.25
+)
 
 // skillsScore implements 8.2:
 //
@@ -252,6 +261,7 @@ func skillsScore(job model.Job, p *profile.Profile) skillsResult {
 		r.value = 0.8*avgReq + 0.2*avgNice
 		r.detail = fmt.Sprintf("0.8·exigidas %.2f + 0.2·desejáveis %.2f", avgReq, avgNice)
 	}
+	avoidSkills(&r, req, nice, p)
 
 	seen := map[string]bool{}
 	for _, name := range append(slices.Clone(req), nice...) {
@@ -271,6 +281,35 @@ func skillsScore(job model.Job, p *profile.Profile) skillsResult {
 		}
 	}
 	return r
+}
+
+// avoidSkills lowers the skills subscore for every skill the job asks for
+// that the profile avoids, and says so in the detail.
+func avoidSkills(r *skillsResult, req, nice []string, p *profile.Profile) {
+	if len(p.AvoidSkills) == 0 {
+		return
+	}
+	var penalty float64
+	seen := map[string]bool{}
+	for i, list := range [][]string{req, nice} {
+		for _, name := range list {
+			if seen[name] || !p.Avoids(name) {
+				continue
+			}
+			seen[name] = true
+			r.avoided = append(r.avoided, name)
+			if i == 0 {
+				penalty += avoidPenaltyRequired
+			} else {
+				penalty += avoidPenaltyNice
+			}
+		}
+	}
+	if penalty == 0 {
+		return
+	}
+	r.value = max(r.value-penalty, 0)
+	r.detail += fmt.Sprintf("; evita %s: −%.2f", strings.Join(r.avoided, ", "), penalty)
 }
 
 func avgLevel(skills []string, p *profile.Profile) float64 {
@@ -418,6 +457,9 @@ func summary(sk skillsResult, g goalsResult) string {
 	}
 	if len(sk.missing) > 0 {
 		parts = append(parts, "Faltam: "+strings.Join(sk.missing, ", ")+".")
+	}
+	if len(sk.avoided) > 0 {
+		parts = append(parts, "Evita: "+strings.Join(sk.avoided, ", ")+".")
 	}
 	if len(g.unmet) > 0 {
 		label := "Meta não atendida: "

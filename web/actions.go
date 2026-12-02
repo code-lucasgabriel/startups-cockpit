@@ -70,11 +70,17 @@ func (s *server) handleState(w http.ResponseWriter, r *http.Request) {
 	}
 	to := strings.TrimSpace(r.PostForm.Get("to"))
 	note := strings.TrimSpace(r.PostForm.Get("note"))
+	// A dismissal may say why; the reason is what the profile learns from.
+	reason := strings.TrimSpace(r.PostForm.Get("reason"))
 	fail := func(msg string) {
 		s.renderJob(w, r, job, http.StatusUnprocessableEntity, formErrs{state: msg, note: note})
 	}
 	if len(note) > maxNoteLen {
 		fail(fmt.Sprintf("A nota deve ter no máximo %d caracteres.", maxNoteLen))
+		return
+	}
+	if reason != "" && (to != model.StateDismissed || !model.IsDismissReason(reason)) {
+		fail("Motivo de descarte inválido.")
 		return
 	}
 	app, _, err := s.application(job.ID)
@@ -87,7 +93,11 @@ func (s *server) handleState(w http.ResponseWriter, r *http.Request) {
 		fail(fmt.Sprintf("Estado desconhecido: %q.", to))
 		return
 	}
-	if err := pipeline.Transition(&app, to, s.now(), note); err != nil {
+	histNote := note
+	if reason != "" && histNote == "" {
+		histNote = "motivo: " + reasonLabel(reason)
+	}
+	if err := pipeline.Transition(&app, to, s.now(), histNote); err != nil {
 		fail(fmt.Sprintf("Transição inválida: %s → %s.", stateLabel(from), stateLabel(to)))
 		return
 	}
@@ -95,7 +105,16 @@ func (s *server) handleState(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, err)
 		return
 	}
-	redirect(w, r, safeBack(r.PostForm.Get("back"), jobPath(job.ID)+"?ok=state"))
+	if reason == "" {
+		redirect(w, r, safeBack(r.PostForm.Get("back"), jobPath(job.ID)+"?ok=state"))
+		return
+	}
+	flash, err := s.recordDismissal(job, reason)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	redirect(w, r, withFlash(safeBack(r.PostForm.Get("back"), jobPath(job.ID)), flash))
 }
 
 // handleInterview records which loop tracks were asked in an interview

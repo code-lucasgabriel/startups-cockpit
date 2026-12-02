@@ -30,6 +30,11 @@ var flashes = map[string]string{
 	"interview": "Entrevista registrada. Os pesos da empresa foram recalculados.",
 	"notes":     "Notas salvas.",
 	"profile":   "Perfil salvo. As vagas foram pontuadas de novo com ele.",
+	"dismissed": "Vaga descartada. O motivo fica registrado e vira sugestões na página Perfil.",
+	"muted":     "Vaga descartada e empresa silenciada: as vagas dela saem do feed. Para desfazer, vá em Perfil.",
+	"learned":   "Sugestão aplicada ao perfil. As vagas foram pontuadas de novo.",
+	"ignored":   "Sugestão ignorada. Ela não volta a aparecer.",
+	"unmuted":   "Empresa de volta ao feed.",
 }
 
 type loopRow struct {
@@ -62,7 +67,9 @@ type jobPage struct {
 	HasApp     bool
 	App        model.Application
 	State      string
-	Next       []string
+	Next       []string // next states, except dismissed, which has its own form
+	CanDismiss bool
+	Dismiss    dismissForm
 	Interviews []interviewCount
 	CanLog     bool // the application reached applied, so interviews can be logged
 
@@ -172,7 +179,14 @@ func (s *server) renderJob(w http.ResponseWriter, r *http.Request, job model.Job
 		return
 	}
 	p.HasApp, p.App, p.State = has, app, app.State
-	p.Next = pipeline.NextStates(app.State)
+	for _, st := range pipeline.NextStates(app.State) {
+		if st == model.StateDismissed {
+			p.CanDismiss = true
+			continue
+		}
+		p.Next = append(p.Next, st)
+	}
+	p.Dismiss = newDismissForm(job.ID, s.token, "")
 	p.CanLog = reachedApplied(app)
 	counts := map[string]int{}
 	for _, t := range app.InterviewLog {

@@ -345,3 +345,27 @@ table.feed tr.row td { position: relative; }
 table.feed a.cell-link { position: absolute; inset: 0; z-index: 1; }
 table.feed tr.row .badge { position: relative; z-index: 2; }
 table.feed tr.row:hover a.row-link { color: var(--cyan); }
+
+/* ── Dismiss with a reason / learned from dismissals ─────────────────── */
+details.dismiss { display: inline-block; vertical-align: top; }
+details.dismiss summary {
+  list-style: none; cursor: pointer; display: inline-block;
+  font: 600 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  background: #11181b; color: var(--muted); border: 1px solid var(--bezel-hi); border-radius: 3px;
+  padding: .4rem .8rem; box-shadow: 0 2px 0 #050707;
+}
+details.dismiss summary::-webkit-details-marker { display: none; }
+details.dismiss summary::after { content: " ▾"; }
+details.dismiss[open] summary { color: var(--fg); border-color: var(--amber); }
+details.dismiss summary:hover { color: var(--fg); }
+details.dismiss .reasons {
+  display: flex; flex-direction: column; align-items: stretch; gap: .3rem; margin-top: .4rem; padding: .5rem;
+  background: var(--panel-2); border: 1px solid var(--bezel-hi); border-radius: 4px; white-space: normal; min-width: 12rem;
+}
+details.dismiss .reasons button { text-align: left; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.learned .suggestions { list-style: none; padding: 0; margin: 0 0 .75rem; }
+.learned .suggestions li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: .5rem 1rem; padding: .5rem 0; border-bottom: 1px solid var(--bezel);
+}
+.learned .suggestions form { display: inline-block; }
