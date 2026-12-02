@@ -231,7 +231,7 @@ func TestUsageErrors(t *testing.T) {
 		{"interview", "x"}, {"interview", "x", "cooking"}, {"log", "x"}, {"log", "a", "b", "-score", "9"},
 		{"calc"}, {"calc", "-usd", "1", "-brl", "1"}, {"compare", "-usd-month", "1"}, {"cover", "x"},
 		{"cover", "x", "-why", "y", "-template", "poem"}, {"serve", "-addr", "nope"}, {"digest", "-since", "-1h"},
-		{"rescore", "x"}, {"tracks", "x"}, {"checklist", "x"}, {"bands", "x"},
+		{"rescore", "x"}, {"renormalize", "x"}, {"tracks", "x"}, {"checklist", "x"}, {"bands", "x"},
 	} {
 		h.expect(exitUsage, args...)
 	}
@@ -352,6 +352,7 @@ func TestWorkflow(t *testing.T) {
 	contains(t, h.must("cover", id, "-template", "short", "-why", "you ship infra tools"), "Hi Acme team", "you ship infra tools")
 	h.expect(exitRuntime, "cover", "nope", "-why", "x")
 	contains(t, h.must("rescore"), "2 vagas")
+	contains(t, h.must("renormalize"), "2 vagas renormalizadas", "2 com score recalculado")
 	contains(t, h.must("health"), "greenhouse", "sim", "ok", "Fontes saudáveis: 1 de 1")
 	contains(t, h.must("metrics"), "aplicadas 1", "tempo mediano até aplicar: 2.0 dias", "fontes saudáveis: 1 de 1")
 

@@ -120,6 +120,23 @@ func cmdRescore(c *cli, args []string) error {
 	return nil
 }
 
+func cmdRenormalize(c *cli, args []string) error {
+	if err := noArgs(c, "renormalize", args); err != nil {
+		return err
+	}
+	a, err := c.openApp(true)
+	if err != nil {
+		return err
+	}
+	defer a.Close()
+	n, scored, err := a.Renormalize()
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(c.stdout, "%d vagas renormalizadas; %d com score recalculado.\n", n, scored)
+	return nil
+}
+
 func cmdRun(c *cli, args []string) error {
 	if err := noArgs(c, "run", args); err != nil {
 		return err
