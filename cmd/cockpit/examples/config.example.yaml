@@ -86,10 +86,8 @@ sources:
       - androiddevbr/vagas
       - CocoaHeadsBrasil/vagas
   # Gupy: slugs são termos de busca. Só vagas remotas (remote_only).
-  # Desligada: em dezembro de 2026 a API que o coletor usa passou a
-  # responder 404 (veja o README).
   - name: gupy
-    enabled: false
+    enabled: true
     every: 24h
     slugs:
       - desenvolvedor

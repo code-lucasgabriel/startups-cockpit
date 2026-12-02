@@ -53,7 +53,7 @@ O `config.example.yaml` já vem com uma seleção voltada para quem mora no Bras
 | `wwr` | — | `category` ou `feed` | RSS do We Work Remotely, por categoria. |
 | `remoteok` | — | — | API do RemoteOK. |
 | `hn` | — | `story_id` | Thread mensal "Who is Hiring?" do Hacker News. |
-| `gupy` | termos de busca | `remote_only`, `max_pages` | Portal da Gupy. Desligada no exemplo: a API que o coletor usa passou a responder 404 em dezembro de 2026. |
+| `gupy` | termos de busca | `remote_only`, `max_pages` | Portal da Gupy (busca do portal, `portal.gupy.io`), só vagas remotas por padrão. |
 | `yc` | — | `stage`, `industry`, `region` | Descobre empresas do YC (`cockpit discover`) e detecta o ATS delas. |
 
 Um slug que deixa de existir vira erro só daquela empresa em `cockpit health`; as outras continuam sendo coletadas.

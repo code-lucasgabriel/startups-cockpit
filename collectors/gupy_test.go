@@ -11,9 +11,9 @@ import (
 
 func gupyTestServer(t *testing.T) (string, func() []string) {
 	srv, seen := boardServer(t, map[string]string{
-		"/api/job?limit=2&name=desenvolvedor&offset=0": "gupy/desenvolvedor_0.json",
-		"/api/job?limit=2&name=desenvolvedor&offset=2": "gupy/desenvolvedor_2.json",
-		"/api/job?limit=2&name=backend&offset=0":       "gupy/backend_0.json",
+		"/api/job-search/jobs?jobName=desenvolvedor&limit=2&offset=0": "gupy/desenvolvedor_0.json",
+		"/api/job-search/jobs?jobName=desenvolvedor&limit=2&offset=2": "gupy/desenvolvedor_2.json",
+		"/api/job-search/jobs?jobName=backend&limit=2&offset=0":       "gupy/backend_0.json",
 	})
 	return srv.URL, seen
 }
@@ -87,7 +87,7 @@ func TestGupyFetchPaginatesRemoteOnly(t *testing.T) {
 		{
 			name: "second query, sparse",
 			want: map[string]any{
-				"ExternalID": "8010004", "Company": "Xi Logística", "CompanySlug": "xi-logística",
+				"ExternalID": "8010004", "Company": "Xi Logística", "CompanySlug": "xilog", // from the job URL: no career page
 				"Location": "Remoto", "Remote": true, "Description": "",
 			},
 			extra: map[string]string{"workplace_type": "remote", "gupy_type": "vacancy_type_talent_pool"},
@@ -132,7 +132,7 @@ func TestGupyMaxPagesAndDefaults(t *testing.T) {
 	if _, err := g.Fetch(context.Background()); !IsNotFound(err) {
 		t.Errorf("err = %v", err)
 	}
-	if got := seen(); got[len(got)-1] != "/api/job?limit=100&name=x&offset=0" {
+	if got := seen(); got[len(got)-1] != "/api/job-search/jobs?jobName=x&limit=100&offset=0" {
 		t.Errorf("last request = %s", got[len(got)-1])
 	}
 }
@@ -157,5 +157,18 @@ func TestGupySlug(t *testing.T) {
 		if got := gupySlug(tt.url, tt.name); got != tt.want {
 			t.Errorf("gupySlug(%q, %q) = %q, want %q", tt.url, tt.name, got, tt.want)
 		}
+	}
+}
+
+// The job-search endpoint leaves careerPageUrl empty and spells the PJ type
+// without "type_"; the slug then comes from the job URL's subdomain.
+func TestMapGupyJobSearchShape(t *testing.T) {
+	r := mapGupy(gupyJob{
+		ID: "12955914", Name: "DESENVOLVEDOR FULL STACK SR", CareerPageName: "Stefanini Group",
+		JobURL:        "https://stefanini.gupy.io/job/eyJqb2JJZCI6MTI5NTU5MTR9?jobBoardSource=gupy_portal",
+		WorkplaceType: "remote", Type: "vacancy_legal_entity",
+	})
+	if r.CompanySlug != "stefanini" || r.Extra["contract_hint"] != "pj" || !r.Remote || r.Location != "Remoto" {
+		t.Errorf("got %+v", r)
 	}
 }
