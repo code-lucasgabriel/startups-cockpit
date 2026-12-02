@@ -1,0 +1,209 @@
+# Skills dictionary: canonical name -> synonyms.
+#
+# Canonical names are the keys used in profile.yaml (e.g. go, kubernetes,
+# postgresql). The canonical name itself always matches too, case-insensitive
+# and on word boundaries. Synonyms must be lowercase.
+#
+# Special cases:
+# - "go" has a context rule in code so the English verb ("go to market",
+#   "let's go", "on the go", "go-to") is not a false positive. "golang" is
+#   always accepted.
+# - exact_case lists bare words that are also common English words: they only
+#   match when written exactly as listed (e.g. "React" yes, "react to" no).
+
+skills:
+  # Languages
+  go: [golang]
+  python: [python3, py3]
+  java: [jvm, openjdk]
+  kotlin: []
+  scala: []
+  rust: [rustlang]
+  typescript: [ts]
+  javascript: [js, ecmascript, es6]
+  ruby: []
+  php: []
+  elixir: []
+  erlang: []
+  haskell: []
+  clojure: []
+  ocaml: []
+  c++: [cpp]
+  c#: [csharp]
+  swift: [swiftui]
+  objective-c: [objc, obj-c]
+  dart: []
+  lua: []
+  zig: []
+  bash: [shell scripting, shell script, shell scripts]
+  sql: []
+
+  # Cloud
+  aws: [amazon web services]
+  gcp: [google cloud, google cloud platform]
+  azure: [microsoft azure]
+  serverless: []
+  cloudflare: [cloudflare workers]
+
+  # Kubernetes & containers
+  kubernetes: [k8s, kube, eks, gke, aks]
+  docker: [containers, containerization]
+  helm: [helm charts, helm chart]
+  istio: []
+  envoy: []
+  linkerd: []
+  cilium: []
+  ebpf: []
+  argocd: [argo cd, argo-cd, argo]
+  flux: [fluxcd]
+  containerd: []
+  kubernetes-operators: [kubernetes operator, kubernetes operators, k8s operators, operator sdk, kubebuilder]
+
+  # Infra as code & config
+  terraform: [tf, opentofu]
+  pulumi: []
+  ansible: []
+  cloudformation: []
+  nomad: []
+  consul: []
+  vault: [hashicorp vault]
+  linux: [unix]
+  nginx: []
+
+  # CI/CD
+  github-actions: [github actions]
+  gitlab-ci: [gitlab ci, gitlab ci/cd]
+  jenkins: []
+  circleci: [circle ci]
+  ci-cd: [ci/cd, continuous integration, continuous delivery, continuous deployment]
+  git: []
+
+  # Databases
+  postgresql: [postgres, psql, postgre]
+  mysql: [mariadb]
+  mongodb: [mongo]
+  redis: []
+  cassandra: [scylladb, scylla]
+  dynamodb: [dynamo db]
+  sqlite: []
+  clickhouse: []
+  cockroachdb: [cockroach db]
+  elasticsearch: [elastic search, opensearch]
+  neo4j: []
+  snowflake: []
+  bigquery: [big query]
+  redshift: []
+
+  # Queues & streaming
+  kafka: [apache kafka, kafka streams]
+  rabbitmq: [rabbit mq, amqp]
+  sqs: []
+  nats: [nats.io, jetstream]
+  pubsub: [pub/sub, google pub/sub]
+  kinesis: []
+  pulsar: [apache pulsar]
+
+  # Backend frameworks & APIs
+  nodejs: [node.js, node js]
+  django: []
+  flask: []
+  fastapi: []
+  rails: [ruby on rails, ror]
+  spring-boot: [spring boot, springboot, spring framework]
+  dotnet: [.net, asp.net, .net core]
+  expressjs: [express.js]
+  grpc: [protobuf, protocol buffers]
+  graphql: []
+  rest: [restful, rest api, rest apis]
+  microservices: [microservice, micro-services]
+  distributed-systems: [distributed systems, distributed system]
+
+  # Frontend
+  react: [react.js, reactjs]
+  react-native: [react native]
+  vue: [vue.js, vuejs]
+  angular: [angularjs]
+  svelte: [sveltekit]
+  nextjs: [next.js]
+  html: [html5]
+  css: [css3, sass, scss]
+  tailwind: [tailwindcss, tailwind css]
+  redux: []
+  webpack: []
+  vite: []
+
+  # Mobile
+  ios: []
+  android: []
+  flutter: []
+
+  # Data & ML
+  spark: [apache spark, pyspark]
+  airflow: [apache airflow]
+  dbt: []
+  flink: [apache flink]
+  hadoop: []
+  databricks: []
+  pandas: []
+  numpy: []
+  pytorch: []
+  tensorflow: []
+  machine-learning: [machine learning, ml]
+  llm: [llms, large language models, large language model]
+  looker: []
+  tableau: []
+  etl: [elt]
+
+  # Web3
+  solidity: []
+  ethereum: [eth]
+  evm: []
+  solana: []
+  web3: [web3.js]
+  ethers: [ethers.js]
+  hardhat: []
+  foundry: []
+  cosmos-sdk: [cosmos sdk]
+  substrate: []
+  zero-knowledge: [zk, zkp, zk-snarks, zk-snark, zk proofs, zero knowledge]
+
+  # Observability
+  prometheus: []
+  grafana: []
+  datadog: []
+  opentelemetry: [otel, open telemetry]
+  jaeger: []
+  new-relic: [new relic, newrelic]
+  sentry: []
+  splunk: []
+  loki: []
+  pagerduty: []
+  elk: [elk stack, kibana, logstash]
+
+exact_case:
+  - React
+  - Swift
+  - Dart
+  - Spark
+  - Helm
+  - Rails
+  - Vault
+  - Consul
+  - Nomad
+  - Loki
+  - Foundry
+  - Substrate
+  - NATS
+  - Sentry
+  - Envoy
+  - Flux
+  - Pulsar
+  - Zig
+  - Flask
+  - Argo
+  - TS
+  - TF
+  - REST
+  - ETH
+  - ML
+  - ZK

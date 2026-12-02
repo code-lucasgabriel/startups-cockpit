@@ -1,0 +1,102 @@
+# Eligibility-from-Brazil patterns (plan section 11.1).
+#
+# Patterns are Go regular expressions (RE2), matched case-insensitively.
+#
+# Order of evaluation (see normalize.Eligibility):
+#   1. exclude in location or description          -> no  (Brazil explicitly left out)
+#   2. no in location                               -> no
+#   3. yes / yes_location in location               -> yes
+#   4. yes in description                           -> yes (specific: Brazil, LATAM...)
+#   5. no in description                            -> no  (beats a generic remote)
+#   6. yes_description in description               -> yes (contextual: "work from anywhere")
+#   7. no_location in location                      -> no  (weak: "United States" alone)
+#   8. remote with no region                        -> unknown
+#   9. a non-remote location elsewhere              -> no  (on-site)
+#
+# A yes match immediately followed by negating_suffix ("anywhere in the US")
+# is ignored.
+
+# Brazil explicitly excluded. Checked first, in both fields.
+exclude:
+  - '(excluding|except|exclude|not including|other than|outside of)\s+(brazil|brasil)\b'
+  - '\b(brazil|brasil)\s+(is\s+)?(excluded|not (eligible|supported|available|included))'
+  - '\b(not hiring in|cannot hire in|can''t hire in|unable to hire in)\s+(brazil|brasil)\b'
+
+# Specific yes: valid in both location and description.
+yes:
+  - '\bbrazil(ian)?\b'
+  - '\bbrasil(eiro|eira)?\b'
+  - '\blatam\b'
+  - '\blatin america(n)?\b'
+  - '\bsouth america(n)?\b'
+  - '\bremote\s*[-–(:,]\s*any(where)?\b'
+  - '\b(utc|gmt)\s*[-−–]\s*0?3(:00)?\b'
+  - '\bbrt\b'
+  - '\bs[ãa]o paulo\b'
+  - '\brio de janeiro\b'
+  - '\bbelo horizonte\b'
+  - '\bflorian[óo]polis\b'
+  - '\bcuritiba\b'
+  - '\bporto alegre\b'
+  - '\brecife\b'
+  - '\bcampinas\b'
+
+# Broad yes words: only trusted in the location field, because in a
+# description they are too common ("global leader", "users worldwide").
+yes_location:
+  - '\bamericas\b'
+  - '\bworldwide\b'
+  - '\banywhere\b'
+  - '\bglobal(ly)?\b'
+  - '\bremote\s*[-–(:,]?\s*(world|earth|international)\b'
+  - '\b(br)\b'
+
+# Contextual yes phrases for the description.
+yes_description:
+  - '\b(work|working|remote|live|located|based)\s+(from\s+)?anywhere\b'
+  - '\banywhere in the world\b'
+  - '\bfrom any (country|location|time ?zone)\b'
+  - '\bremote[- ](worldwide|global(ly)?|first,? worldwide)\b'
+  - '\b(fully |100% )?remote,? (worldwide|globally)\b'
+  - '\b(hire|hiring|hires|recruit|recruiting|employ|employing)\s+(talent\s+|people\s+|engineers\s+)?(globally|worldwide|internationally|across the globe|around the world)\b'
+  - '\b(in|across|from|throughout) the americas\b'
+  - '\bremote\s*[(\[–:,-]\s*(worldwide|global|anywhere|americas)\b'
+
+# Strong no: valid in both location and description.
+no:
+  - '\bu\.?s\.?a?\.?[- ]only\b'
+  - '\bunited states[- ]only\b'
+  - '\bremote\s*\(\s*u\.?s\.?a?\.?\s*\)'
+  - '\bu\.?s\.?[- ]based (role|position|candidates?|applicants?|employees?|residents?)\b'
+  - '\bmust\s+(be\s+)?(located|based|residing|reside|live|living)\s+(in|within)\s+(the\s+)?(u\.?s\.?a?\.?|united states|us)\b'
+  - '\b(located|based|reside|residing|live|living)\s+(in|within)\s+(the\s+)?(u\.?s\.?a?|united states)\s+only\b'
+  - '\bauthori[sz]ed to work in the (us|u\.s\.|usa|united states)\b'
+  - '\bu\.?s\.? citizen(s|ship)?\b'
+  - '\bsecurity clearance\b'
+  - '\b(eu|e\.u\.)[- ]only\b'
+  - '\b(uk|u\.k\.)[- ]only\b'
+  - '\bcanada[- ]only\b'
+  - '\b(europe|emea|apac)[- ]only\b'
+
+# Weak no: only from the location field. A yes in the description wins.
+no_location:
+  - '\bunited states\b'
+  - '\bu\.?s\.?a?\b'
+  - '\bu\.?s\.?[- ]based\b'
+  - '\bcanada\b'
+  - '\bunited kingdom\b'
+  - '\b(uk|u\.k\.)\b'
+  - '\beurope(an union)?\b'
+  - '\b(eu|emea|apac|dach|nordics)\b'
+  - '\b(germany|france|spain|portugal|netherlands|ireland|poland|india|australia|singapore|japan|israel)\b'
+  - '\b(new york|san francisco|seattle|austin|boston|chicago|los angeles|denver|london|berlin|amsterdam|toronto|vancouver|bangalore|bengaluru)\b'
+
+# A yes match followed by this is not a yes ("anywhere in the US").
+negating_suffix: '^[\s,(]*(in|within|across|from)\s+(the\s+)?(u\.?s\.?a?\.?|united states|canada|uk|u\.k\.|united kingdom|europe|eu|emea|apac)\b'
+
+# Words that mark a location as remote.
+remote_words:
+  - '\bremote\b'
+  - '\bremoto\b'
+  - '\bwfh\b'
+  - '\bdistributed\b'

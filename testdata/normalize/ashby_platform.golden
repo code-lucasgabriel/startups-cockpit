@@ -1,0 +1,41 @@
+{
+  "id": "ashby:acme:3f2c9a1e",
+  "company_id": "acme",
+  "company": "Acme Cloud",
+  "title": "Platform Engineer",
+  "url": "https://jobs.ashbyhq.com/acme/3f2c9a1e",
+  "location": "Remote (Americas)",
+  "family": "platform",
+  "brazil_eligible": "yes",
+  "eligibility_evidence": "Location: Remote (Americas)",
+  "contract_type": "contractor",
+  "currency": "USD",
+  "salary_min_usd_year": 70000,
+  "salary_max_usd_year": 100000,
+  "skills_required": [
+    "ci-cd",
+    "github-actions",
+    "go",
+    "kubernetes",
+    "postgresql",
+    "terraform"
+  ],
+  "skills_nice": [
+    "kafka",
+    "rust"
+  ],
+  "tags": [
+    "early-stage",
+    "open-source",
+    "tz:-8",
+    "yc"
+  ],
+  "interview_hints": [
+    "system_design",
+    "code_review"
+  ],
+  "description": "About Acme\nAcme Cloud (YC W24) is a seed-stage startup building open-source developer infrastructure.\n\nWhat you'll do\n- Own our Go services running on Kubernetes\n- Improve our Terraform modules and CI/CD with GitHub Actions\n\nWhat you'll need\n- 2+ years writing Go in production\n- Kubernetes, PostgreSQL\n- Terraform\n\nNice to have\n- Kafka\n- Rust\n\nLogistics\nThis is a full-time contractor role paid in USD through Deel. We need at least 4 hours of overlap with PST.\n\nInterview process: intro call, take-home exercise, system design interview.",
+  "first_seen": "2026-12-02T09:00:00-03:00",
+  "last_seen": "2026-12-02T09:00:00-03:00",
+  "source": "ashby"
+}

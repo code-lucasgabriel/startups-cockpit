@@ -1,0 +1,15 @@
+{
+  "raw": {
+    "source": "hn",
+    "external_id": "41234567",
+    "company": "Lattice Protocol (YC S23)",
+    "company_slug": "lattice-protocol",
+    "title": "Smart Contract Engineer",
+    "url": "https://news.ycombinator.com/item?id=41234567",
+    "location": "",
+    "remote": true,
+    "description": "Lattice Protocol (YC S23) | Smart Contract Engineer | REMOTE (Worldwide) | $120k-$150k + tokens\n\nWe build open source zero-knowledge infrastructure on Ethereum and Solana. Our stack: Solidity, Rust, TypeScript, Foundry.\n\nWe hire globally and pay in USDC or USD. Ideally you know Go as well.\n\nProcess: a short live coding session and a take-home.",
+    "tags": ["hn-who-is-hiring"]
+  },
+  "company": null
+}
