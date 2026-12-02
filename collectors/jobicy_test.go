@@ -107,7 +107,7 @@ func TestJobicyFetch(t *testing.T) {
 				t.Errorf("tags=%v extra=%v at=%v", r.Tags, r.Extra, r.PostedAt)
 			}
 			// The location text alone must let normalize decide eligibility.
-			if got, why := normalize.Eligibility(r.Location, "", r.Remote); got != tt.elig {
+			if got, why := normalize.Eligibility(r.Title, r.Location, "", r.Remote); got != tt.elig {
 				t.Errorf("eligibility(%q) = %v (%s), want %v", r.Location, got, why, tt.elig)
 			}
 		})
