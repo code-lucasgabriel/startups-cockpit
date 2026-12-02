@@ -33,7 +33,7 @@ func NewYC(src profile.Source, c *Client) (Discoverer, error) {
 	}
 	return &YC{
 		Client:     c,
-		BaseURL:    "https://yc-oss.github.io",
+		BaseURL:    boardBase(src, "https://yc-oss.github.io"),
 		Stages:     ycList(src.Params["stage"]),
 		Industries: ycList(src.Params["industry"]),
 		Regions:    ycList(src.Params["region"]),

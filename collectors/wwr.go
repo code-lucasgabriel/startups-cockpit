@@ -28,7 +28,7 @@ func NewWWR(src profile.Source, c *Client) (Collector, error) {
 	if c == nil {
 		return nil, errors.New("wwr: nil client")
 	}
-	w := &WWR{Client: c, BaseURL: "https://weworkremotely.com"}
+	w := &WWR{Client: c, BaseURL: boardBase(src, "https://weworkremotely.com")}
 	for f := range strings.SplitSeq(src.Params["feed"], ",") {
 		if f = strings.TrimSpace(f); f != "" {
 			w.Feeds = append(w.Feeds, f)

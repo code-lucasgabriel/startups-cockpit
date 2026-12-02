@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -70,8 +69,8 @@ func (e *UnknownSourceError) Error() string {
 // KnownSources lists every collector and discoverer name, sorted.
 func KnownSources() []string {
 	names := collectors.Names()
-	for _, d := range []string{"yc"} {
-		if collectors.IsDiscoverer(d) && !slices.Contains(names, d) {
+	for _, d := range collectors.DiscovererNames() {
+		if !slices.Contains(names, d) {
 			names = append(names, d)
 		}
 	}
@@ -169,7 +168,7 @@ func (a *App) Discover(ctx context.Context) (CollectReport, error) {
 		}
 	}
 	if len(names) == 0 {
-		names = []string{"yc"}
+		names = collectors.DiscovererNames()
 	}
 	return a.Collect(ctx, names...)
 }
@@ -208,7 +207,6 @@ func (a *App) collectJobs(ctx context.Context, src profile.Source, norm *normali
 	if err != nil {
 		return rep, err
 	}
-	applyBaseURL(c, src)
 	raws, fetchErr := c.Fetch(ctx)
 	rep.Found = len(raws)
 
@@ -265,25 +263,6 @@ func withRegistrySlugs(src profile.Source, companies []model.Company) profile.So
 	return src
 }
 
-// applyBaseURL points a collector or discoverer at Params["base_url"].
-// The ATS collectors honor that param themselves; the board collectors and
-// YC have a BaseURL field but their constructors ignore the param, so it is
-// set here.
-func applyBaseURL(v any, src profile.Source) {
-	b := strings.TrimSpace(src.Params["base_url"])
-	if b == "" {
-		return
-	}
-	rv := reflect.ValueOf(v)
-	if rv.Kind() != reflect.Pointer || rv.Elem().Kind() != reflect.Struct {
-		return
-	}
-	f := rv.Elem().FieldByName("BaseURL")
-	if f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
-		f.SetString(strings.TrimRight(b, "/"))
-	}
-}
-
 type companyIndex struct {
 	byATS map[string]*model.Company // "ats/slug"
 	byID  map[string]*model.Company
@@ -320,7 +299,6 @@ func (a *App) discover(ctx context.Context, src profile.Source) (SourceReport, e
 	if err != nil {
 		return rep, err
 	}
-	applyBaseURL(d, src)
 	found, err := d.Discover(ctx)
 	rep.Companies = len(found)
 	if err != nil {

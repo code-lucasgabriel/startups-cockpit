@@ -8,7 +8,7 @@ Filtros duros: ok
 COMPONENTE   VALOR  PESO  PONDERADO  DETALHE
 Skills       0.57   0.40  0.227      0.8·exigidas 0.67 + 0.2·desejáveis 0.17
 Família      1.00   0.20  0.200      platform = 1
-Metas        0.72   0.20  0.144      2.5999999999999996/3.5999999999999996
+Metas        0.72   0.20  0.144      2.60/3.60
 Senioridade  0.70   0.10  0.070      mid = um acima de junior
 Remuneração  1.00   0.10  0.100      máx US$ 100000/ano vs piso US$ 36000/ano → 1.78
 Fit                       0.741      = 74

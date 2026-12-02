@@ -32,7 +32,7 @@ func NewGitHubIssues(src profile.Source, c *Client) (Collector, error) {
 	}
 	g := &GitHubIssues{
 		Client:   c,
-		BaseURL:  "https://api.github.com",
+		BaseURL:  boardBase(src, "https://api.github.com"),
 		Token:    src.Params["token"],
 		MaxPages: boardParamInt(src.Params, "max_pages", 3),
 	}

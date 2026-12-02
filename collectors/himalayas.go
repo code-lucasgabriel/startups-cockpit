@@ -33,7 +33,7 @@ func NewHimalayas(src profile.Source, c *Client) (Collector, error) {
 	if c == nil {
 		return nil, errors.New("himalayas: nil client")
 	}
-	h := &Himalayas{Client: c, BaseURL: "https://himalayas.app", Country: "BR", MaxPages: 5}
+	h := &Himalayas{Client: c, BaseURL: boardBase(src, "https://himalayas.app"), Country: "BR", MaxPages: 5}
 	if v := src.Params["country"]; v != "" {
 		h.Country = v
 	}
@@ -262,4 +262,13 @@ func boardLowerAll(in []string) []string {
 		out = append(out, s)
 	}
 	return out
+}
+
+// boardBase returns src.Params["base_url"] (trailing slash trimmed) when set,
+// else def. It lets tests and mirrors point a board collector elsewhere.
+func boardBase(src profile.Source, def string) string {
+	if b := strings.TrimRight(strings.TrimSpace(src.Params["base_url"]), "/"); b != "" {
+		return b
+	}
+	return def
 }

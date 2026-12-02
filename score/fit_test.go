@@ -61,6 +61,11 @@ func TestSection84Example(t *testing.T) {
 	if s.Fit != 74 {
 		t.Errorf("fit = %d, want 74", s.Fit)
 	}
+	for _, c := range s.Breakdown.Components {
+		if c.Name == ComponentGoals && c.Detail != "2.60/3.60" {
+			t.Errorf("goals detail = %q, want 2.60/3.60", c.Detail)
+		}
+	}
 	if !s.Passed() || s.VerifyLocation {
 		t.Errorf("passed=%v verify=%v fails=%v", s.Passed(), s.VerifyLocation, s.HardFilterFails)
 	}

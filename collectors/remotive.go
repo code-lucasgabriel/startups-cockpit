@@ -27,7 +27,7 @@ func NewRemotive(src profile.Source, c *Client) (Collector, error) {
 	if c == nil {
 		return nil, errors.New("remotive: nil client")
 	}
-	return &Remotive{Client: c, BaseURL: "https://remotive.com", Category: src.Params["category"]}, nil
+	return &Remotive{Client: c, BaseURL: boardBase(src, "https://remotive.com"), Category: src.Params["category"]}, nil
 }
 
 // Name implements Collector.

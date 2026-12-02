@@ -33,7 +33,7 @@ func NewGupy(src profile.Source, c *Client) (Collector, error) {
 	}
 	g := &Gupy{
 		Client:     c,
-		BaseURL:    "https://portal.api.gupy.io",
+		BaseURL:    boardBase(src, "https://portal.api.gupy.io"),
 		RemoteOnly: !strings.EqualFold(strings.TrimSpace(src.Params["remote_only"]), "false"),
 		PageSize:   100,
 		MaxPages:   boardParamInt(src.Params, "max_pages", 5),

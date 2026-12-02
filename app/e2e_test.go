@@ -348,22 +348,6 @@ func TestDetectPendingBackoff(t *testing.T) {
 	}
 }
 
-func TestApplyBaseURL(t *testing.T) {
-	type withBase struct{ BaseURL string }
-	type noBase struct{ X int }
-	v := &withBase{BaseURL: "https://default"}
-	applyBaseURL(v, profile.Source{Params: map[string]string{"base_url": " http://x/ "}})
-	if v.BaseURL != "http://x" {
-		t.Errorf("base = %q", v.BaseURL)
-	}
-	applyBaseURL(v, profile.Source{})
-	if v.BaseURL != "http://x" {
-		t.Error("empty param changed the base")
-	}
-	applyBaseURL(&noBase{}, profile.Source{Params: map[string]string{"base_url": "http://x"}})
-	applyBaseURL(withBase{}, profile.Source{Params: map[string]string{"base_url": "http://x"}})
-}
-
 func TestWithRegistrySlugs(t *testing.T) {
 	cs := []model.Company{
 		{ID: "a", ATS: "greenhouse", ATSSlug: "Acme"},

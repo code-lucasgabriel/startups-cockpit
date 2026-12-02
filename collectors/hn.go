@@ -36,7 +36,7 @@ func NewHN(src profile.Source, c *Client) (Collector, error) {
 	if c == nil {
 		return nil, errors.New("hn: nil client")
 	}
-	return &HN{Client: c, BaseURL: "https://hn.algolia.com", StoryID: src.Params["story_id"]}, nil
+	return &HN{Client: c, BaseURL: boardBase(src, "https://hn.algolia.com"), StoryID: src.Params["story_id"]}, nil
 }
 
 // Name implements Collector.

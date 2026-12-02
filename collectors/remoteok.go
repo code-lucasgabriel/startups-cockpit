@@ -21,11 +21,11 @@ type RemoteOK struct {
 }
 
 // NewRemoteOK builds the RemoteOK collector.
-func NewRemoteOK(_ profile.Source, c *Client) (Collector, error) {
+func NewRemoteOK(src profile.Source, c *Client) (Collector, error) {
 	if c == nil {
 		return nil, errors.New("remoteok: nil client")
 	}
-	return &RemoteOK{Client: c, BaseURL: "https://remoteok.com"}, nil
+	return &RemoteOK{Client: c, BaseURL: boardBase(src, "https://remoteok.com")}, nil
 }
 
 // Name implements Collector.

@@ -322,7 +322,7 @@ func goalsScore(job model.Job, p *profile.Profile) goalsResult {
 		return r
 	}
 	r.value = num / den
-	r.detail = fmt.Sprintf("%s/%s", fmtNum(num), fmtNum(den))
+	r.detail = fmt.Sprintf("%.2f/%.2f", num, den)
 	return r
 }
 

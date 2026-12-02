@@ -2,6 +2,7 @@ package collectors
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
@@ -39,4 +40,14 @@ func BuildDiscoverer(src profile.Source, c *Client) (Discoverer, error) {
 		return nil, fmt.Errorf("collectors: unknown discoverer %q", src.Name)
 	}
 	return f(src, c)
+}
+
+// DiscovererNames returns the registered discoverer names, sorted.
+func DiscovererNames() []string {
+	names := make([]string, 0, len(discoverers))
+	for n := range discoverers {
+		names = append(names, n)
+	}
+	slices.Sort(names)
+	return names
 }
