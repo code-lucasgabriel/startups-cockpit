@@ -41,7 +41,7 @@ Quem está no Brasil e quer uma vaga remota em startup, paga em dólar ou em rea
 
 ### A solução
 
-Um cockpit pessoal com quatro etapas, a mesma estrutura usada por programas de recolocação internacional como o Dev na Gringa (Coders):
+Um cockpit pessoal com quatro etapas, a estrutura comum de um processo de recolocação internacional:
 
 | Etapa | O que o cockpit faz |
 |---|---|
@@ -72,7 +72,7 @@ Um cockpit pessoal com quatro etapas, a mesma estrutura usada por programas de r
 | P3 | **Progresso por resultado, não por checkbox** | A barra sobe com problema resolvido no tempo, nota de mock e resposta gravada. "Vi o vídeo" não conta. |
 | P4 | **Honesto sobre limites** | O app indica mocks com gente (interviewing.io, mentores) em vez de fingir que os substitui. |
 | P5 | **Fonte oficial antes de scraping** | Prefere APIs públicas dos ATSs e feeds oficiais. Respeita robots.txt, termos de uso e rate limits. |
-| P6 | **Referência, não cópia** | Usa as etapas de programas como a Coders como estrutura, sem o material, o nome ou a identidade visual deles. |
+| P6 | **Material próprio** | Todo o conteúdo (trilhas, roteiros, textos) é escrito para este projeto; nada é copiado de cursos ou programas de terceiros. |
 | P7 | **Local-first** | Seus dados (perfil, CV, progresso) ficam com você. Roda localmente ou num servidor seu. |
 
 ---
@@ -805,4 +805,4 @@ Por ser determinístico, cada regra tem teste de tabela: `(texto de entrada) →
 
 ---
 
-*Referência de estrutura de preparação: etapas públicas do programa Dev na Gringa (Coders): Preparar, Buscar vagas, Entrevistar, Fechar; tipos de entrevista: recruiter screening, hiring manager screening, live coding, code review, system design, case study. Nenhum material do programa é reproduzido aqui.*
+*Etapas: Preparar, Buscar vagas, Entrevistar, Fechar. Tipos de entrevista cobertos: recruiter screening, hiring manager screening, live coding, code review, system design, case study.*
