@@ -1,0 +1,12 @@
+id: negotiation
+name: Negociação
+stage: fechar
+evidence: Script escrito (link do artefato) com números das faixas coletadas no cockpit.
+note: >-
+  Ensaie a contraproposta em voz alta com um mentor ou alguém que já negociou
+  oferta internacional.
+items:
+  - {id: target-range, title: "Faixa-alvo (piso, alvo, âncora)"}
+  - {id: counter-offer, title: "Script de contraproposta"}
+  - {id: benefits, title: "Benefícios (equipamento, férias, saúde, stipends)"}
+  - {id: currency-payment, title: "Moeda e forma de pagamento (contractor, EOR, PJ)"}
