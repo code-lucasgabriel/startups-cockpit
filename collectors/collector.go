@@ -161,7 +161,7 @@ func sleep(ctx context.Context, d time.Duration) error {
 }
 
 var (
-	reBlockTags = regexp.MustCompile(`(?i)<\s*(br|/p|/div|/li|/h[1-6]|/tr)\s*/?>`)
+	reBlockTags = regexp.MustCompile(`(?i)<\s*(br|/p|/div|/ul|/ol|/h[1-6]|/tr)\s*/?>`)
 	reLi        = regexp.MustCompile(`(?i)<\s*li[^>]*>`)
 	reTags      = regexp.MustCompile(`<[^>]*>`)
 	reSpaces    = regexp.MustCompile(`[ \t\r\f\v]+`)
