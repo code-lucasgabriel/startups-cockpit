@@ -561,12 +561,18 @@ Vaga "Platform Engineer" do exemplo 7.3, com o perfil 7.2:
 
 Detalhamento exibido: *"Batem: go (3), kubernetes (2), postgresql (2). Fracas: terraform (1). Faltam: rust. Meta não atendida: web3 infra."*
 
-### 8.5 Fit × prontidão: matriz de decisão
+### 8.5 Decisão por vaga
 
-| | Prontidão ≥ 60 | Prontidão < 60 |
-|---|---|---|
-| **Fit ≥ 70** | **Aplicar agora** | **Preparar a lacuna e aplicar** em até 2 semanas |
-| **Fit < 70** | Aplicar se a vaga sumir rápido do mercado | Ignorar ou salvar como referência |
+A decisão depende só dos filtros duros e do fit. Aplicar é um jogo de volume e de tempo: a prontidão importa para a entrevista, não para decidir se a candidatura vale a pena. Ela aparece ao lado da decisão como conselho ("estude X antes da entrevista"), nunca a rebaixa.
+
+| Situação | Decisão |
+|---|---|
+| Falhou em filtro duro, ou fit < 30 | Ignorar |
+| Passou, local não confirmado, fit ≥ 30 | **Verificar local e aplicar** |
+| Passou, fit ≥ 45 | **Aplicar agora** |
+| Passou, 30 ≤ fit < 45 | Aplicar se tiver tempo |
+
+Os limites (`decision.apply_now_fit` e `decision.apply_fit` no `config.yaml`) partem de dois pontos da fórmula 8.3: cada componente vale 0,5 quando não há o que julgar, então 30 é uma vaga sem nenhuma skill em comum e o resto neutro, e 45 é uma vaga com skills um pouco acima do nível 1 e o resto neutro. Os melhores fits reais de um júnior ficam entre 45 e 55; o 70 da primeira versão só era alcançado com o stack quase perfeito.
 
 ---
 

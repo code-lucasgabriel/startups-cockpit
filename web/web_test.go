@@ -141,7 +141,12 @@ func TestFeedOrderedByFit(t *testing.T) {
 	// Fit, readiness and decision label of the top job.
 	top := e.score(shown[0].ID)
 	mustContain(t, body, fmt.Sprintf(`<strong class="num">%d</strong>`, top.Fit))
-	mustContain(t, body, score.DecisionLabel(score.DecisionPrepareThenApply))
+	// The page shows the decision stored by the scorer: both come from
+	// score.Decide, from fit and filters, with no practice logged.
+	if want := score.Decide(top, profile.DecisionThresholds{}); top.Decision != want || want == score.DecisionIgnore {
+		t.Errorf("top decision stored %q, want %q (not ignore)", top.Decision, want)
+	}
+	mustContain(t, body, `class="decision `+"d-"+strings.ReplaceAll(top.Decision, "_", "-")+`">`+score.DecisionLabel(top.Decision)+"</span>")
 }
 
 func TestFeedFilters(t *testing.T) {
@@ -252,7 +257,7 @@ func TestJobDetailBreakdown(t *testing.T) {
 	)
 	// Readiness is computed live; with no evidence the biggest gap is the
 	// heaviest loop track of the junior row (live coding, 45%).
-	mustContain(t, body, "Para esta vaga, sua maior lacuna é live coding (45%).", `<tr class="gap">`)
+	mustContain(t, body, "Antes da entrevista, estude live coding: é sua maior lacuna para esta vaga (45% do loop).", `<tr class="gap">`)
 	if got := readinessOn(t, body); got != "0" {
 		t.Errorf("readiness = %s, want 0", got)
 	}
@@ -434,7 +439,7 @@ func TestInterviewLogMovesCompanyWeights(t *testing.T) {
 	}
 	body := e.mustGet(jobPath(idPlatform) + "?ok=interview")
 	mustContain(t, body, "Entrevista registrada.", "Pesos vindos do que Acme cobrou", "System design × 1",
-		"Para esta vaga, sua maior lacuna é live coding (50%).")
+		"Antes da entrevista, estude live coding: é sua maior lacuna para esta vaga (50% do loop).")
 	// Other jobs of the same company use the same weights.
 	mustContain(t, e.mustGet(jobPath(idSlash)), "Pesos vindos do que Acme cobrou")
 }

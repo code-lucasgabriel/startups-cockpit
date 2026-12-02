@@ -163,8 +163,8 @@ func TestEndToEnd(t *testing.T) {
 	if top.JobID != "hn:gamma:1001" || top.Fit < d.Jobs[1].Fit || top.DecisionLabel == "" || top.BiggestGapName == "" || top.Summary == "" {
 		t.Errorf("top = %+v", top)
 	}
-	if !d.Jobs[3].VerifyLocation {
-		t.Errorf("job %s should carry the verify badge", d.Jobs[3].JobID)
+	if !d.Jobs[3].VerifyLocation || d.Jobs[3].Decision != "verify_then_apply" {
+		t.Errorf("job %s should carry the verify badge and decision: %+v", d.Jobs[3].JobID, d.Jobs[3])
 	}
 	if got := alertSources(d); !slices.Equal(got, []string{"ashby", "himalayas", "lever"}) {
 		t.Errorf("alerts = %v", got)

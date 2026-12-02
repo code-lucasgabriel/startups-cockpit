@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
-	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
 func sum(m map[string]float64) float64 {
@@ -138,67 +137,5 @@ func TestReadiness(t *testing.T) {
 				t.Errorf("Readiness = %d, %q; want %d, %q", got, gap, tt.want, tt.gap)
 			}
 		})
-	}
-}
-
-func TestDecide(t *testing.T) {
-	tests := []struct {
-		fit, ready int
-		want       string
-	}{
-		{70, 60, DecisionApplyNow},
-		{100, 100, DecisionApplyNow},
-		{70, 59, DecisionPrepareThenApply},
-		{95, 0, DecisionPrepareThenApply},
-		{69, 60, DecisionApplyIfFast},
-		{0, 100, DecisionApplyIfFast},
-		{69, 59, DecisionIgnore},
-		{0, 0, DecisionIgnore},
-	}
-	for _, tt := range tests {
-		if got := Decide(tt.fit, tt.ready); got != tt.want {
-			t.Errorf("Decide(%d, %d) = %q, want %q", tt.fit, tt.ready, got, tt.want)
-		}
-	}
-}
-
-func TestDecisionLabel(t *testing.T) {
-	tests := map[string]string{
-		DecisionApplyNow:         "Aplicar agora",
-		DecisionPrepareThenApply: "Preparar a lacuna e aplicar em até 2 semanas",
-		DecisionApplyIfFast:      "Aplicar se a vaga sumir rápido do mercado",
-		DecisionIgnore:           "Ignorar ou salvar como referência",
-		"other":                  "other",
-	}
-	for in, want := range tests {
-		if got := DecisionLabel(in); got != want {
-			t.Errorf("DecisionLabel(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
-func TestEvaluate(t *testing.T) {
-	p := loadExampleProfile(t)
-	cfg := profile.DefaultConfig()
-	ready := map[string]float64{
-		model.TrackLiveCoding: 0.8, model.TrackSystemDesign: 0.3, model.TrackCodeReview: 0.7, model.TrackScreenings: 0.9, model.TrackEnglish: 1,
-	}
-
-	s := Evaluate(exampleJob(), p, cfg, ready, nil)
-	// 0.25·0.8 + 0.35·0.3 + 0.10·0.7 + 0.15·0.9 + 0.15·1 = 0.66
-	if s.Fit != 74 || s.Readiness != 66 || s.BiggestGap != model.TrackSystemDesign || s.Decision != DecisionApplyNow {
-		t.Errorf("score = fit %d ready %d gap %q decision %q", s.Fit, s.Readiness, s.BiggestGap, s.Decision)
-	}
-
-	s = Evaluate(exampleJob(), p, cfg, nil, nil)
-	if s.Readiness != 0 || s.Decision != DecisionPrepareThenApply {
-		t.Errorf("no progress: ready %d decision %q", s.Readiness, s.Decision)
-	}
-
-	blocked := exampleJob()
-	blocked.BrazilEligible = model.EligibleNo
-	s = Evaluate(blocked, p, cfg, ready, nil)
-	if s.Passed() || s.Decision != DecisionIgnore || s.Fit != 74 {
-		t.Errorf("filtered job: passed %v decision %q fit %d", s.Passed(), s.Decision, s.Fit)
 	}
 }

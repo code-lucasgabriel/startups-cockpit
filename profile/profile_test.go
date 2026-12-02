@@ -67,6 +67,9 @@ func TestLoadConfig(t *testing.T) {
 	if c.Weights != DefaultWeights {
 		t.Errorf("weights = %+v", c.Weights)
 	}
+	if c.Decision != DefaultDecisionThresholds {
+		t.Errorf("decision = %+v", c.Decision)
+	}
 	if c.AI.Enabled {
 		t.Error("AI must be off by default")
 	}
@@ -97,8 +100,55 @@ func TestLoadConfigEmptyWeightsFallsBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.DBPath != "x.db" || c.Weights != DefaultWeights {
+	if c.DBPath != "x.db" || c.Weights != DefaultWeights || c.Decision != DefaultDecisionThresholds {
 		t.Errorf("got %+v", c)
+	}
+}
+
+func TestLoadConfigDecisionThresholds(t *testing.T) {
+	tests := []struct {
+		name, yaml string
+		want       DecisionThresholds
+		wantErr    bool
+	}{
+		{name: "both", yaml: "decision: {apply_now_fit: 60, apply_fit: 40}\n", want: DecisionThresholds{ApplyNowFit: 60, ApplyFit: 40}},
+		{name: "only apply_now keeps default apply", yaml: "decision: {apply_now_fit: 50}\n", want: DecisionThresholds{ApplyNowFit: 50, ApplyFit: 30}},
+		{name: "equal", yaml: "decision: {apply_now_fit: 40, apply_fit: 40}\n", want: DecisionThresholds{ApplyNowFit: 40, ApplyFit: 40}},
+		{name: "explicit zeros are the defaults", yaml: "decision: {apply_now_fit: 0, apply_fit: 0}\n", want: DefaultDecisionThresholds},
+		{name: "apply above apply_now", yaml: "decision: {apply_now_fit: 40, apply_fit: 50}\n", wantErr: true},
+		{name: "negative", yaml: "decision: {apply_fit: -1}\n", wantErr: true},
+		{name: "above 100", yaml: "decision: {apply_now_fit: 101}\n", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "c.yaml")
+			if err := os.WriteFile(path, []byte(tt.yaml), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			c, err := LoadConfig(path)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("want error, got %+v", c.Decision)
+				}
+				return
+			}
+			if err != nil || c.Decision != tt.want {
+				t.Errorf("decision = %+v, %v; want %+v", c.Decision, err, tt.want)
+			}
+		})
+	}
+}
+
+func TestDecisionThresholdsOrDefault(t *testing.T) {
+	if got := (DecisionThresholds{}).OrDefault(); got != DefaultDecisionThresholds {
+		t.Errorf("zero value = %+v", got)
+	}
+	custom := DecisionThresholds{ApplyNowFit: 70}
+	if got := custom.OrDefault(); got != custom {
+		t.Errorf("custom = %+v", got)
+	}
+	if err := DefaultDecisionThresholds.Validate(); err != nil {
+		t.Error(err)
 	}
 }
 

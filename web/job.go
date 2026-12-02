@@ -160,7 +160,8 @@ func (s *server) renderJob(w http.ResponseWriter, r *http.Request, job model.Job
 		p.Loop = append(p.Loop, loopRow{Track: t, Weight: weights[t], Progress: pr, Contribution: weights[t] * pr, Gap: t == gap})
 	}
 	if gap != "" {
-		p.GapSentence = fmt.Sprintf("Para esta vaga, sua maior lacuna é %s (%s).",
+		// Readiness is advice for the interview; it never changes the decision.
+		p.GapSentence = fmt.Sprintf("Antes da entrevista, estude %s: é sua maior lacuna para esta vaga (%s do loop).",
 			strings.ToLower(s.trackName(gap)), fmtPct(weights[gap]))
 	} else {
 		p.GapSentence = "Você está com todas as trilhas do loop completas para esta vaga."

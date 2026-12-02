@@ -313,6 +313,8 @@ type live struct {
 	apps     []model.Application
 	progress map[string]float64
 	company  map[string]map[string]float64
+
+	thresholds profile.DecisionThresholds
 }
 
 func (s *server) loadLive() (*live, error) {
@@ -339,10 +341,11 @@ func (s *server) loadLive() (*live, error) {
 		jobCompany[a.JobID] = j.CompanyID
 	}
 	return &live{
-		evidence: ev,
-		apps:     apps,
-		progress: tracks.AllProgress(s.d.Tracks, ev, s.now()),
-		company:  pipeline.CompanyLoopWeights(apps, jobCompany),
+		evidence:   ev,
+		apps:       apps,
+		progress:   tracks.AllProgress(s.d.Tracks, ev, s.now()),
+		company:    pipeline.CompanyLoopWeights(apps, jobCompany),
+		thresholds: s.d.Config.Decision,
 	}, nil
 }
 
@@ -355,15 +358,12 @@ func (l *live) companyWeights(j model.Job) map[string]float64 {
 	return l.company[j.CompanyID]
 }
 
-// readiness computes the job's readiness, biggest gap and decision now. A
-// job that fails a hard filter is always "ignore", as in score.Evaluate.
+// readiness computes the job's readiness and biggest gap now, and its
+// decision from the stored fit and filters with the same rule as
+// score.Evaluate, so the page and the database agree.
 func (l *live) readiness(j model.Job, sc model.Score) (int, string, string) {
 	r, gap := score.Readiness(j, l.progress, l.companyWeights(j))
-	d := score.Decide(sc.Fit, r)
-	if !sc.Passed() {
-		d = score.DecisionIgnore
-	}
-	return r, gap, d
+	return r, gap, score.Decide(sc, l.thresholds)
 }
 
 // hostAllowed reports whether the request's Host is in Deps.AllowedHosts.

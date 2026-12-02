@@ -1,36 +1,47 @@
 package score
 
-// Decisions from the fit × readiness matrix (section 8.5).
-const (
-	DecisionApplyNow         = "apply_now"
-	DecisionPrepareThenApply = "prepare_then_apply"
-	DecisionApplyIfFast      = "apply_if_fast"
-	DecisionIgnore           = "ignore"
+import (
+	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/profile"
 )
 
-// Thresholds of the decision matrix.
+// Decisions for a job. They depend on the hard filters, the location check
+// and the fit only. Readiness is advice (what to study before the
+// interview, shown next to the decision) and never a reason not to apply:
+// applying is a volume and timing game, and a job closes long before the
+// prep tracks are done.
 const (
-	FitThreshold       = 70
-	ReadinessThreshold = 60
+	DecisionApplyNow        = "apply_now"
+	DecisionApply           = "apply"
+	DecisionVerifyThenApply = "verify_then_apply"
+	DecisionIgnore          = "ignore"
 )
 
-// Decide maps fit and readiness to a decision:
+// Decide maps a score to a decision with the thresholds t (zero value:
+// profile.DefaultDecisionThresholds):
 //
-//	fit ≥ 70, readiness ≥ 60 → apply_now
-//	fit ≥ 70, readiness < 60 → prepare_then_apply
-//	fit < 70, readiness ≥ 60 → apply_if_fast
-//	fit < 70, readiness < 60 → ignore
-func Decide(fit, readiness int) string {
-	goodFit, ready := fit >= FitThreshold, readiness >= ReadinessThreshold
+//	failed a hard filter                          → ignore
+//	fit < t.ApplyFit                              → ignore
+//	passed, location unknown, fit ≥ t.ApplyFit    → verify_then_apply
+//	passed, fit ≥ t.ApplyNowFit                   → apply_now
+//	passed, t.ApplyFit ≤ fit < t.ApplyNowFit      → apply
+//
+// An unknown location wins over the fit band: the first thing to do with
+// such a job is to check that it hires from Brazil, however good it is.
+//
+// The stored decision (Evaluate) and the one the UI and the CLI show are
+// both computed here from the stored score, so they always agree.
+func Decide(s model.Score, t profile.DecisionThresholds) string {
+	t = t.OrDefault()
 	switch {
-	case goodFit && ready:
+	case !s.Passed() || s.Fit < t.ApplyFit:
+		return DecisionIgnore
+	case s.VerifyLocation:
+		return DecisionVerifyThenApply
+	case s.Fit >= t.ApplyNowFit:
 		return DecisionApplyNow
-	case goodFit:
-		return DecisionPrepareThenApply
-	case ready:
-		return DecisionApplyIfFast
 	}
-	return DecisionIgnore
+	return DecisionApply
 }
 
 // DecisionLabel returns the Portuguese label of a decision, or the input
@@ -39,12 +50,27 @@ func DecisionLabel(decision string) string {
 	switch decision {
 	case DecisionApplyNow:
 		return "Aplicar agora"
-	case DecisionPrepareThenApply:
-		return "Preparar a lacuna e aplicar em até 2 semanas"
-	case DecisionApplyIfFast:
-		return "Aplicar se a vaga sumir rápido do mercado"
+	case DecisionApply:
+		return "Aplicar se tiver tempo"
+	case DecisionVerifyThenApply:
+		return "Verificar local e aplicar"
 	case DecisionIgnore:
-		return "Ignorar ou salvar como referência"
+		return "Ignorar"
+	}
+	return decision
+}
+
+// DecisionShort is the decision label that fits a table column.
+func DecisionShort(decision string) string {
+	switch decision {
+	case DecisionApplyNow:
+		return "aplicar agora"
+	case DecisionApply:
+		return "aplicar"
+	case DecisionVerifyThenApply:
+		return "verificar local"
+	case DecisionIgnore:
+		return "ignorar"
 	}
 	return decision
 }
