@@ -372,9 +372,19 @@ func TestWorkflow(t *testing.T) {
 	h.listen = func(addr string, hd http.Handler) error {
 		served = addr
 		rec := httptest.NewRecorder()
-		hd.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+		req := httptest.NewRequest("GET", "/", nil)
+		req.Host = addr
+		hd.ServeHTTP(rec, req)
 		if rec.Code != http.StatusOK {
 			t.Errorf("GET / = %d", rec.Code)
+		}
+		// DNS rebinding: a foreign host name pointing at 127.0.0.1 is refused.
+		rec = httptest.NewRecorder()
+		req = httptest.NewRequest("GET", "/", nil)
+		req.Host = "evil.example:8080"
+		hd.ServeHTTP(rec, req)
+		if strings.HasPrefix(addr, "127.") && rec.Code != http.StatusMisdirectedRequest {
+			t.Errorf("foreign host on loopback = %d, want 421", rec.Code)
 		}
 		return nil
 	}

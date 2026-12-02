@@ -223,11 +223,17 @@ func cmdServe(c *cli, args []string) error {
 		return err
 	}
 	defer a.Close()
-	h, err := web.New(web.Deps{Store: a.Store, Profile: a.Profile, Config: a.EffectiveConfig(), Tracks: a.Tracks, Now: c.now})
+	deps := web.Deps{Store: a.Store, Profile: a.Profile, Config: a.EffectiveConfig(), Tracks: a.Tracks, Now: c.now}
+	loopback := isLoopback(host)
+	if loopback {
+		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.
+		deps.AllowedHosts = []string{"localhost", "127.0.0.1", "::1"}
+	}
+	h, err := web.New(deps)
 	if err != nil {
 		return err
 	}
-	if ip := net.ParseIP(host); host != "localhost" && (ip == nil || !ip.IsLoopback()) {
+	if !loopback {
 		fmt.Fprintf(c.stderr, "aviso: %s não é localhost; seus dados ficam expostos na rede.\n", *addr)
 	}
 	fmt.Fprintf(c.stdout, "Cockpit em http://%s (Ctrl+C para parar)\n", *addr)
@@ -251,4 +257,13 @@ func serveHTTP(ctx context.Context, addr string, h http.Handler) error {
 		defer cancel()
 		return srv.Shutdown(sctx)
 	}
+}
+
+// isLoopback reports whether host (from -addr) only listens on this machine.
+func isLoopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

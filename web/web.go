@@ -20,6 +20,7 @@ import (
 	"html/template"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -46,6 +47,10 @@ type Deps struct {
 	Config  profile.Config
 	Tracks  map[string]*tracks.Track
 	Now     func() time.Time // nil means time.Now
+	// AllowedHosts, when set, is the list of host names (without port) the UI
+	// answers to; any other Host header gets 421. Set it when serving on
+	// loopback so a DNS-rebinding page cannot reach the UI.
+	AllowedHosts []string
 }
 
 // maxFormBytes caps the body of every POST.
@@ -131,6 +136,10 @@ func (s *server) now() time.Time { return s.d.Now() }
 // against cross-site requests.
 func (s *server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.hostAllowed(r.Host) {
+			http.Error(w, "host não permitido", http.StatusMisdirectedRequest)
+			return
+		}
 		h := w.Header()
 		h.Set("Content-Security-Policy", contentSecurityPolicy)
 		h.Set("X-Content-Type-Options", "nosniff")
@@ -308,4 +317,23 @@ func (l *live) readiness(j model.Job, sc model.Score) (int, string, string) {
 		d = score.DecisionIgnore
 	}
 	return r, gap, d
+}
+
+// hostAllowed reports whether the request's Host is in Deps.AllowedHosts.
+// An empty list allows every host.
+func (s *server) hostAllowed(hostport string) bool {
+	if len(s.d.AllowedHosts) == 0 {
+		return true
+	}
+	host := hostport
+	if h, _, err := net.SplitHostPort(hostport); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	for _, a := range s.d.AllowedHosts {
+		if strings.EqualFold(host, a) {
+			return true
+		}
+	}
+	return false
 }
