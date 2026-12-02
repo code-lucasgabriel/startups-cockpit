@@ -145,6 +145,35 @@ CREATE TABLE ignored_suggestions (
 	at TEXT NOT NULL
 );
 `,
+	// 3: startups that raised a recent round, leads for direct outreach.
+	`
+CREATE TABLE startups (
+	id           TEXT PRIMARY KEY,
+	name         TEXT NOT NULL,
+	domain       TEXT NOT NULL DEFAULT '',
+	domain_sure  INTEGER NOT NULL DEFAULT 0,
+	brazil       INTEGER NOT NULL DEFAULT 0,
+	stage        TEXT NOT NULL DEFAULT '',
+	amount       TEXT NOT NULL DEFAULT '',
+	investors    TEXT NOT NULL DEFAULT 'null',
+	headline     TEXT NOT NULL DEFAULT '',
+	news_url     TEXT NOT NULL DEFAULT '',
+	outlet       TEXT NOT NULL DEFAULT '',
+	round_at     TEXT,
+	emails       TEXT NOT NULL DEFAULT 'null',
+	careers_url  TEXT NOT NULL DEFAULT '',
+	linkedin     TEXT NOT NULL DEFAULT '',
+	ats          TEXT NOT NULL DEFAULT '',
+	ats_slug     TEXT NOT NULL DEFAULT '',
+	checked_at   TEXT,
+	check_error  TEXT NOT NULL DEFAULT '',
+	status       TEXT NOT NULL DEFAULT 'new',
+	notes        TEXT NOT NULL DEFAULT '',
+	contacted_at TEXT,
+	first_seen   TEXT NOT NULL
+);
+CREATE INDEX startups_round_at ON startups(round_at);
+`,
 }
 
 // SchemaVersion returns the number of migrations applied to the database.

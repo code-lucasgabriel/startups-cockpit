@@ -68,7 +68,7 @@ func (e *UnknownSourceError) Error() string {
 
 // KnownSources lists every collector and discoverer name, sorted.
 func KnownSources() []string {
-	names := collectors.Names()
+	names := append(collectors.Names(), RoundsSource)
 	for _, d := range collectors.DiscovererNames() {
 		if !slices.Contains(names, d) {
 			names = append(names, d)
@@ -79,7 +79,7 @@ func KnownSources() []string {
 }
 
 func isKnownSource(name string) bool {
-	return collectors.IsDiscoverer(name) || slices.Contains(collectors.Names(), name)
+	return name == RoundsSource || collectors.IsDiscoverer(name) || slices.Contains(collectors.Names(), name)
 }
 
 // selectSources returns the sources to run: every enabled config source, or
@@ -116,7 +116,7 @@ func (a *App) selectSources(names []string) ([]profile.Source, error) {
 		}
 	}
 	slices.SortStableFunc(out, func(x, y profile.Source) int {
-		dx, dy := collectors.IsDiscoverer(x.Name), collectors.IsDiscoverer(y.Name)
+		dx, dy := runsFirst(x.Name), runsFirst(y.Name)
 		switch {
 		case dx && !dy:
 			return -1
@@ -181,10 +181,14 @@ func (a *App) runSource(ctx context.Context, src profile.Source, norm *normalize
 		return rep
 	}
 	var found int
-	if collectors.IsDiscoverer(src.Name) {
+	switch {
+	case src.Name == RoundsSource:
+		rep, err = a.collectRounds(ctx, src)
+		found = rep.Found
+	case collectors.IsDiscoverer(src.Name):
 		rep, err = a.discover(ctx, src)
 		found = rep.Companies
-	} else {
+	default:
 		rep, err = a.collectJobs(ctx, src, norm)
 		found = rep.Found
 	}

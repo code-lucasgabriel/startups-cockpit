@@ -36,6 +36,7 @@ func (s *server) funcs() template.FuncMap {
 		"join":          strings.Join,
 		"durDays":       fmtDurDays,
 		"dismissForm":   newDismissForm,
+		"leadLabel":     leadLabel,
 	})
 }
 

@@ -29,6 +29,17 @@ fx:
 # verificados em dezembro de 2026; um slug que some vira erro só daquela
 # empresa em `cockpit health`, sem derrubar as outras.
 sources:
+  # Startups com rodada recente (pré-seed, seed, série A) nas notícias, com
+  # os e-mails que o site de cada uma publica: aparecem na página Startups,
+  # com um rascunho de e-mail para você enviar. funds: fundos acompanhados
+  # pelo nome; days: quão longe olhar; check_limit: sites lidos por rodada.
+  - name: rounds
+    enabled: true
+    every: 24h
+    params:
+      funds: Norte Ventures,NXTP,Valor Capital,Canastra,monashees,Kaszek,Astella,Maya Capital,Upload Ventures,Big Bets,Bossa Invest,Caravela,Atlantico,ONEVC,Alexia Ventures,Domo.VC
+      days: "120"
+      check_limit: "40"
   # Descoberta de empresas: estas fontes listam empresas, não vagas. O
   # cockpit detecta o ATS de cada uma (Greenhouse, Lever ou Ashby) e as
   # fontes acima passam a coletar as vagas delas. detect_limit: quantas

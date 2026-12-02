@@ -56,6 +56,7 @@ O `config.example.yaml` já vem com uma seleção voltada para quem mora no Bras
 | `gupy` | termos de busca | `remote_only`, `max_pages` | Portal da Gupy (busca do portal, `portal.gupy.io`), só vagas remotas por padrão. |
 | `yc` | — | `stage`, `industry`, `region` | Descobre empresas do YC (`cockpit discover`) e detecta o ATS delas. |
 | `a16z` | — | `market`, `min_jobs`, `detect_limit` | Descobre empresas do portfólio da a16z (jobs.a16z.com) e detecta o ATS delas. |
+| `rounds` | — | `funds`, `stages`, `days`, `queries`, `check_limit` | Startups com rodada recente nas notícias (Google Notícias) e os e-mails que o site delas publica. Página **Startups**, com rascunho de e-mail. |
 
 Um slug que deixa de existir vira erro só daquela empresa em `cockpit health`; as outras continuam sendo coletadas.
 

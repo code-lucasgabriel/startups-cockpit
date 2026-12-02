@@ -214,3 +214,57 @@ const (
 
 // LoopTracks are the tracks that make up an interview loop, in display order.
 var LoopTracks = []string{TrackLiveCoding, TrackSystemDesign, TrackCodeReview, TrackScreenings, TrackEnglish}
+
+// Startup states in the direct-outreach list.
+const (
+	LeadNew       = "new"       // found, not contacted yet
+	LeadContacted = "contacted" // email sent
+	LeadReplied   = "replied"   // they answered
+	LeadDiscarded = "discarded" // not interesting
+)
+
+// LeadStates lists the outreach states in display order.
+var LeadStates = []string{LeadNew, LeadContacted, LeadReplied, LeadDiscarded}
+
+// Startup is a company that raised a recent round, found in the news, with
+// the contacts its own site publishes. It is a lead for direct outreach:
+// startups that just raised are the likeliest to be hiring.
+type Startup struct {
+	ID          string    `json:"id"` // folded name, e.g. "vereda"
+	Name        string    `json:"name"`
+	Domain      string    `json:"domain,omitempty"`
+	DomainSure  bool      `json:"domain_sure,omitempty"` // set by the user, or a .br / Portuguese site that names the company
+	Brazil      bool      `json:"brazil,omitempty"`      // amount in R$, a tracked Brazilian fund, or a .br / Portuguese site
+	Stage       string    `json:"stage,omitempty"`       // pre-seed | seed | series-a | ""
+	Amount      string    `json:"amount,omitempty"`      // as written, e.g. "R$ 30 milhões"
+	Investors   []string  `json:"investors,omitempty"`   // tracked funds named in the news
+	Headline    string    `json:"headline"`
+	NewsURL     string    `json:"news_url"`
+	Outlet      string    `json:"outlet,omitempty"`
+	RoundAt     time.Time `json:"round_at"`
+	Emails      []Contact `json:"emails,omitempty"`
+	CareersURL  string    `json:"careers_url,omitempty"`
+	LinkedIn    string    `json:"linkedin,omitempty"` // company page, when the site links it
+	ATS         string    `json:"ats,omitempty"`
+	ATSSlug     string    `json:"ats_slug,omitempty"`
+	CheckedAt   time.Time `json:"checked_at,omitzero"`
+	CheckError  string    `json:"check_error,omitempty"`
+	Status      string    `json:"status"`
+	Notes       string    `json:"notes,omitempty"`
+	ContactedAt time.Time `json:"contacted_at,omitzero"`
+	FirstSeen   time.Time `json:"first_seen"`
+}
+
+// Contact kinds, best first for a job-seeker.
+const (
+	ContactHiring  = "hiring"  // jobs@, vagas@, carreiras@, rh@, talentos@, people@
+	ContactPerson  = "person"  // looks like a person (ana@, joao.silva@)
+	ContactGeneral = "general" // contato@, hello@, oi@
+)
+
+// Contact is an email address the company publishes on its own site.
+type Contact struct {
+	Email string `json:"email"`
+	Kind  string `json:"kind"`
+	Page  string `json:"page"` // where it was found
+}

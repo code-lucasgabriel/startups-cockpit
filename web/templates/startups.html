@@ -1,0 +1,86 @@
+{{define "content"}}
+<h1>Startups com rodada recente</h1>
+<p class="note">Startups que acabaram de captar costumam contratar logo depois, muitas vezes antes de publicar vagas.
+A lista vem de notícias de rodadas (pré-seed, seed e série A) e dos fundos que você acompanha. Os e-mails são os que o próprio site da empresa publica.
+O cockpit não envia nada: o botão abre o rascunho no seu app de e-mail para você revisar.</p>
+
+<nav class="tabs" aria-label="Situação">
+  {{range .Tabs}}<a href="/startups?{{if .Value}}status={{.Value}}&amp;{{end}}{{if $.Abroad}}abroad=1{{end}}" {{if .Active}}aria-current="page"{{end}}>{{.Label}} <span class="count">{{.N}}</span></a>{{end}}
+  {{if .Abroad}}<a class="ghost" href="/startups{{if .Status}}?status={{.Status}}{{end}}">só Brasil</a>
+  {{else}}<a class="ghost" href="/startups?{{if .Status}}status={{.Status}}&amp;{{end}}abroad=1">incluir exterior{{if .Hidden}} ({{.Hidden}}){{end}}</a>{{end}}
+</nav>
+{{if .Unchecked}}<p class="muted">{{.Unchecked}} ainda sem site lido: a próxima coleta lê os sites aos poucos.</p>{{end}}
+
+{{$back := print "/startups?status=" .Status (or (and .Abroad "&abroad=1") "")}}
+{{range .Startups}}
+<article class="panel lead" id="s-{{.ID}}">
+  <header class="lead-head">
+    <h2>{{if .Domain}}<a href="https://{{.Domain}}/" rel="noopener noreferrer" target="_blank">{{.Name}}</a>{{else}}{{.Name}}{{end}}</h2>
+    <div class="facts">
+      {{if .StageLabel}}<span class="badge ok">{{.StageLabel}}</span>{{end}}
+      {{if .Amount}}<span class="num">{{.Amount}}</span>{{end}}
+      {{range .Investors}}<span class="chip">{{.}}</span>{{end}}
+      {{if not .RoundAt.IsZero}}<span class="muted">{{date .RoundAt}}</span>{{end}}
+      {{if not .Brazil}}<span class="badge warn" title="Nada indica operação no Brasil: valor em outra moeda, nenhum fundo brasileiro, site fora do .br">exterior?</span>{{end}}
+      {{if ne .Status "new"}}<span class="badge">{{leadLabel .Status}}</span>{{end}}
+    </div>
+  </header>
+  <p><a href="{{.NewsURL}}" rel="noopener noreferrer" target="_blank">{{.Headline}}</a>{{if .Outlet}} <span class="muted">· {{.Outlet}}</span>{{end}}</p>
+
+  <div class="cols">
+    <div>
+      <h3>Contatos</h3>
+      {{if .Emails}}
+      <ul class="contacts">
+        {{range .Emails}}<li><a class="button" href="{{.MailTo}}">Escrever</a> <code>{{.Email}}</code> <span class="chip">{{.Label}}</span></li>{{end}}
+      </ul>
+      {{else if .CheckedAt.IsZero}}<p class="muted">Site ainda não lido.</p>
+      {{else}}<p class="muted">O site não publica e-mails{{with .CheckError}} ({{.}}){{end}}. Procure as pessoas no LinkedIn.</p>{{end}}
+      <p>LinkedIn: <a href="{{.SearchCEO}}" rel="noopener noreferrer" target="_blank">CEO e fundadores</a> ·
+        <a href="{{.SearchRec}}" rel="noopener noreferrer" target="_blank">recrutadores</a>{{with .LinkedIn}} ·
+        <a href="{{.}}" rel="noopener noreferrer" target="_blank">página da empresa</a>{{end}}</p>
+      {{if .CareersURL}}<p>Carreiras: <a href="{{.CareersURL}}" rel="noopener noreferrer" target="_blank">{{.CareersURL}}</a>{{if .InRegistry}} <span class="badge ok">vagas entram no feed</span>{{end}}</p>{{end}}
+
+      {{if or (not .DomainSure) (not .Domain)}}
+      <form method="post" action="/startups/{{.ID}}/domain" class="inline">
+        {{template "csrf" $.CSRF}}<input type="hidden" name="back" value="{{$back}}">
+        <label>{{if .Domain}}Site a confirmar (palpite pelo nome){{else}}Site não encontrado{{end}}
+          <input type="text" name="domain" value="{{.Domain}}" placeholder="ex.: vereda.com.br" required></label>
+        <button type="submit" class="secondary">{{if .Domain}}Confirmar site{{else}}Salvar site{{end}}</button>
+      </form>
+      {{else if $.CanCheck}}
+      <form method="post" action="/startups/{{.ID}}/check" class="inline">
+        {{template "csrf" $.CSRF}}<input type="hidden" name="back" value="{{$back}}">
+        <button type="submit" class="secondary">Ler o site de novo</button>{{if not .CheckedAt.IsZero}} <small class="muted">lido {{ago .CheckedAt}}</small>{{end}}
+      </form>
+      {{end}}
+    </div>
+
+    <div>
+      <details>
+        <summary>Rascunho do e-mail</summary>
+        <label>Assunto <input type="text" value="{{.Subject}}" readonly></label>
+        <label>Texto <textarea rows="12" readonly>{{.Draft}}</textarea></label>
+        <p class="muted">Edite à vontade antes de enviar. Uma frase sobre o produto deles faz diferença.</p>
+      </details>
+      <form method="post" action="/startups/{{.ID}}/notes" class="stack">
+        {{template "csrf" $.CSRF}}<input type="hidden" name="back" value="{{$back}}">
+        <label>Notas <textarea name="notes" rows="2" placeholder="com quem falou, quando, o que combinaram">{{.Notes}}</textarea></label>
+        <button type="submit" class="secondary">Salvar notas</button>
+      </form>
+    </div>
+  </div>
+
+  <form method="post" action="/startups/{{.ID}}/status" class="buttons">
+    {{template "csrf" $.CSRF}}<input type="hidden" name="back" value="{{$back}}">
+    {{if ne .Status "contacted"}}<button type="submit" name="to" value="contacted">Marcar como contatada</button>{{end}}
+    {{if ne .Status "replied"}}<button type="submit" name="to" value="replied" class="secondary">Responderam</button>{{end}}
+    {{if ne .Status "discarded"}}<button type="submit" name="to" value="discarded" class="secondary">Descartar</button>{{end}}
+    {{if ne .Status "new"}}<button type="submit" name="to" value="new" class="secondary">Voltar para novas</button>{{end}}
+    {{if not .ContactedAt.IsZero}}<small class="muted">contatada em {{date .ContactedAt}}</small>{{end}}
+  </form>
+</article>
+{{else}}
+<p class="empty">Nenhuma startup aqui ainda. Rode <code>cockpit collect rounds</code> ou espere a próxima coleta.</p>
+{{end}}
+{{end}}

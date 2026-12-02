@@ -369,3 +369,19 @@ details.dismiss .reasons button { text-align: left; text-transform: none; letter
   gap: .5rem 1rem; padding: .5rem 0; border-bottom: 1px solid var(--bezel);
 }
 .learned .suggestions form { display: inline-block; }
+
+/* ── Startups (direct outreach) ──────────────────────────────────────── */
+nav.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+nav.tabs a { padding: .3rem .75rem; border: 1px solid var(--bezel-hi); border-radius: 3px; color: var(--muted);
+  font: .78rem var(--mono); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+nav.tabs a[aria-current="page"] { color: var(--cyan); border-color: var(--cyan); }
+nav.tabs a.ghost { margin-left: auto; }
+article.lead { margin-bottom: 1rem; }
+.lead-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
+.lead-head h2 { margin: 0; }
+ul.contacts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+ul.contacts .button { padding: .15rem .6rem; font-size: .8rem; }
+form.inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin: .5rem 0; }
+form.inline label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+article.lead textarea[readonly], article.lead input[readonly] { width: 100%; }
+article.lead details label { display: flex; flex-direction: column; gap: .2rem; margin-top: .5rem; }

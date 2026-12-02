@@ -238,6 +238,10 @@ func cmdServe(c *cli, args []string) error {
 		_, err := a.Rescore()
 		return err
 	}
+	deps.CheckStartup = func(ctx context.Context, id string) error {
+		_, err := a.CheckStartup(ctx, id)
+		return err
+	}
 	loopback := isLoopback(host)
 	if loopback {
 		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.

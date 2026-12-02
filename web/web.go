@@ -11,6 +11,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"embed"
@@ -62,6 +63,9 @@ type Deps struct {
 	// OnProfileSaved runs after the setup page saves a new profile, e.g. to
 	// rescore the jobs with it.
 	OnProfileSaved func(*profile.Profile) error
+	// CheckStartup, when set, reads a startup's site again and stores the
+	// contacts found. The startups page calls it in the background.
+	CheckStartup func(ctx context.Context, id string) error
 }
 
 // maxFormBytes caps the body of every POST.
@@ -146,6 +150,11 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("POST /setup/learn/apply", s.handleApplySuggestion)
 	mux.HandleFunc("POST /setup/learn/ignore", s.handleIgnoreSuggestion)
 	mux.HandleFunc("POST /setup/learn/unmute", s.handleUnmute)
+	mux.HandleFunc("GET /startups", s.handleStartups)
+	mux.HandleFunc("POST /startups/{id}/status", s.handleStartupStatus)
+	mux.HandleFunc("POST /startups/{id}/notes", s.handleStartupNotes)
+	mux.HandleFunc("POST /startups/{id}/domain", s.handleStartupDomain)
+	mux.HandleFunc("POST /startups/{id}/check", s.handleStartupCheck)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})

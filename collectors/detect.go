@@ -261,3 +261,7 @@ func atsDedup(in []string) []string {
 	}
 	return out
 }
+
+// FoldASCII lowercases s and folds accented letters to ASCII; other
+// non-ASCII runes become spaces.
+func FoldASCII(s string) string { return foldASCII(s) }
