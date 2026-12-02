@@ -124,9 +124,10 @@ func TestCanonicalURL(t *testing.T) {
 		"HTTPS://jobs.lever.co/acme/abc/":                                "https://jobs.lever.co/acme/abc",
 		"https://acme.com/careers?gh_jid=42&utm=1":                       "https://acme.com/careers?gh_jid=42",
 		"https://acme.com/careers?GH_JID=42":                             "https://acme.com/careers?gh_jid=42",
-		"not a url":                                                      "",
-		"":                                                               "",
-		"/relative/path":                                                 "",
+		"https://news.ycombinator.com/item?id=50716612":                  "https://news.ycombinator.com/item?id=50716612",
+		"not a url":      "",
+		"":               "",
+		"/relative/path": "",
 	} {
 		if got := CanonicalURL(in); got != want {
 			t.Errorf("CanonicalURL(%q) = %q, want %q", in, got, want)
@@ -747,5 +748,20 @@ func TestCorruptRowsSurfaceErrors(t *testing.T) {
 	dup := job("b", "a", "A", "")
 	if _, err := s.UpsertJobs([]model.Job{dup}, t0); err == nil {
 		t.Error("UpsertJobs merge: want decode error")
+	}
+}
+
+// HN jobs share one URL path and differ only by ?id=; they must not be
+// merged as duplicates.
+func TestHNJobsDoNotCollapse(t *testing.T) {
+	s := openMem(t)
+	a := job("hn:a:1", "a", "Backend Engineer", "")
+	a.URL = "https://news.ycombinator.com/item?id=1"
+	b := job("hn:b:2", "b", "Frontend Engineer", "")
+	b.URL = "https://news.ycombinator.com/item?id=2"
+	res, err := s.UpsertJobs([]model.Job{a, b}, t0)
+	must(t, err)
+	if res.New != 2 || res.Duplicates != 0 {
+		t.Fatalf("result = %+v, want 2 new", res)
 	}
 }

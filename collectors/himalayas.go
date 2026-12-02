@@ -69,16 +69,19 @@ type himalayasJob struct {
 	GUID                 string       `json:"guid"`
 }
 
-// Fetch implements Collector. It pages with offset until the total count or
-// MaxPages is reached.
+// Fetch implements Collector. Search results come 20 to a page and the API
+// pages with ?page=N (1-based; offset is ignored), so it requests pages until
+// the total count or MaxPages is reached. A page that brings no job not seen
+// before also stops the loop, as a guard against an API that ignores paging.
 func (h *Himalayas) Fetch(ctx context.Context) ([]model.RawJob, error) {
 	var out []model.RawJob
-	offset := 0
-	for page := 0; page < max(h.MaxPages, 1); page++ {
+	seen := map[string]bool{}
+	got := 0
+	for page := 1; page <= max(h.MaxPages, 1); page++ {
 		q := url.Values{}
 		q.Set("country", h.Country)
-		if offset > 0 {
-			q.Set("offset", strconv.Itoa(offset))
+		if page > 1 {
+			q.Set("page", strconv.Itoa(page))
 		}
 		body, err := h.Client.Get(ctx, strings.TrimRight(h.BaseURL, "/")+"/jobs/api/search?"+q.Encode())
 		if err != nil {
@@ -88,11 +91,18 @@ func (h *Himalayas) Fetch(ctx context.Context) ([]model.RawJob, error) {
 		if err := json.Unmarshal(body, &resp); err != nil {
 			return out, fmt.Errorf("himalayas: decode: %w", err)
 		}
+		fresh := 0
 		for _, j := range resp.Jobs {
-			out = append(out, h.mapJob(j))
+			r := h.mapJob(j)
+			if seen[r.ExternalID] {
+				continue
+			}
+			seen[r.ExternalID] = true
+			out = append(out, r)
+			fresh++
 		}
-		offset = resp.Offset + len(resp.Jobs)
-		if len(resp.Jobs) == 0 || resp.TotalCount == 0 || offset >= resp.TotalCount {
+		got += len(resp.Jobs)
+		if len(resp.Jobs) == 0 || fresh == 0 || resp.TotalCount == 0 || got >= resp.TotalCount {
 			break
 		}
 	}

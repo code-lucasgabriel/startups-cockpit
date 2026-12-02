@@ -84,8 +84,8 @@ func TestNewHimalayas(t *testing.T) {
 
 func TestHimalayasFetchPaginates(t *testing.T) {
 	srv, seen := boardServer(t, map[string]string{
-		"/jobs/api/search?country=BR":          "himalayas/page1.json",
-		"/jobs/api/search?country=BR&offset=2": "himalayas/page2.json",
+		"/jobs/api/search?country=BR":        "himalayas/page1.json",
+		"/jobs/api/search?country=BR&page=2": "himalayas/page2.json",
 	})
 	c, _ := NewHimalayas(profile.Source{}, testClient())
 	h := c.(*Himalayas)
@@ -240,5 +240,32 @@ func boardCheck(t *testing.T, j any, want map[string]any) {
 		if got := f.Interface(); !reflect.DeepEqual(got, w) {
 			t.Errorf("%s = %#v, want %#v", name, got, w)
 		}
+	}
+}
+
+// The live API once ignored the paging parameter and returned page 1 again;
+// the collector must stop instead of counting the same jobs five times.
+func TestHimalayasStopsWhenPageRepeats(t *testing.T) {
+	srv, seen := boardServer(t, map[string]string{
+		"/jobs/api/search?country=BR":        "himalayas/page1.json",
+		"/jobs/api/search?country=BR&page=2": "himalayas/page1.json",
+		"/jobs/api/search?country=BR&page=3": "himalayas/page2.json",
+	})
+	c, _ := NewHimalayas(profile.Source{}, testClient())
+	h := c.(*Himalayas)
+	h.BaseURL = srv.URL
+	jobs, err := h.Fetch(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := map[string]bool{}
+	for _, j := range jobs {
+		if ids[j.ExternalID] {
+			t.Errorf("duplicate job %s", j.ExternalID)
+		}
+		ids[j.ExternalID] = true
+	}
+	if len(seen()) != 2 {
+		t.Errorf("requests = %v, want stop after the repeated page", seen())
 	}
 }

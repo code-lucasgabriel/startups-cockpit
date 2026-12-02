@@ -33,7 +33,7 @@ type JobFilter struct {
 // idQueryKeys are query parameters that identify a job on some boards (for
 // example Greenhouse embeds use ?gh_jid=123 on the company's own careers
 // page). CanonicalURL keeps them so that distinct jobs do not collapse.
-var idQueryKeys = []string{"gh_jid", "ashby_jid", "lever_id", "jobid", "job_id", "jid"}
+var idQueryKeys = []string{"id", "gh_jid", "ashby_jid", "lever_id", "jobid", "job_id", "jid"}
 
 // CanonicalURL lowercases scheme and host and drops the query, fragment and
 // trailing slash, so that tracking parameters do not hide duplicates. Query
