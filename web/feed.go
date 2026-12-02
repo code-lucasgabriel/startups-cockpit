@@ -4,9 +4,11 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
+	"github.com/code-lucasgabriel/startups-cockpit/score"
 	"github.com/code-lucasgabriel/startups-cockpit/store"
 )
 
@@ -41,6 +43,7 @@ type feedRow struct {
 
 type feedPage struct {
 	base
+	Cluster  cluster
 	Filters  feedFilters
 	Families []string
 	Errors   []string
@@ -117,10 +120,55 @@ func (s *server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	}
 	s.render(w, status, "feed", feedPage{
 		base:     s.base("Novas vagas elegíveis", "feed"),
+		Cluster:  s.cluster(rows),
 		Filters:  ff,
 		Families: families,
 		Errors:   errs,
 		Rows:     rows,
 		Back:     r.URL.RequestURI(),
 	})
+}
+
+// cluster is the feed's instrument cluster: dials and readouts that sum up
+// the rows on screen.
+type cluster struct {
+	Count     int // rows shown
+	BestFit   int
+	TopFit    int // average fit of the 10 best
+	Readiness int // average readiness of the 10 best by fit
+	ApplyNow  int // rows whose decision is "apply now"
+	Verify    int // rows with unknown eligibility
+	VerifyPct int
+	New24h    int // rows first seen in the last 24 hours
+}
+
+// cluster sums up rows, which arrive ordered by fit.
+func (s *server) cluster(rows []feedRow) cluster {
+	c := cluster{Count: len(rows)}
+	if len(rows) == 0 {
+		return c
+	}
+	top := rows[:min(10, len(rows))]
+	var fit, ready int
+	for _, r := range top {
+		fit += r.Fit
+		ready += r.Readiness
+	}
+	c.TopFit = (fit + len(top)/2) / len(top)
+	c.Readiness = (ready + len(top)/2) / len(top)
+	since := s.now().Add(-24 * time.Hour)
+	for _, r := range rows {
+		c.BestFit = max(c.BestFit, r.Fit)
+		if r.Decision == score.DecisionApplyNow {
+			c.ApplyNow++
+		}
+		if r.Job.BrazilEligible == model.EligibleUnknown || r.Job.BrazilEligible == "" {
+			c.Verify++
+		}
+		if r.Job.FirstSeen.After(since) {
+			c.New24h++
+		}
+	}
+	c.VerifyPct = (100*c.Verify + len(rows)/2) / len(rows)
+	return c
 }

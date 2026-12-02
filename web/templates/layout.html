@@ -3,29 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <title>{{.Title}} · startups-cockpit</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/">startups-cockpit</a>
-  <nav>
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">◎</span> STARTUPS<span>·</span>COCKPIT</a>
+  <nav aria-label="Painéis">
     <a href="/" {{if eq .Nav "feed"}}aria-current="page"{{end}}>Vagas</a>
     <a href="/tracks" {{if eq .Nav "tracks"}}aria-current="page"{{end}}>Trilhas</a>
     <a href="/pipeline" {{if eq .Nav "pipeline"}}aria-current="page"{{end}}>Pipeline</a>
     <a href="/close" {{if eq .Nav "close"}}aria-current="page"{{end}}>Fechar</a>
     <a href="/health" {{if eq .Nav "health"}}aria-current="page"{{end}}>Fontes</a>
   </nav>
+  {{template "hud" .HUD}}
 </header>
 <main>
 {{if .Flash}}<p class="flash" role="status">{{.Flash}}</p>{{end}}
 {{template "content" .}}
 </main>
-<footer>Local-first: seus dados ficam nesta máquina.</footer>
+<footer>LOCAL-FIRST · seus dados ficam nesta máquina</footer>
 </body>
 </html>
 {{end}}
+
+{{/* Annunciator strip: a light per thing that needs attention. */}}
+{{define "hud"}}
+<ul class="hud" aria-label="Status">
+  {{if .OK}}
+  <li><a class="lamp {{if .SourcesAlert}}alert{{else if .SourcesTotal}}on{{end}}" href="/health" title="Fontes saudáveis na última coleta"><b>FONTES</b><span class="num">{{.SourcesOK}}/{{.SourcesTotal}}</span></a></li>
+  <li><a class="lamp {{if .FollowUps}}caution{{end}}" href="/pipeline" title="Candidaturas sem resposta há mais de 7 dias"><b>FOLLOW-UP</b><span class="num">{{.FollowUps}}</span></a></li>
+  <li><a class="lamp {{if .DueReviews}}caution{{end}}" href="/tracks" title="Revisões espaçadas vencidas"><b>REVISÕES</b><span class="num">{{.DueReviews}}</span></a></li>
+  <li><a class="lamp {{if .Streak}}on{{end}}" href="/tracks" title="Dias seguidos com prática que contou"><b>SEQUÊNCIA</b><span class="num">{{.Streak}}d</span></a></li>
+  <li><a class="lamp {{if .Active}}info{{end}}" href="/pipeline" title="Candidaturas em andamento"><b>EM PROCESSO</b><span class="num">{{.Active}}</span></a></li>
+  {{end}}
+  <li class="clock num" title="Hora local do servidor">{{.Clock}}</li>
+</ul>
+{{end}}
+
+{{/* Analog dial, 0-100. Values go in SVG attributes (the CSP forbids inline styles). */}}
+{{define "gauge"}}
+<figure class="gauge {{level .Value}}{{if not .Value}} zero{{end}} {{.Class}}">
+  <svg viewBox="0 0 120 104" role="img" aria-label="{{or .Label .Sub}}: {{.Value}} de 100">
+    <path class="g-track" d="{{gaugeArc}}" pathLength="100"/>
+    <path class="g-ticks" d="{{gaugeTick}}" pathLength="100" stroke-dasharray="0.8 9.2"/>
+    <path class="g-val" d="{{gaugeArc}}" pathLength="100" stroke-dasharray="{{dash .Value}}"/>
+    <text class="g-num" x="60" y="{{if .Label}}62{{else}}70{{end}}" text-anchor="middle">{{.Value}}</text>
+    {{if .Label}}<text class="g-unit" x="60" y="82" text-anchor="middle">{{.Label}}</text>{{end}}
+  </svg>
+  {{if .Sub}}<figcaption>{{.Sub}}</figcaption>{{end}}
+</figure>
+{{end}}
+
+{{/* Horizontal tape, 0-100. */}}
+{{define "tape"}}<svg class="tape {{level .}}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="t-bg" width="100" height="6"/><rect class="t-val" width="{{.}}" height="6"/></svg>{{end}}
 
 {{define "elig"}}{{if eq (print .BrazilEligible) "yes"}}<span class="badge ok" title="{{.EligibilityEvidence}}">elegível do Brasil</span>{{else if eq (print .BrazilEligible) "no"}}<span class="badge bad" title="{{.EligibilityEvidence}}">não elegível</span>{{else}}<span class="badge warn" title="{{if .EligibilityEvidence}}{{.EligibilityEvidence}}{{else}}Nenhuma evidência de elegibilidade encontrada no anúncio.{{end}}">verificar local</span>{{end}}{{end}}
 

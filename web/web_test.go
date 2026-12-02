@@ -51,7 +51,7 @@ func TestStaticCSS(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/css") {
 		t.Errorf("content type %q", ct)
 	}
-	mustContain(t, rec.Body.String(), "prefers-color-scheme: dark")
+	mustContain(t, rec.Body.String(), "color-scheme: dark", ".gauge", ".lamp.alert")
 }
 
 func TestSecurityHeaders(t *testing.T) {
@@ -237,12 +237,14 @@ func TestJobDetailBreakdown(t *testing.T) {
 		t.Fatalf("components = %d", len(sc.Breakdown.Components))
 	}
 	for _, c := range sc.Breakdown.Components {
-		row := fmt.Sprintf(`<tr><td>%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>`,
-			componentLabel(c.Name), fmtDec(c.Value, 2), fmtPct(c.Weight), fmtDec(100*c.Weighted, 1), html.EscapeString(c.Detail))
-		mustContain(t, body, row)
+		head := fmt.Sprintf(`<tr><td>%s</td><td class="num">%s</td><td class="tape-col"><svg class="tape %s"`,
+			componentLabel(c.Name), fmtDec(c.Value, 2), level(int(100*clamp01(c.Value)+0.5)))
+		tail := fmt.Sprintf(`<td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>`,
+			fmtPct(c.Weight), fmtDec(100*c.Weighted, 1), html.EscapeString(c.Detail))
+		mustContain(t, body, head, tail)
 	}
 	mustContain(t, body,
-		fmt.Sprintf(`<span class="big">%d</span><span>fit</span>`, sc.Fit),
+		fmt.Sprintf(`aria-label="FIT: %d de 100"`, sc.Fit),
 		html.EscapeString(sc.Breakdown.Summary),
 		`<span class="chip ok">go</span>`,
 		`<span class="chip warn">terraform</span>`,

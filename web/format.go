@@ -16,7 +16,7 @@ import (
 // thousands and "," is the decimal separator. Dates use the location of
 // Deps.Now, so tests with a fixed clock get fixed output.
 func (s *server) funcs() template.FuncMap {
-	return template.FuncMap{
+	return withGauges(template.FuncMap{
 		"jobURL":        jobPath,
 		"pct":           fmtPct,
 		"pct100":        func(f float64) int { return int(math.Round(100 * clamp01(f))) },
@@ -35,7 +35,7 @@ func (s *server) funcs() template.FuncMap {
 		"trackName":     s.trackName,
 		"join":          strings.Join,
 		"durDays":       fmtDurDays,
-	}
+	})
 }
 
 func clamp01(f float64) float64 {
@@ -211,4 +211,12 @@ func fmtDurDays(d time.Duration) string {
 		return "1 dia"
 	}
 	return fmtDec(days, 1) + " dias"
+}
+
+// withGauges adds the instrument helpers (dials and tapes) to fm.
+func withGauges(fm template.FuncMap) template.FuncMap {
+	for k, v := range gaugeFuncs() {
+		fm[k] = v
+	}
+	return fm
 }

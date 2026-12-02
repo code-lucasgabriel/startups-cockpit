@@ -2,6 +2,20 @@
 <h1>Novas vagas elegíveis</h1>
 <p class="muted">Ordenadas por fit. Prontidão e decisão são recalculadas agora, a partir do seu progresso nas trilhas.</p>
 
+<section class="panel cluster" aria-label="Painel de instrumentos">
+  {{with .Cluster}}
+  {{template "gauge" (gauge .BestFit "MELHOR FIT" "vaga mais aderente" "")}}
+  {{template "gauge" (gauge .TopFit "FIT TOP 10" "média das 10 melhores" "")}}
+  {{template "gauge" (gauge .Readiness "PRONTIDÃO" "média das 10 melhores" "")}}
+  <div class="readouts">
+    <div class="readout"><span class="r-num num">{{.Count}}</span><span class="r-label">vagas no feed</span></div>
+    <div class="readout"><span class="r-num num">{{.New24h}}</span><span class="r-label">novas em 24h</span></div>
+    <div class="readout {{if .ApplyNow}}go{{end}}"><span class="r-num num">{{.ApplyNow}}</span><span class="r-label">aplicar agora</span></div>
+    <div class="readout {{if gt .VerifyPct 30}}caution{{end}}"><span class="r-num num">{{.VerifyPct}}%</span><span class="r-label">verificar local</span></div>
+  </div>
+  {{end}}
+</section>
+
 <form class="filters" method="get" action="/">
   <label>Fit mínimo <input type="number" name="min_fit" min="0" max="100" value="{{.Filters.MinFit}}" inputmode="numeric"></label>
   <label>Família
@@ -28,8 +42,8 @@
   <tbody>
   {{range .Rows}}
     <tr class="row{{if .Fails}} filtered{{end}}">
-      <td data-label="Fit"><strong class="num">{{.Fit}}</strong></td>
-      <td data-label="Prontidão"><span class="num">{{.Readiness}}</span>{{if .Gap}} <small class="muted">falta {{trackName .Gap}}</small>{{end}}</td>
+      <td data-label="Fit" class="meter {{level .Fit}}"><strong class="num">{{.Fit}}</strong>{{template "tape" .Fit}}</td>
+      <td data-label="Prontidão" class="meter {{level .Readiness}}"><span class="num">{{.Readiness}}</span>{{template "tape" .Readiness}}{{if .Gap}}<small class="muted">falta {{trackName .Gap}}</small>{{end}}</td>
       <td data-label="Decisão"><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span></td>
       <td data-label="Vaga">
         <a href="{{jobURL .Job.ID}}">{{.Job.Title}}</a>

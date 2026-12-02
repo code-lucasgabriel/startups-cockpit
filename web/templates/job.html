@@ -19,10 +19,10 @@
   {{if .Job.URL}}<a class="button" href="{{.Job.URL}}" target="_blank" rel="noopener noreferrer">Abrir a vaga original ↗</a>{{end}}
 </p>
 
-<section class="scores">
-  <div class="score"><span class="big">{{.Score.Fit}}</span><span>fit</span></div>
-  <div class="score"><span class="big">{{.Readiness}}</span><span>prontidão</span></div>
-  <div class="decision-box"><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span>
+<section class="panel scores" aria-label="Instrumentos da vaga">
+  {{template "gauge" (gauge .Score.Fit "FIT" "aderência ao perfil" "lg")}}
+  {{template "gauge" (gauge .Readiness "PRONTIDÃO" "preparo para o loop" "lg")}}
+  <div class="decision-box"><span class="r-label">DECISÃO</span><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span>
     <p>{{.GapSentence}}</p></div>
 </section>
 {{if .Score.Breakdown.Summary}}<p class="summary">{{.Score.Breakdown.Summary}}</p>{{end}}
@@ -40,13 +40,13 @@
   {{if .Live}}<p class="muted">Esta vaga ainda não foi pontuada pela coleta; o fit abaixo foi calculado agora.</p>
   {{else}}<p class="muted">Pontuada em {{datetime .ScoredAt}}.</p>{{end}}
   <table class="breakdown">
-    <thead><tr><th>Componente</th><th>Valor</th><th>Peso</th><th>Ponderado</th><th>Detalhe</th></tr></thead>
+    <thead><tr><th>Componente</th><th>Valor</th><th class="tape-col"></th><th>Peso</th><th>Ponderado</th><th>Detalhe</th></tr></thead>
     <tbody>
     {{range .Score.Breakdown.Components}}
-      <tr><td>{{component .Name}}</td><td class="num">{{dec .Value 2}}</td><td class="num">{{pct .Weight}}</td><td class="num">{{pts .Weighted}}</td><td>{{.Detail}}</td></tr>
+      <tr><td>{{component .Name}}</td><td class="num">{{dec .Value 2}}</td><td class="tape-col">{{template "tape" (pctInt .Value)}}</td><td class="num">{{pct .Weight}}</td><td class="num">{{pts .Weighted}}</td><td>{{.Detail}}</td></tr>
     {{end}}
     </tbody>
-    <tfoot><tr><th>Fit</th><td></td><td></td><td class="num"><strong>{{.Score.Fit}}</strong></td><td></td></tr></tfoot>
+    <tfoot><tr><th>Fit</th><td></td><td></td><td></td><td class="num"><strong>{{.Score.Fit}}</strong></td><td></td></tr></tfoot>
   </table>
   <div class="cols">
     <div>
@@ -73,7 +73,7 @@
       <tr{{if .Gap}} class="gap"{{end}}>
         <td><a href="/tracks#t-{{.Track}}">{{trackName .Track}}</a>{{if .Gap}} <span class="badge warn">maior lacuna</span>{{end}}</td>
         <td class="num">{{pct .Weight}}</td>
-        <td><progress max="100" value="{{pct100 .Progress}}">{{pct .Progress}}</progress> <span class="num">{{pct .Progress}}</span></td>
+        <td class="meter {{level (pct100 .Progress)}}">{{template "tape" (pct100 .Progress)}} <span class="num">{{pct .Progress}}</span></td>
         <td class="num">{{pts .Contribution}}</td>
       </tr>
     {{end}}

@@ -1,5 +1,9 @@
 {{define "content"}}
 <h1>Trilhas de preparação</h1>
+
+<section class="panel bank" aria-label="Progresso por trilha">
+  {{range .Tracks}}<a href="#t-{{.ID}}">{{template "gauge" (gauge (pct100 .Progress) "" .Name "sm")}}</a>{{end}}
+</section>
 <p class="note"><strong>Honesto sobre limites:</strong> as trilhas medem prática individual. Elas não substituem mocks com pessoas: antes dos loops reais, faça entrevistas simuladas com gente de verdade (<a href="https://interviewing.io" target="_blank" rel="noopener noreferrer">interviewing.io</a>, mentores, alguém sênior da sua rede).</p>
 
 <section class="cols">
@@ -77,7 +81,7 @@
   <details id="t-{{.ID}}" class="track">
     <summary>
       <span class="track-name">{{.Name}}</span>
-      <progress max="100" value="{{pct100 .Progress}}">{{pct .Progress}}</progress>
+      <span class="meter {{level (pct100 .Progress)}}">{{template "tape" (pct100 .Progress)}}</span>
       <span class="num">{{pct .Progress}}</span>
       <small class="muted">{{.Stage}} · {{.Done}}/{{len .Items}} feitos{{if .Overdue}} · {{.Overdue}} atrasado(s){{end}}</small>
     </summary>

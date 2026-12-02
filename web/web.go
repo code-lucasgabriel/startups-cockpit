@@ -175,10 +175,11 @@ type base struct {
 	Nav   string // active menu entry
 	CSRF  string
 	Flash string // success message after a redirect
+	HUD   hud    // status strip shown on every page
 }
 
 func (s *server) base(title, nav string) base {
-	return base{Title: title, Nav: nav, CSRF: s.token}
+	return base{Title: title, Nav: nav, CSRF: s.token, HUD: s.hud()}
 }
 
 func (s *server) parseTemplates() error {

@@ -229,7 +229,7 @@ func mustNotContain(t *testing.T, body string, subs ...string) {
 	}
 }
 
-var readinessRE = regexp.MustCompile(`<span class="big">(\d+)</span><span>prontidão</span>`)
+var readinessRE = regexp.MustCompile(`aria-label="PRONTIDÃO: (\d+) de 100"`)
 
 func readinessOn(t *testing.T, body string) string {
 	t.Helper()
