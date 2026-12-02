@@ -36,12 +36,16 @@ ON CONFLICT(job_id) DO UPDATE SET
 	return nil
 }
 
-const appCols = `job_id, state, history, notes, interview_log`
+const appCols = `job_id, state, history, notes, interview_log, updated_at`
 
 func scanApplication(r rowScanner) (model.Application, error) {
 	var a model.Application
-	var hist, ilog string
-	if err := r.Scan(&a.JobID, &a.State, &hist, &a.Notes, &ilog); err != nil {
+	var hist, ilog, updated string
+	if err := r.Scan(&a.JobID, &a.State, &hist, &a.Notes, &ilog, &updated); err != nil {
+		return a, err
+	}
+	var err error
+	if a.UpdatedAt, err = parseTime(updated); err != nil {
 		return a, err
 	}
 	if err := fromJSON(hist, &a.History); err != nil {

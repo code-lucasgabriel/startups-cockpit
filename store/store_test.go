@@ -517,6 +517,7 @@ func TestApplications(t *testing.T) {
 	must(t, s.SaveApplication(a, t0.Add(time.Hour)))
 	got, err := s.GetApplication("a")
 	must(t, err)
+	a.UpdatedAt = t0.Add(time.Hour)
 	if !reflect.DeepEqual(got, a) {
 		t.Fatalf("got  %+v\nwant %+v", got, a)
 	}
@@ -564,6 +565,7 @@ func TestEvidence(t *testing.T) {
 	}
 	got, err := s.ListEvidence(model.TrackLiveCoding)
 	must(t, err)
+	e1.ID, e2.ID = 1, 2
 	if !reflect.DeepEqual(got, []model.Evidence{e2, e1}) {
 		t.Fatalf("got %+v", got)
 	}

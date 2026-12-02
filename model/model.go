@@ -174,7 +174,8 @@ type Application struct {
 	History []Transition `json:"history"`
 	Notes   string       `json:"notes,omitempty"`
 	// What was asked in each interview round, by track id (e.g. "system_design").
-	InterviewLog []string `json:"interview_log,omitempty"`
+	InterviewLog []string  `json:"interview_log,omitempty"`
+	UpdatedAt    time.Time `json:"updated_at,omitzero"`
 }
 
 // Transition records a state change.
@@ -187,6 +188,7 @@ type Transition struct {
 
 // Evidence is a recorded practice result for a track item.
 type Evidence struct {
+	ID         int64     `json:"id,omitempty"`
 	TrackID    string    `json:"track_id"`
 	ItemID     string    `json:"item_id"`
 	At         time.Time `json:"at"`

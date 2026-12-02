@@ -25,7 +25,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 // ListEvidence returns the evidence of a track ("" for every track), oldest
 // first.
 func (s *Store) ListEvidence(trackID string) ([]model.Evidence, error) {
-	q := `SELECT track_id, item_id, at, minutes, self_score, link, note, next_review FROM evidence`
+	q := `SELECT id, track_id, item_id, at, minutes, self_score, link, note, next_review FROM evidence`
 	var args []any
 	if trackID != "" {
 		q += ` WHERE track_id = ?`
@@ -41,7 +41,7 @@ func (s *Store) ListEvidence(trackID string) ([]model.Evidence, error) {
 		var e model.Evidence
 		var at string
 		var next sql.NullString
-		if err := rows.Scan(&e.TrackID, &e.ItemID, &at, &e.Minutes, &e.SelfScore, &e.Link, &e.Note, &next); err != nil {
+		if err := rows.Scan(&e.ID, &e.TrackID, &e.ItemID, &at, &e.Minutes, &e.SelfScore, &e.Link, &e.Note, &next); err != nil {
 			return nil, fmt.Errorf("store: list evidence: %w", err)
 		}
 		if e.At, err = parseTime(at); err != nil {
