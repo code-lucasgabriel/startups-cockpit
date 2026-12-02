@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -375,8 +377,19 @@ func TestWorkflow(t *testing.T) {
 		req := httptest.NewRequest("GET", "/", nil)
 		req.Host = addr
 		hd.ServeHTTP(rec, req)
-		if rec.Code != http.StatusOK {
-			t.Errorf("GET / = %d", rec.Code)
+		if strings.HasPrefix(addr, "127.") {
+			// The example profile is not the person's: the first run asks for it.
+			if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/setup" {
+				t.Errorf("GET / = %d to %q, want 303 to /setup", rec.Code, rec.Header().Get("Location"))
+			}
+			saveProfileVia(t, hd, addr)
+			rec = httptest.NewRecorder()
+			req = httptest.NewRequest("GET", "/", nil)
+			req.Host = addr
+			hd.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Errorf("GET / after setup = %d", rec.Code)
+			}
 		}
 		// DNS rebinding: a foreign host name pointing at 127.0.0.1 is refused.
 		rec = httptest.NewRecorder()
@@ -388,7 +401,12 @@ func TestWorkflow(t *testing.T) {
 		}
 		return nil
 	}
-	contains(t, h.must("serve"), "http://127.0.0.1:8080")
+	contains(t, h.must("serve"), "http://127.0.0.1:8080", "abra http://127.0.0.1:8080/setup")
+	// The setup page wrote profile.yaml; the CLI now reads it.
+	if b, err := os.ReadFile(h.prof); err != nil || !strings.Contains(string(b), "name: Ana Lima") {
+		t.Errorf("profile.yaml after setup: %v\n%s", err, b)
+	}
+	contains(t, h.must("rescore"), "2 vagas")
 	if served != "127.0.0.1:8080" {
 		t.Errorf("served on %q", served)
 	}
@@ -437,5 +455,32 @@ func TestHelpers(t *testing.T) {
 	}
 	if len(sortedKeys(map[string]int{"b": 1, "a": 2})) != 2 {
 		t.Error("sortedKeys")
+	}
+}
+
+// saveProfileVia fills the setup form on a served UI, as a browser would.
+func saveProfileVia(t *testing.T, hd http.Handler, host string) {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/setup", nil)
+	req.Host = host
+	hd.ServeHTTP(rec, req)
+	m := regexp.MustCompile(`name="csrf" value="([0-9a-f]+)"`).FindStringSubmatch(rec.Body.String())
+	if m == nil {
+		t.Fatalf("no csrf token on /setup (%d)", rec.Code)
+	}
+	form := url.Values{
+		"csrf": {m[1]}, "name": {"Ana Lima"}, "current": {"senior"}, "accept": {"senior"},
+		"currency": {"USD"}, "contract": {"contractor"}, "family_platform": {"1"},
+		"skill_name": {"go"}, "skill_level": {"3"},
+	}
+	req = httptest.NewRequest("POST", "/setup", strings.NewReader(form.Encode()))
+	req.Host = host
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	rec = httptest.NewRecorder()
+	hd.ServeHTTP(rec, req)
+	if rec.Code != http.StatusSeeOther {
+		t.Fatalf("POST /setup = %d\n%s", rec.Code, rec.Body)
 	}
 }

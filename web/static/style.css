@@ -313,3 +313,23 @@ tr.st-done td:first-child { border-left: 3px solid var(--green); }
   table.feed td::before { content: attr(data-label) ": "; color: var(--muted); font: .7rem var(--mono); text-transform: uppercase; }
   .kanban { grid-auto-flow: row; grid-auto-columns: auto; }
 }
+
+/* ── Setup / profile ───────────────────────────────────────────────────── */
+.setup-banner { margin-bottom: 1rem; }
+.profile-form .panel h2 { margin-top: 0; }
+.profile-form .f-actions { margin: 0 0 1.5rem; justify-content: flex-end; }
+legend { font: 600 .66rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; padding: 0 .3rem; }
+table.goals { max-width: 46rem; }
+table.goals th { font-weight: 400; vertical-align: middle; }
+table.goals td { width: 11rem; }
+table.skills-edit { max-width: 46rem; }
+table.skills-edit td { padding: .3rem .5rem; vertical-align: middle; }
+table.skills-edit input[name=skill_name] { width: 100%; }
+input.short { width: 4.5rem; }
+
+/* Whole feed row opens the job: the title link stretches over the row;
+   actions and tooltipped badges sit above it. */
+table.feed tr.row { position: relative; cursor: pointer; }
+table.feed a.row-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+table.feed td.actions form, table.feed .badge { position: relative; z-index: 2; }
+table.feed tr.row:hover a.row-link { color: var(--cyan); }

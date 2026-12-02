@@ -159,7 +159,7 @@ func (s *server) gaps(apps []model.Application, jobs map[string]model.Job) ([]ga
 	}
 	out := make([]gapRow, 0, len(counts))
 	for sk, c := range counts {
-		lvl := s.d.Profile.SkillLevel(sk)
+		lvl := s.profile().SkillLevel(sk)
 		out = append(out, gapRow{Skill: sk, Count: c, Share: float64(c) / float64(n), Level: lvl, Gap: lvl < 2})
 	}
 	sort.Slice(out, func(i, j int) bool {

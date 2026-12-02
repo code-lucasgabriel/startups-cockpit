@@ -84,6 +84,10 @@ func (s *server) parseFeedFilters(r *http.Request) (store.FeedFilter, feedFilter
 }
 
 func (s *server) handleFeed(w http.ResponseWriter, r *http.Request) {
+	if s.needsSetup() {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
 	f, ff, errs := s.parseFeedFilters(r)
 	items, err := s.d.Store.Feed(f)
 	if err != nil {
@@ -118,8 +122,10 @@ func (s *server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	if len(errs) > 0 {
 		status = http.StatusUnprocessableEntity
 	}
+	b := s.base("Novas vagas elegíveis", "feed")
+	b.Flash = flashes[r.URL.Query().Get("ok")]
 	s.render(w, status, "feed", feedPage{
-		base:     s.base("Novas vagas elegíveis", "feed"),
+		base:     b,
 		Cluster:  s.cluster(rows),
 		Filters:  ff,
 		Families: families,

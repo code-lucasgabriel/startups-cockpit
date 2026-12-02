@@ -3,6 +3,7 @@ module github.com/code-lucasgabriel/startups-cockpit
 go 1.26.3
 
 require (
+	github.com/ledongthuc/pdf v0.0.0-20261125152515-e8918f005efa
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.64.0
 )

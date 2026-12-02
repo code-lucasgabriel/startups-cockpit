@@ -51,7 +51,7 @@ func (s *server) coverLetter(r *http.Request, job model.Job, p *jobPage) {
 	letter, err := pipeline.RenderCoverLetter(tmpl, pipeline.CoverVars{
 		Company:    job.Company,
 		Role:       job.Title,
-		TopSkills:  pipeline.TopSkills(job, s.d.Profile, coverTopSkills),
+		TopSkills:  pipeline.TopSkills(job, s.profile(), coverTopSkills),
 		WhyCompany: p.CoverWhy,
 	})
 	if err != nil {

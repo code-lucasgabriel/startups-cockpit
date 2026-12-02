@@ -4,6 +4,8 @@ package profile
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 
@@ -196,4 +198,51 @@ func (c Config) ToUSD(amount float64, currency string) (float64, bool) {
 		return 0, false
 	}
 	return amount / rate, true
+}
+
+// ExampleName is the placeholder name in config/profile.example.yaml.
+const ExampleName = "Seu Nome"
+
+// NeedsOnboarding reports whether the profile is still empty or still the
+// example `cockpit init` copied: scoring against it would rank jobs for
+// someone else, so the app asks for the CV and goals first.
+func (p *Profile) NeedsOnboarding() bool {
+	if p == nil {
+		return true
+	}
+	name := strings.TrimSpace(p.Name)
+	return name == "" || name == ExampleName || len(p.Skills) == 0
+}
+
+// Save validates p and writes it to path as YAML, atomically (a temp file
+// renamed over the old one), so a crash never leaves half a profile.
+func Save(path string, p *Profile) error {
+	if err := p.Validate(); err != nil {
+		return err
+	}
+	b, err := yaml.Marshal(p)
+	if err != nil {
+		return fmt.Errorf("profile: encode: %w", err)
+	}
+	header := []byte("# Gerado pelo cockpit (página Perfil). Pode editar à mão.\n")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".profile-*.yaml")
+	if err != nil {
+		return fmt.Errorf("profile: save: %w", err)
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(append(header, b...)); err != nil {
+		tmp.Close()
+		return fmt.Errorf("profile: save: %w", err)
+	}
+	if err := tmp.Chmod(0o600); err != nil {
+		tmp.Close()
+		return fmt.Errorf("profile: save: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("profile: save: %w", err)
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return fmt.Errorf("profile: save: %w", err)
+	}
+	return nil
 }

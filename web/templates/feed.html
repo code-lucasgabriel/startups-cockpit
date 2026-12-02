@@ -56,7 +56,7 @@
       <td data-label="Prontidão" class="meter {{level .Readiness}}"><span class="num">{{.Readiness}}</span>{{template "tape" .Readiness}}{{if .Gap}}<small class="muted">falta {{trackName .Gap}}</small>{{end}}</td>
       <td data-label="Decisão"><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span></td>
       <td data-label="Vaga">
-        <a href="{{jobURL .Job.ID}}">{{.Job.Title}}</a>
+        <a class="row-link" href="{{jobURL .Job.ID}}">{{.Job.Title}}</a>
         <div class="muted">{{.Job.Company}}</div>
         {{if .State}}<span class="badge state">{{stateLabel .State}}</span>{{end}}
         {{if .Fails}}<ul class="fails">{{range .Fails}}<li>{{.}}</li>{{end}}</ul>{{end}}

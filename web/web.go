@@ -24,8 +24,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/code-lucasgabriel/startups-cockpit/cv"
 	"github.com/code-lucasgabriel/startups-cockpit/model"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
@@ -51,10 +53,23 @@ type Deps struct {
 	// answers to; any other Host header gets 421. Set it when serving on
 	// loopback so a DNS-rebinding page cannot reach the UI.
 	AllowedHosts []string
+
+	// ProfilePath is the profile.yaml the setup page writes. Empty disables
+	// saving and the first-run redirect to /setup.
+	ProfilePath string
+	// DataDir, when set, is where a private copy of the uploaded CV is kept.
+	DataDir string
+	// OnProfileSaved runs after the setup page saves a new profile, e.g. to
+	// rescore the jobs with it.
+	OnProfileSaved func(*profile.Profile) error
 }
 
 // maxFormBytes caps the body of every POST.
 const maxFormBytes = 1 << 20
+
+// maxUploadBytes caps a multipart POST (the CV upload), with room for the
+// other fields.
+const maxUploadBytes = cv.MaxBytes + maxFormBytes
 
 // csrfField is the name of the hidden form field holding the token.
 const csrfField = "csrf"
@@ -66,6 +81,7 @@ const contentSecurityPolicy = "default-src 'none'; style-src 'self'; img-src 'se
 
 type server struct {
 	d     Deps
+	mu    sync.RWMutex // guards d.Profile, which the setup page replaces
 	pages map[string]*template.Template
 	token string
 	cop   *http.CrossOriginProtection
@@ -124,6 +140,9 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("GET /pipeline", s.handlePipeline)
 	mux.HandleFunc("GET /close", s.handleClose)
 	mux.HandleFunc("GET /health", s.handleHealth)
+	mux.HandleFunc("GET /setup", s.handleSetup)
+	mux.HandleFunc("POST /setup/cv", s.handleSetupCV)
+	mux.HandleFunc("POST /setup", s.handleSaveProfile)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})
@@ -131,6 +150,25 @@ func New(d Deps) (http.Handler, error) {
 }
 
 func (s *server) now() time.Time { return s.d.Now() }
+
+// profile returns the current profile; the setup page may replace it.
+func (s *server) profile() *profile.Profile {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.d.Profile
+}
+
+func (s *server) setProfile(p *profile.Profile) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.d.Profile = p
+}
+
+// needsSetup reports whether the first-run setup should be shown: there is a
+// profile file to write and the profile is still empty or the example.
+func (s *server) needsSetup() bool {
+	return s.d.ProfilePath != "" && s.profile().NeedsOnboarding()
+}
 
 // secure sets the security headers on every response and guards POSTs
 // against cross-site requests.
@@ -155,8 +193,15 @@ func (s *server) secure(next http.Handler) http.Handler {
 			s.renderError(w, http.StatusForbidden, "Requisição de outra origem recusada.")
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
-		if err := r.ParseForm(); err != nil {
+		var err error
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+			r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
+			err = r.ParseMultipartForm(maxFormBytes)
+		} else {
+			r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
+			err = r.ParseForm()
+		}
+		if err != nil {
 			s.renderError(w, http.StatusBadRequest, "Formulário inválido.")
 			return
 		}
@@ -176,10 +221,11 @@ type base struct {
 	CSRF  string
 	Flash string // success message after a redirect
 	HUD   hud    // status strip shown on every page
+	Setup bool   // the profile still needs the first-run setup
 }
 
 func (s *server) base(title, nav string) base {
-	return base{Title: title, Nav: nav, CSRF: s.token, HUD: s.hud()}
+	return base{Title: title, Nav: nav, CSRF: s.token, HUD: s.hud(), Setup: s.needsSetup()}
 }
 
 func (s *server) parseTemplates() error {

@@ -1,0 +1,126 @@
+{{define "content"}}
+<h1>{{if .Onboarding}}Primeiro voo: seu perfil{{else}}Perfil{{end}}</h1>
+{{if .Onboarding}}
+<p class="note">O cockpit pontua cada vaga contra o <strong>seu</strong> perfil: skills, senioridade, salário mínimo e objetivos.
+Até você preencher, as vagas são avaliadas com um perfil de exemplo, que não diz nada sobre você.
+Comece pelo CV: ele sugere skills e senioridade, e você confirma tudo antes de salvar.</p>
+{{end}}
+{{if not .Editable}}<p class="error" role="alert">Este servidor foi iniciado sem um arquivo de perfil para gravar; as mudanças não serão salvas.</p>{{end}}
+
+<section class="panel">
+  <h2>1 · Currículo</h2>
+  {{with .CVError}}<p class="error" role="alert">{{.}}</p>{{end}}
+  {{with .CV}}
+  <p class="summary">Lido: {{.File}} · {{.Chars}} caracteres · {{.Skills}} skills reconhecidas{{if .Years}} · ~{{.Years}} anos de experiência{{end}}{{if .Seniority}} · senioridade sugerida: {{.Seniority}}{{end}}</p>
+  {{if .SavedTo}}<p class="muted">Uma cópia ficou em <code>{{.SavedTo}}</code>, só nesta máquina.</p>{{end}}
+  <p class="muted">Revise as sugestões abaixo: o nível de cada skill vem de quantas vezes ela aparece no CV, não do quanto você sabe.</p>
+  {{else}}
+  <form method="post" action="/setup/cv" enctype="multipart/form-data" class="stack">
+    {{template "csrf" .CSRF}}
+    <label>Arquivo do CV (PDF, .txt ou .md, até 10 MB)
+      <input type="file" name="cv" accept=".pdf,.txt,.md,application/pdf,text/plain"></label>
+    <label>ou cole o texto do CV <textarea name="cv_text" rows="6" placeholder="Nome, experiências, tecnologias…"></textarea></label>
+    <div><button type="submit">Ler CV</button>
+      {{if not .ShowProfile}}<a class="button ghost" href="/setup?manual=1">Preencher sem CV</a>{{end}}</div>
+  </form>
+  {{end}}
+</section>
+
+{{if .ShowProfile}}
+<form method="post" action="/setup" class="profile-form">
+  {{template "csrf" .CSRF}}
+  {{if .Errors}}<p class="error" role="alert">{{with .Errors.form}}{{.}}{{else}}Corrija os campos marcados.{{end}}</p>{{end}}
+
+  <section class="panel">
+    <h2>2 · Quem é você</h2>
+    <div class="grid">
+      <label>Nome <input type="text" name="name" value="{{.Form.Name}}" required autocomplete="name">
+        {{with .Errors.name}}<span class="error">{{.}}</span>{{end}}</label>
+      <label>Senioridade atual
+        <select name="current" required>
+          <option value="">escolha…</option>
+          {{range .Seniorities}}<option value="{{.Value}}" {{if eq .Value $.Form.Current}}selected{{end}}>{{.Label}}</option>{{end}}
+        </select>
+        {{with .Errors.current}}<span class="error">{{.}}</span>{{end}}</label>
+      <label>LinkedIn <input type="url" name="linkedin" value="{{.Form.LinkedIn}}" placeholder="https://linkedin.com/in/…"></label>
+      <label>GitHub <input type="url" name="github" value="{{.Form.GitHub}}" placeholder="https://github.com/…"></label>
+      <label>Portfólio <input type="url" name="portfolio" value="{{.Form.Portfolio}}" placeholder="https://…"></label>
+      {{with .Errors.links}}<span class="error wide">{{.}}</span>{{end}}
+      <fieldset class="wide"><legend>Vagas de que nível você aceita?</legend>
+        {{range .Seniorities}}<label class="check"><input type="checkbox" name="accept" value="{{.Value}}" {{if index $.Form.Accept .Value}}checked{{end}}> {{.Label}}</label>{{end}}
+        {{with .Errors.accept}}<span class="error">{{.}}</span>{{end}}
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3 · Seus objetivos</h2>
+    <p class="muted">Quanto cada coisa pesa na hora de escolher uma vaga?</p>
+    <table class="goals">
+      <tbody>
+      {{range .Goals}}{{$sel := index $.Form.Goals .ID}}
+      <tr><th scope="row"><label for="goal_{{.ID}}">{{.Question}}</label></th>
+        <td><select id="goal_{{.ID}}" name="goal_{{.ID}}">{{range $.Weights}}<option value="{{.Value}}" {{if eq .Value $sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    <h3>Que tipo de vaga você quer?</h3>
+    {{with .Errors.families}}<p class="error">{{.}}</p>{{end}}
+    <div class="grid">
+      {{range .Families}}{{$sel := index $.Form.Families .}}
+      <label>{{.}}<select name="family_{{.}}">{{range $.Weights}}<option value="{{.Value}}" {{if eq .Value $sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+      {{end}}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>4 · Dinheiro e contrato</h2>
+    <div class="grid">
+      <fieldset><legend>Aceita receber em</legend>
+        <label class="check"><input type="checkbox" name="currency" value="USD" {{if .Form.Currencies.USD}}checked{{end}}> USD</label>
+        <label class="check"><input type="checkbox" name="currency" value="BRL" {{if .Form.Currencies.BRL}}checked{{end}}> BRL</label>
+        {{with .Errors.currency}}<span class="error">{{.}}</span>{{end}}
+      </fieldset>
+      <fieldset><legend>Tipos de contrato aceitos</legend>
+        {{range .Contracts}}<label class="check"><input type="checkbox" name="contract" value="{{.}}" {{if index $.Form.Contracts .}}checked{{end}}> {{.}}</label>{{end}}
+        {{with .Errors.contract}}<span class="error">{{.}}</span>{{end}}
+      </fieldset>
+      <label>Mínimo por mês em USD <input type="text" inputmode="decimal" name="floor_usd" value="{{.Form.FloorUSD}}" placeholder="ex.: 4000"></label>
+      <label>Mínimo por mês em BRL <input type="text" inputmode="decimal" name="floor_brl" value="{{.Form.FloorBRL}}" placeholder="ex.: 15.000"></label>
+      {{with .Errors.floor}}<span class="error wide">{{.}}</span>{{end}}
+      <label>Diferença máxima de fuso (horas) <input type="text" inputmode="decimal" name="tz" value="{{.Form.TZ}}">
+        {{with .Errors.tz}}<span class="error">{{.}}</span>{{end}}</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>5 · Skills</h2>
+    <p class="muted">Nível 1: já usei. 2: uso no trabalho. 3: domino. Use 0 para tirar uma skill sugerida errada. Linhas em branco são ignoradas.</p>
+    {{with .Errors.skills}}<p class="error">{{.}}</p>{{end}}
+    <table class="skills-edit">
+      <thead><tr><th>Skill</th><th>Nível</th><th>Anos</th><th>No CV</th></tr></thead>
+      <tbody>
+      {{range .Form.Rows}}{{$lvl := .Level}}
+      <tr>
+        <td><input type="text" name="skill_name" value="{{.Name}}" aria-label="Skill" placeholder="ex.: go, kubernetes"></td>
+        <td><select name="skill_level" aria-label="Nível">{{range $.Levels}}<option value="{{.Value}}" {{if eq .Value $lvl}}selected{{end}}>{{.Label}}</option>{{end}}</select></td>
+        <td><input type="text" inputmode="decimal" name="skill_years" value="{{.Years}}" aria-label="Anos" class="short"></td>
+        <td class="num muted">{{if .Mentions}}{{.Mentions}}×{{end}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>6 · Empresas</h2>
+    <div class="grid">
+      <label>Favoritas (sobem no ranking) <input type="text" name="favorite" value="{{.Form.Favorite}}" placeholder="separe por vírgula"></label>
+      <label>Bloqueadas (nunca aparecem) <input type="text" name="blocked" value="{{.Form.Blocked}}" placeholder="separe por vírgula"></label>
+    </div>
+  </section>
+
+  <div class="f-actions"><button type="submit" {{if not .Editable}}disabled{{end}}>Salvar perfil e recalcular vagas</button></div>
+</form>
+{{end}}
+{{end}}

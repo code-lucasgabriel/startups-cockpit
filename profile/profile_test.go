@@ -101,3 +101,56 @@ func TestLoadConfigEmptyWeightsFallsBack(t *testing.T) {
 		t.Errorf("got %+v", c)
 	}
 }
+
+func TestNeedsOnboarding(t *testing.T) {
+	example, err := LoadProfile(filepath.Join("..", "config", "profile.example.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !example.NeedsOnboarding() {
+		t.Error("the example profile must ask for onboarding")
+	}
+	var nilP *Profile
+	if !nilP.NeedsOnboarding() || !(&Profile{}).NeedsOnboarding() {
+		t.Error("nil and empty profiles must ask for onboarding")
+	}
+	p := &Profile{Name: "Maria", Skills: map[string]Skill{"go": {Level: 3}}}
+	if p.NeedsOnboarding() {
+		t.Error("a filled profile must not ask for onboarding")
+	}
+	p.Skills = nil
+	if !p.NeedsOnboarding() {
+		t.Error("a profile without skills must ask for onboarding")
+	}
+}
+
+func TestSaveRoundTrip(t *testing.T) {
+	p, err := LoadProfile(filepath.Join("..", "config", "profile.example.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Name = "Maria"
+	p.Skills["rust"] = Skill{Level: 1, Years: 0.5}
+	path := filepath.Join(t.TempDir(), "profile.yaml")
+	if err := Save(path, p); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadProfile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != "Maria" || got.SkillLevel("rust") != 1 || got.SkillLevel("go") != 3 ||
+		got.Goals["usd_pay"] != 0.9 || got.FloorUSDYear(5) != 36000 || got.Links["github"] == "" {
+		t.Errorf("round trip lost data: %+v", got)
+	}
+	if fi, err := os.Stat(path); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("profile file mode = %v, %v; want 0600 (personal data)", fi.Mode().Perm(), err)
+	}
+	bad := &Profile{Name: "x", Skills: map[string]Skill{"go": {Level: 9}}}
+	if err := Save(path, bad); err == nil {
+		t.Error("invalid profile must not be saved")
+	}
+	if again, _ := LoadProfile(path); again.Name != "Maria" {
+		t.Error("a failed save must leave the old file intact")
+	}
+}

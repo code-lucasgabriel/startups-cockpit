@@ -16,10 +16,12 @@
     <a href="/pipeline" {{if eq .Nav "pipeline"}}aria-current="page"{{end}}>Pipeline</a>
     <a href="/close" {{if eq .Nav "close"}}aria-current="page"{{end}}>Fechar</a>
     <a href="/health" {{if eq .Nav "health"}}aria-current="page"{{end}}>Fontes</a>
+    <a href="/setup" {{if eq .Nav "setup"}}aria-current="page"{{end}}>Perfil</a>
   </nav>
   {{template "hud" .HUD}}
 </header>
 <main>
+{{if and .Setup (ne .Nav "setup")}}<p class="note setup-banner" role="status">As vagas ainda estão pontuadas com o perfil de exemplo. <a href="/setup">Envie seu CV e diga seus objetivos</a> para ver o que combina com você.</p>{{end}}
 {{if .Flash}}<p class="flash" role="status">{{.Flash}}</p>{{end}}
 {{template "content" .}}
 </main>

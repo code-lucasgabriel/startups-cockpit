@@ -29,6 +29,7 @@ var flashes = map[string]string{
 	"state":     "Estado atualizado.",
 	"interview": "Entrevista registrada. Os pesos da empresa foram recalculados.",
 	"notes":     "Notas salvas.",
+	"profile":   "Perfil salvo. As vagas foram pontuadas de novo com ele.",
 }
 
 type loopRow struct {
@@ -136,7 +137,7 @@ func (s *server) renderJob(w http.ResponseWriter, r *http.Request, job model.Job
 	sc, at, err := s.d.Store.GetScore(job.ID)
 	switch {
 	case errors.Is(err, store.ErrNotFound):
-		sc = score.Fit(job, s.d.Profile, s.d.Config)
+		sc = score.Fit(job, s.profile(), s.d.Config)
 		p.Live = true
 	case err != nil:
 		s.serverError(w, err)
@@ -194,7 +195,8 @@ func (s *server) renderJob(w http.ResponseWriter, r *http.Request, job model.Job
 	}
 	p.Band, p.HasBand = pipeline.BandFor(pipeline.Bands(jobs), job.Family, job.Seniority)
 
-	p.Kit = pipeline.ApplicationKit(job, s.d.Profile, s.d.Profile.Links)
+	prof := s.profile()
+	p.Kit = pipeline.ApplicationKit(job, prof, prof.Links)
 	s.coverLetter(r, job, &p)
 	s.render(w, status, "job", p)
 }

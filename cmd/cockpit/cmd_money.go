@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"path/filepath"
+	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -223,7 +225,19 @@ func cmdServe(c *cli, args []string) error {
 		return err
 	}
 	defer a.Close()
-	deps := web.Deps{Store: a.Store, Profile: a.Profile, Config: a.EffectiveConfig(), Tracks: a.Tracks, Now: c.now}
+	deps := web.Deps{Store: a.Store, Profile: a.Profile, Config: a.EffectiveConfig(), Tracks: a.Tracks, Now: c.now,
+		ProfilePath: c.profilePath}
+	if a.StatePath != "" {
+		deps.DataDir = filepath.Dir(a.StatePath)
+	}
+	var rescoreMu sync.Mutex
+	deps.OnProfileSaved = func(p *profile.Profile) error {
+		rescoreMu.Lock()
+		defer rescoreMu.Unlock()
+		a.Profile = p
+		_, err := a.Rescore()
+		return err
+	}
 	loopback := isLoopback(host)
 	if loopback {
 		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.
@@ -237,6 +251,9 @@ func cmdServe(c *cli, args []string) error {
 		fmt.Fprintf(c.stderr, "aviso: %s não é localhost; seus dados ficam expostos na rede.\n", *addr)
 	}
 	fmt.Fprintf(c.stdout, "Cockpit em http://%s (Ctrl+C para parar)\n", *addr)
+	if a.Profile.NeedsOnboarding() {
+		fmt.Fprintf(c.stdout, "Perfil ainda não preenchido: abra http://%s/setup para enviar seu CV e seus objetivos.\n", *addr)
+	}
 	listen := c.listen
 	if listen == nil {
 		listen = func(addr string, h http.Handler) error { return serveHTTP(c.ctx, addr, h) }
