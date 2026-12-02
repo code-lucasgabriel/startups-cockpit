@@ -1,0 +1,54 @@
+{{define "content"}}
+<h1>Novas vagas elegíveis</h1>
+<p class="muted">Ordenadas por fit. Prontidão e decisão são recalculadas agora, a partir do seu progresso nas trilhas.</p>
+
+<form class="filters" method="get" action="/">
+  <label>Fit mínimo <input type="number" name="min_fit" min="0" max="100" value="{{.Filters.MinFit}}" inputmode="numeric"></label>
+  <label>Família
+    <select name="family">
+      <option value="">todas</option>
+      {{range .Families}}<option value="{{.}}" {{if eq . $.Filters.Family}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+  <label>Novas desde <input type="number" name="days" min="1" max="3650" value="{{.Filters.Days}}" inputmode="numeric"> dias</label>
+  <label class="check"><input type="checkbox" name="filtered" value="1" {{if .Filters.Filtered}}checked{{end}}> incluir filtradas</label>
+  <label class="check"><input type="checkbox" name="dismissed" value="1" {{if .Filters.Dismissed}}checked{{end}}> incluir descartadas</label>
+  <button type="submit">Filtrar</button>
+  <a href="/">limpar</a>
+</form>
+{{range .Errors}}<p class="error">{{.}}</p>{{end}}
+
+{{if not .Rows}}
+<p class="empty">Nenhuma vaga com esses filtros. Rode a coleta ou afrouxe os filtros.</p>
+{{else}}
+<table class="feed">
+  <thead>
+    <tr><th>Fit</th><th>Prontidão</th><th>Decisão</th><th>Vaga</th><th>Família</th><th>Senioridade</th><th>Local</th><th>Salário</th><th>Visto</th><th>Ações</th></tr>
+  </thead>
+  <tbody>
+  {{range .Rows}}
+    <tr class="row{{if .Fails}} filtered{{end}}">
+      <td data-label="Fit"><strong class="num">{{.Fit}}</strong></td>
+      <td data-label="Prontidão"><span class="num">{{.Readiness}}</span>{{if .Gap}} <small class="muted">falta {{trackName .Gap}}</small>{{end}}</td>
+      <td data-label="Decisão"><span class="decision {{decisionClass .Decision}}">{{decisionLabel .Decision}}</span></td>
+      <td data-label="Vaga">
+        <a href="{{jobURL .Job.ID}}">{{.Job.Title}}</a>
+        <div class="muted">{{.Job.Company}}</div>
+        {{if .State}}<span class="badge state">{{stateLabel .State}}</span>{{end}}
+        {{if .Fails}}<ul class="fails">{{range .Fails}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      </td>
+      <td data-label="Família">{{if .Job.Family}}{{.Job.Family}}{{else}}—{{end}}</td>
+      <td data-label="Senioridade">{{seniority .Job.Seniority}}</td>
+      <td data-label="Local">{{template "elig" .Job}}</td>
+      <td data-label="Salário">{{with usd .Job.SalaryMinUSDYear .Job.SalaryMaxUSDYear}}{{.}}{{else}}<span class="muted">não informado</span>{{end}}</td>
+      <td data-label="Visto">{{ago .Job.FirstSeen}}</td>
+      <td data-label="Ações" class="actions">
+        {{if .CanSave}}<form method="post" action="{{jobURL .Job.ID}}/state">{{template "csrf" $.CSRF}}<input type="hidden" name="to" value="saved"><input type="hidden" name="back" value="{{$.Back}}"><button type="submit">Salvar</button></form>{{end}}
+        {{if .CanDismiss}}<form method="post" action="{{jobURL .Job.ID}}/state">{{template "csrf" $.CSRF}}<input type="hidden" name="to" value="dismissed"><input type="hidden" name="back" value="{{$.Back}}"><button type="submit" class="secondary">Descartar</button></form>{{end}}
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{end}}

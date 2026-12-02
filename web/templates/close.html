@@ -1,0 +1,60 @@
+{{define "content"}}
+<h1>Fechar</h1>
+
+<section>
+  <h2>Faixas salariais coletadas</h2>
+  {{if .Bands}}
+  <table>
+    <thead><tr><th>Família</th><th>Senioridade</th><th>Elegibilidade</th><th>N</th><th>p25</th><th>p50</th><th>p75</th></tr></thead>
+    <tbody>
+    {{range .Bands}}
+      <tr><td>{{if .Family}}{{.Family}}{{else}}—{{end}}</td><td>{{seniority .Seniority}}</td>
+        <td>{{if eq (print .BrazilEligible) "yes"}}<span class="badge ok">elegível do Brasil</span>{{else if eq (print .BrazilEligible) "no"}}<span class="badge bad">não elegível</span>{{else}}<span class="badge warn">verificar local</span>{{end}}</td>
+        <td class="num">{{.N}}</td><td class="num">US$ {{num .P25}}</td><td class="num">US$ {{num .P50}}</td><td class="num">US$ {{num .P75}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p class="muted">Valores anuais em USD, das vagas coletadas que informam salário (ponto médio da faixa).</p>
+  {{else}}<p class="muted">Nenhuma vaga coletada informa salário ainda.</p>{{end}}
+</section>
+
+<section id="calc">
+  <h2>Calculadora</h2>
+  <p class="muted">Câmbio do config: 1 USD = R$ {{dec .FX 2}}.</p>
+  <form method="get" action="/close#calc" class="grid">
+    <label>Contractor, USD/mês <input type="text" name="usd_month" inputmode="decimal" value="{{.Form.USDMonth}}">
+      {{with .Errors.usd_month}}<span class="error">{{.}}</span>{{end}}</label>
+    <label>BRL/mês → USD <input type="text" name="brl_month" inputmode="decimal" value="{{.Form.BRLMonth}}">
+      {{with .Errors.brl_month}}<span class="error">{{.}}</span>{{end}}</label>
+    <label>CLT, BRL/mês (bruto) <input type="text" name="clt_brl_month" inputmode="decimal" value="{{.Form.CLTBRLMonth}}">
+      {{with .Errors.clt_brl_month}}<span class="error">{{.}}</span>{{end}}</label>
+    <div class="wide"><button type="submit">Calcular</button></div>
+  </form>
+  {{with .Calc}}
+  {{if .HasUSD}}<p>US$ {{$.Form.USDMonth}}/mês ≈ <strong>R$ {{dec .USDToBRL 2}}/mês</strong>.</p>{{end}}
+  {{if .HasBRL}}<p>R$ {{$.Form.BRLMonth}}/mês ≈ <strong>US$ {{dec .BRLToUSD 2}}/mês</strong>.</p>{{end}}
+  {{if .HasCompare}}{{with .Compare}}
+  <table class="compare">
+    <thead><tr><th></th><th>Contractor</th><th>CLT</th></tr></thead>
+    <tbody>
+      <tr><th>Mensal (BRL)</th><td class="num">R$ {{dec .ContractorBRLMonth 2}}</td><td class="num">R$ {{dec .CLTBRLMonth 2}}</td></tr>
+      <tr><th>Anual bruto (BRL)</th><td class="num">R$ {{dec .ContractorBRLYear 2}}</td><td class="num">R$ {{dec .CLTBRLYear 2}}</td></tr>
+      <tr><th>Mensal equivalente (anual ÷ 12)</th><td class="num">R$ {{dec .ContractorBRLMonth 2}}</td><td class="num">R$ {{dec .CLTBRLMonthEquivalent 2}}</td></tr>
+      <tr><th>Anual bruto (USD)</th><td class="num">US$ {{dec .ContractorUSDYear 2}}</td><td class="num">US$ {{dec .CLTUSDYear 2}}</td></tr>
+    </tbody>
+  </table>
+  <p>Diferença anual bruta (contractor − CLT): <strong>R$ {{dec .DiffBRLYear 2}}</strong>.</p>
+  <ul class="muted">{{range .Notes}}<li>{{.}}</li>{{end}}</ul>
+  {{end}}{{end}}
+  {{end}}
+  <p class="note"><strong>{{.Disclaimer}}</strong></p>
+</section>
+
+<section>
+  <h2>Checklist de contrato</h2>
+  <ol class="checklist">
+  {{range .Checklist}}<li><strong>{{.Title}}.</strong> {{.Question}}</li>{{end}}
+  </ol>
+  <p class="note">{{.ChecklistNote}}</p>
+</section>
+{{end}}

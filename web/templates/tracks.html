@@ -1,0 +1,106 @@
+{{define "content"}}
+<h1>Trilhas de preparação</h1>
+<p class="note"><strong>Honesto sobre limites:</strong> as trilhas medem prática individual. Elas não substituem mocks com pessoas: antes dos loops reais, faça entrevistas simuladas com gente de verdade (<a href="https://interviewing.io" target="_blank" rel="noopener noreferrer">interviewing.io</a>, mentores, alguém sênior da sua rede).</p>
+
+<section class="cols">
+  <div class="box">
+    <h2>Sessão de hoje</h2>
+    <ul>
+      {{with .Session.NewProblem}}<li>Problema novo: {{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}} <small class="muted">({{.Difficulty}}{{if .Group}}, {{.Group}}{{end}})</small> · <a href="/tracks?track=live_coding&amp;item={{.ID}}#registrar">registrar</a></li>
+      {{else}}<li>Todos os problemas de live coding já foram resolvidos ao menos uma vez.</li>{{end}}
+      <li>{{len .Session.Reviews}} revisão(ões) pendente(s).</li>
+      {{with .Session.English}}<li>Inglês: {{.Title}} ({{$.Session.EnglishMinutes}} min) · <a href="/tracks?track=english&amp;item={{.ID}}#registrar">registrar</a></li>{{end}}
+    </ul>
+  </div>
+  <div class="box">
+    <h2>Sequência</h2>
+    <p><span class="big">{{.PracticeStreak}}</span> dia(s) seguidos de prática que conta.</p>
+    <p><span class="big">{{.EnglishStreak}}</span> / {{.StreakGoal}} dias de inglês.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Revisões pendentes</h2>
+  {{if .Reviews}}
+  <table>
+    <thead><tr><th>Trilha</th><th>Item</th><th>Vencida em</th><th>Atraso</th><th></th></tr></thead>
+    <tbody>
+    {{range .Reviews}}
+      <tr><td>{{trackName .TrackID}}</td><td>{{if .Item.URL}}<a href="{{.Item.URL}}" target="_blank" rel="noopener noreferrer">{{.Item.Title}}</a>{{else}}{{.Item.Title}}{{end}}</td>
+        <td class="num">{{date .Due}}</td><td class="num">{{.DaysLate}} dia(s)</td>
+        <td><a href="/tracks?track={{.TrackID}}&amp;item={{.Item.ID}}#registrar">registrar revisão</a></td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="muted">Nenhuma revisão atrasada.</p>{{end}}
+</section>
+
+<section id="registrar">
+  <h2>Registrar evidência</h2>
+  {{with .Logged}}
+  <div class="box {{if .Counted}}ok{{else}}warn{{end}}" role="status">
+    <p><strong>{{.TrackName}}: {{.ItemTitle}}</strong>.
+    {{if .Counted}}Contou para o progresso.{{if .Spaced}} Próxima revisão em {{date .NextReview}}.{{end}}
+    {{else}}Registrado, mas <strong>não contou</strong> para o progresso. Regra da trilha: {{.Rule}}{{end}}</p>
+  </div>
+  {{end}}
+  {{if .Errors}}<p class="error" role="alert">Corrija os campos marcados.</p>{{end}}
+  <form method="post" action="/evidence" class="grid">
+    {{template "csrf" .CSRF}}
+    <label>Trilha
+      <select name="track" required>
+        <option value="">escolha…</option>
+        {{range .Tracks}}<option value="{{.ID}}" {{if eq .ID $.Form.Track}}selected{{end}}>{{.Name}}</option>{{end}}
+      </select>
+      {{with .Errors.track}}<span class="error">{{.}}</span>{{end}}
+    </label>
+    <label>Item (id)
+      <input type="text" name="item" list="items" required value="{{.Form.Item}}" autocomplete="off">
+      {{with .Errors.item}}<span class="error">{{.}}</span>{{end}}
+    </label>
+    <label>Minutos <input type="number" name="minutes" min="0" max="600" value="{{.Form.Minutes}}">
+      {{with .Errors.minutes}}<span class="error">{{.}}</span>{{end}}</label>
+    <label>Autoavaliação (1–5) <input type="number" name="self_score" min="1" max="5" value="{{.Form.SelfScore}}">
+      {{with .Errors.self_score}}<span class="error">{{.}}</span>{{end}}</label>
+    <label class="wide">Link (gravação, artefato, PR) <input type="url" name="link" value="{{.Form.Link}}">
+      {{with .Errors.link}}<span class="error">{{.}}</span>{{end}}</label>
+    <label class="wide">Nota <textarea name="note" rows="3">{{.Form.Note}}</textarea>
+      {{with .Errors.note}}<span class="error">{{.}}</span>{{end}}</label>
+    <div class="wide"><button type="submit">Registrar</button></div>
+  </form>
+  <datalist id="items">{{range .Options}}<option value="{{.ID}}">{{.Track}} · {{.Title}}</option>{{end}}</datalist>
+</section>
+
+<section>
+  <h2>Trilhas</h2>
+  {{range .Tracks}}
+  <details id="t-{{.ID}}" class="track">
+    <summary>
+      <span class="track-name">{{.Name}}</span>
+      <progress max="100" value="{{pct100 .Progress}}">{{pct .Progress}}</progress>
+      <span class="num">{{pct .Progress}}</span>
+      <small class="muted">{{.Stage}} · {{.Done}}/{{len .Items}} feitos{{if .Overdue}} · {{.Overdue}} atrasado(s){{end}}</small>
+    </summary>
+    <p><strong>O que conta:</strong> {{.Evidence}}</p>
+    {{if .IsEnglish}}<p class="muted">Progresso = sequência atual de dias / {{$.StreakGoal}}.</p>{{end}}
+    {{if .Spaced}}<p class="muted">Revisão espaçada em 1, 3, 7, 14 e 30 dias. Item atrasado vale 50% até ser revisado.</p>{{end}}
+    {{if .Note}}<p class="note">{{.Note}}</p>{{end}}
+    {{if .Resources}}<p>Recursos: {{range $i, $r := .Resources}}{{if $i}} · {{end}}<a href="{{$r.URL}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{end}}</p>{{end}}
+    <table class="items">
+      <thead><tr><th>Item</th><th>Estado</th><th>Próxima revisão</th><th></th></tr></thead>
+      <tbody>
+      {{$t := .}}
+      {{range .Items}}
+        <tr class="st-{{.Status}}">
+          <td>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{if .Difficulty}} <small class="muted">{{.Difficulty}}</small>{{end}}{{if .Group}} <small class="muted">· {{.Group}}</small>{{end}}</td>
+          <td>{{if eq .Status "done"}}<span class="badge ok">feito</span>{{else if eq .Status "overdue"}}<span class="badge warn">revisão atrasada</span>{{else}}<span class="muted">pendente</span>{{end}}</td>
+          <td class="num">{{if not .NextReview.IsZero}}{{date .NextReview}}{{end}}</td>
+          <td><a href="/tracks?track={{$t.ID}}&amp;item={{.ID}}#registrar">registrar</a></td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
+</section>
+{{end}}
