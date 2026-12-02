@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>We Work Remotely: Back-End Programming</title>
+    <item>
+      <title>Theta Health: Senior Backend Engineer</title>
+      <region>Anywhere in the World</region>
+      <description>dup</description>
+      <pubDate>Mon, 02 Dec 2024 10:30:00 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/theta-health-senior-backend-engineer</guid>
+      <link>https://weworkremotely.com/remote-jobs/theta-health-senior-backend-engineer</link>
+    </item>
+    <item>
+      <title>Kappa: Rails Developer</title>
+      <region>USA Only</region>
+      <description>Ruby</description>
+      <pubDate>Mon, 02 Dec 2024 09:00:00 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/kappa-rails-developer</guid>
+      <link>https://weworkremotely.com/remote-jobs/kappa-rails-developer</link>
+    </item>
+  </channel>
+</rss>

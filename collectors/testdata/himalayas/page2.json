@@ -1,0 +1,25 @@
+{
+  "updatedAt": 1733097600,
+  "offset": 2,
+  "limit": 2,
+  "totalCount": 3,
+  "jobs": [
+    {
+      "title": "Platform Engineer",
+      "companyName": "Gamma Cloud",
+      "companySlug": "gamma-cloud",
+      "employmentType": "Full Time",
+      "minSalary": 60000,
+      "maxSalary": 0,
+      "currency": "EUR",
+      "seniority": ["Mid-level", "Senior"],
+      "locationRestrictions": "Worldwide",
+      "timezoneRestrictions": [],
+      "categories": ["DevOps"],
+      "description": "<div>Terraform</div>",
+      "pubDate": 1732924800,
+      "applicationLink": "https://jobs.ashbyhq.com/gamma/abc",
+      "guid": "https://jobs.ashbyhq.com/gamma/abc"
+    }
+  ]
+}

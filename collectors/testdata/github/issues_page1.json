@@ -1,0 +1,33 @@
+[
+  {
+    "url": "https://api.github.com/repos/backend-br/vagas/issues/12001",
+    "html_url": "https://github.com/backend-br/vagas/issues/12001",
+    "id": 2700000001,
+    "number": 12001,
+    "title": "[Remoto] Desenvolvedor Backend Go Sênior na Acme Pagamentos",
+    "user": {"login": "recrutadora-acme", "id": 1001},
+    "labels": [
+      {"id": 1, "name": "Remoto", "color": "0e8a16"},
+      {"id": 2, "name": "PJ", "color": "fbca04"},
+      {"id": 3, "name": "Sênior", "color": "d93f0b"},
+      {"id": 4, "name": "Go", "color": "1d76db"}
+    ],
+    "state": "open",
+    "comments": 0,
+    "created_at": "2024-11-30T12:00:00Z",
+    "updated_at": "2024-11-30T12:00:00Z",
+    "body": "## Nossa empresa\n\nA Acme Pagamentos...\n\n## Requisitos\n\n- Go\n- PostgreSQL\n"
+  },
+  {
+    "url": "https://api.github.com/repos/backend-br/vagas/issues/12000",
+    "html_url": "https://github.com/backend-br/vagas/pull/12000",
+    "number": 12000,
+    "title": "Atualiza README",
+    "user": {"login": "colaborador"},
+    "labels": [],
+    "state": "open",
+    "created_at": "2024-11-29T12:00:00Z",
+    "body": "PR",
+    "pull_request": {"url": "https://api.github.com/repos/backend-br/vagas/pulls/12000"}
+  }
+]

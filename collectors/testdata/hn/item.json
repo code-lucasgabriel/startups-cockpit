@@ -1,0 +1,73 @@
+{
+  "id": 42297420,
+  "created_at": "2024-12-02T16:00:00.000Z",
+  "created_at_i": 1733155199,
+  "type": "story",
+  "author": "whoishiring",
+  "title": "Ask HN: Who is hiring? (December 2024)",
+  "url": null,
+  "text": "Please state the location and include REMOTE for remote work...",
+  "points": 400,
+  "parent_id": null,
+  "story_id": 42297420,
+  "children": [
+    {
+      "id": 42297501,
+      "created_at": "2024-12-02T16:01:40.000Z",
+      "created_at_i": 1733155300,
+      "type": "comment",
+      "author": "lambda_hiring",
+      "title": null,
+      "url": null,
+      "text": "Lambda Robotics (YC W21) | Senior Backend Engineer | REMOTE (US only) | $160k-$200k + equity | Full-time<p>We build fleet software for warehouse robots. Stack: Go, Postgres, Kafka.<p>Apply: <a href=\"https:&#x2F;&#x2F;lambda.example.com&#x2F;jobs\" rel=\"nofollow\">https:&#x2F;&#x2F;lambda.example.com&#x2F;jobs</a>",
+      "points": null,
+      "parent_id": 42297420,
+      "story_id": 42297420,
+      "children": [
+        {
+          "id": 42297601,
+          "type": "comment",
+          "author": "someone",
+          "text": "Is this open to Canada? | asking",
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": 42297502,
+      "created_at_i": 1733155400,
+      "type": "comment",
+      "author": "mu_jobs",
+      "text": "Mu Analytics | Data Engineer | São Paulo, Brazil | ONSITE<p>Help us build the analytics layer for LATAM retail.",
+      "parent_id": 42297420,
+      "children": []
+    },
+    {
+      "id": 42297503,
+      "created_at_i": 1733155500,
+      "type": "comment",
+      "author": null,
+      "text": null,
+      "parent_id": 42297420,
+      "children": []
+    },
+    {
+      "id": 42297504,
+      "created_at_i": 1733155600,
+      "type": "comment",
+      "author": "nu_founder",
+      "text": "We are Nu Labs and we are hiring engineers in Berlin and remotely across Europe. Email jobs@nu.example.com",
+      "parent_id": 42297420,
+      "children": []
+    },
+    {
+      "id": 42297505,
+      "created_at_i": 1733155700,
+      "type": "comment",
+      "author": "xi_hr",
+      "text": "   ",
+      "parent_id": 42297420,
+      "children": []
+    }
+  ]
+}
