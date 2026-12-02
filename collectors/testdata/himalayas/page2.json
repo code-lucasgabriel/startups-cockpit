@@ -11,6 +11,7 @@
       "employmentType": "Full Time",
       "minSalary": 60000,
       "maxSalary": 0,
+      "salaryPeriod": "annual",
       "currency": "EUR",
       "seniority": ["Mid-level", "Senior"],
       "locationRestrictions": "Worldwide",

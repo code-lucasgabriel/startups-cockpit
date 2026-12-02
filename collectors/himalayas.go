@@ -58,7 +58,8 @@ type himalayasJob struct {
 	EmploymentType       string       `json:"employmentType"`
 	MinSalary            float64      `json:"minSalary"`
 	MaxSalary            float64      `json:"maxSalary"`
-	Currency             string       `json:"currency"`
+	SalaryPeriod         string       `json:"salaryPeriod"` // annual | monthly | hourly
+	Currency             string       `json:"currency"`     // ISO code, may be null
 	Seniority            boardStrings `json:"seniority"`
 	LocationRestrictions boardStrings `json:"locationRestrictions"`
 	TimezoneRestrictions boardStrings `json:"timezoneRestrictions"`
@@ -137,8 +138,10 @@ func (h *Himalayas) mapJob(j himalayasJob) model.RawJob {
 		r.CompanySlug = boardSlug(j.CompanyName)
 	}
 	if j.MinSalary > 0 || j.MaxSalary > 0 {
-		r.SalaryCurr = j.Currency
-		r.SalaryPeriod = "year"
+		// A null currency or an unknown period stays empty, so normalize
+		// reads it from the text or infers it from the amount.
+		r.SalaryCurr = strings.ToUpper(strings.TrimSpace(j.Currency))
+		r.SalaryPeriod = himalayasPeriod(j.SalaryPeriod)
 	}
 	if j.PubDate > 0 {
 		r.PostedAt = time.Unix(j.PubDate, 0).UTC()
@@ -159,6 +162,20 @@ func (h *Himalayas) mapJob(j himalayasJob) model.RawJob {
 		r.Extra = nil
 	}
 	return r
+}
+
+// himalayasPeriod maps the API's salaryPeriod (annual, monthly, hourly) to
+// year | month | hour, or "" for a spelling it does not know.
+func himalayasPeriod(p string) string {
+	switch strings.ToLower(strings.TrimSpace(p)) {
+	case "annual", "annually", "yearly", "year":
+		return "year"
+	case "monthly", "month":
+		return "month"
+	case "hourly", "hour":
+		return "hour"
+	}
+	return ""
 }
 
 // ---- helpers shared by the board collectors (prefixed to avoid clashes) ----

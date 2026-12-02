@@ -1,0 +1,60 @@
+[
+  {
+    "last_updated": 1796236820,
+    "legal": "API Terms of Service: Please link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source, so we get traffic back from your site."
+  },
+  {
+    "slug": "remote-senior-product-manager-custody-paxos-1138241",
+    "id": "1138241",
+    "epoch": 1795833639,
+    "date": "2026-11-28T02:40:39+00:00",
+    "company": "Paxos",
+    "company_logo": "",
+    "position": "Senior Product Manager, Custody",
+    "tags": ["product"],
+    "description": "<p><em><strong>Applying to Paxos? Our only careers site is </strong></em><a href=\"http://paxos.com/careers\"><em><strong>paxos.com/careers</strong></em></a>.</p><p>The base salary range for this role is $216,000 - $247,650 per year.</p>",
+    "location": "US Only",
+    "salary_min": 216000,
+    "salary_max": 247650,
+    "apply_url": "https://remoteOK.com/remote-jobs/remote-senior-product-manager-custody-paxos-1138241",
+    "original": true,
+    "logo": "",
+    "url": "https://remoteOK.com/remote-jobs/remote-senior-product-manager-custody-paxos-1138241"
+  },
+  {
+    "slug": "remote-software-engineer-backend-sardine-1138211",
+    "id": "1138211",
+    "epoch": 1795747270,
+    "date": "2026-11-27T02:41:10+00:00",
+    "company": "Sardine",
+    "company_logo": "",
+    "position": "Software Engineer - Backend",
+    "tags": ["programming"],
+    "description": "<p><strong>Who we are:</strong></p><p>Sardine is the leading agentic risk platform for fighting financial crime.</p><p>Benefits we offer: Generous compensation in cash and equity.</p>",
+    "location": "Asia",
+    "salary_min": 3000000,
+    "salary_max": 5000000,
+    "apply_url": "https://remoteOK.com/remote-jobs/remote-software-engineer-backend-sardine-1138211",
+    "original": true,
+    "logo": "",
+    "url": "https://remoteOK.com/remote-jobs/remote-software-engineer-backend-sardine-1138211"
+  },
+  {
+    "slug": "remote-senior-backend-engineer-kestrel-1138190",
+    "id": "1138190",
+    "epoch": 1795700000,
+    "date": "2026-11-26T13:33:20+00:00",
+    "company": "Kestrel",
+    "company_logo": "",
+    "position": "Senior Backend Engineer",
+    "tags": ["golang", "backend"],
+    "description": "<p>We are a Berlin-based fintech.</p><p><strong>Salary:</strong> €70,000 - €85,000 per year, plus equity.</p>",
+    "location": "Europe",
+    "salary_min": 70000,
+    "salary_max": 85000,
+    "apply_url": "https://remoteOK.com/remote-jobs/remote-senior-backend-engineer-kestrel-1138190",
+    "original": true,
+    "logo": "",
+    "url": "https://remoteOK.com/remote-jobs/remote-senior-backend-engineer-kestrel-1138190"
+  }
+]
