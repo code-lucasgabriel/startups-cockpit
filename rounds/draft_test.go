@@ -10,41 +10,50 @@ import (
 )
 
 func TestDraft(t *testing.T) {
-	p := &profile.Profile{Name: "Ana Lima", YearsExperience: 6,
-		Links: map[string]string{"linkedin": "https://linkedin.com/in/ana", "github": "https://github.com/ana"},
+	p := &profile.Profile{Name: "Ana Lima Souza", YearsExperience: 6,
+		Links: map[string]string{"linkedin": "https://www.linkedin.com/in/ana/", "github": "https://github.com/ana"},
 		Skills: map[string]profile.Skill{"go": {Level: 3, Years: 5}, "kubernetes": {Level: 2, Years: 3},
-			"postgres": {Level: 2, Years: 4}, "react": {Level: 1}}}
-	st := model.Startup{Name: "Vereda", Stage: StageSeed, Amount: "R$ 30 milhões", Investors: []string{"Kaszek", "Canastra"}}
+			"postgres": {Level: 2, Years: 4}, "react": {Level: 1}},
+		Pitch: profile.Pitch{Name: "Ana Lima", Title: "engenheira de plataforma/backend", Company: "Acme",
+			Stack:      []string{"Go", "Kubernetes", "Kafka"},
+			Highlights: []string{"Reduzi em 48% o tráfego de Kafka.", " ", "Cortei 79% do custo do Postgres."}}}
+	st := model.Startup{Name: "Vereda", Stage: StageSeed, Amount: "R$ 30 milhões", Investors: []string{"Kaszek"}}
 	subject, body := Draft(st, p)
-	if subject != "Engenharia de software na Vereda" {
+	if subject != "Engenheira de plataforma/backend na Vereda - Ana (Acme)" {
 		t.Errorf("subject = %q", subject)
 	}
-	for _, want := range []string{
-		"Olá, time da Vereda!",
-		"fecharam a rodada seed de R$ 30 milhões com Kaszek e Canastra.",
-		"Sou Ana Lima e trabalho com engenharia de software há 6 anos, principalmente com Go, PostgreSQL e Kubernetes.",
-		"LinkedIn: https://linkedin.com/in/ana\nGitHub: https://github.com/ana\n",
-		"Abraço,\nAna Lima\n",
-	} {
-		if !strings.Contains(body, want) {
-			t.Errorf("body lacks %q:\n%s", want, body)
+	want := "Olá!\n\n" +
+		"Tenho acompanhado a Vereda e achei muito massa o que vocês estão construindo. " +
+		"Não encontrei vagas abertas no site, mas queria me apresentar para o time de engenharia :)\n\n" +
+		"Sou Ana Lima, engenheira de plataforma/backend na Acme. Trabalho principalmente com Go, Kubernetes e Kafka. " +
+		"Algumas coisas que entreguei por lá:\n\n" +
+		"• Reduzi em 48% o tráfego de Kafka.\n• Cortei 79% do custo do Postgres.\n\n" +
+		"Se fizer sentido, adoraria conversar 15 minutos sobre onde posso ajudar.\n\n" +
+		"LinkedIn: linkedin.com/in/ana\nGitHub: github.com/ana\n\nAna Lima Souza\n"
+	if body != want {
+		t.Errorf("body:\n%s\nwant:\n%s", body, want)
+	}
+	// The round, the years and begging for a referral stay out.
+	for _, bad := range []string{"rodada", "Parabéns", "anos", "pessoa certa", "Abraço", "Kaszek"} {
+		if strings.Contains(body, bad) {
+			t.Errorf("body has %q", bad)
 		}
 	}
-	_, body2 := Draft(st, &profile.Profile{Skills: map[string]profile.Skill{"distributed-systems": {Level: 3}, "datadog": {Level: 2}}})
-	if !strings.Contains(body2, "principalmente com distributed systems e Datadog.") {
-		t.Errorf("skill names:\n%s", body2)
-	}
-	if strings.Contains(body, "React") {
-		t.Error("level-1 skills are not highlighted")
+
+	st.CareersURL = "https://vereda.com.br/carreiras"
+	if _, body = Draft(st, p); !strings.Contains(body, "construindo. Queria me apresentar para o time de engenharia :)") {
+		t.Errorf("with a careers page:\n%s", body)
 	}
 
-	_, body = Draft(model.Startup{Name: "Khal"}, nil)
-	if !strings.Contains(body, "fecharam uma rodada. Parabéns!") || !strings.Contains(body, "Trabalho com engenharia de software.") {
-		t.Errorf("empty profile:\n%s", body)
+	// Without a pitch: first name, strongest skills, no highlights.
+	_, body = Draft(st, &profile.Profile{Name: "Bia Reis", Skills: map[string]profile.Skill{"distributed-systems": {Level: 3}, "datadog": {Level: 2}}})
+	if !strings.Contains(body, "Sou Bia e trabalho com engenharia de software. Trabalho principalmente com distributed systems e Datadog.\n\nSe fizer sentido") {
+		t.Errorf("no pitch:\n%s", body)
 	}
-	_, body = Draft(model.Startup{Name: "X"}, &profile.Profile{YearsExperience: 1.5})
-	if !strings.Contains(body, "há 1,5 anos.") {
-		t.Errorf("years:\n%s", body)
+
+	subject, body = Draft(model.Startup{Name: "Khal"}, nil)
+	if subject != "Engenharia de software na Khal" || !strings.Contains(body, "Trabalho com engenharia de software.\n\n") {
+		t.Errorf("empty profile: %q\n%s", subject, body)
 	}
 }
 

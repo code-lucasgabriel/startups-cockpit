@@ -49,6 +49,18 @@ type Profile struct {
 		Favorite []string `yaml:"favorite"`
 		Blocked  []string `yaml:"blocked"`
 	} `yaml:"companies"`
+	// Pitch is how the person introduces themselves in the emails the
+	// cockpit drafts to startups.
+	Pitch Pitch `yaml:"pitch,omitempty"`
+}
+
+// Pitch feeds the outreach draft. Every field is optional.
+type Pitch struct {
+	Name       string   `yaml:"name,omitempty"`       // how you introduce yourself, e.g. "Lucas Gabriel"; default: first name
+	Title      string   `yaml:"title,omitempty"`      // e.g. "engenheiro de software (plataforma/backend)"
+	Company    string   `yaml:"company,omitempty"`    // where you work now
+	Stack      []string `yaml:"stack,omitempty"`      // default: your strongest skills
+	Highlights []string `yaml:"highlights,omitempty"` // 2 or 3 results with numbers, one sentence each
 }
 
 // SkillLevel returns the user's level in a canonical skill, 0 if absent.

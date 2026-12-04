@@ -62,8 +62,8 @@ func TestStartupsPage(t *testing.T) {
 	body := e.mustGet("/startups")
 	mustContain(t, body, "Startups com rodada recente", `aria-current="page">Startups</a>`,
 		`<a href="https://vereda.com.br/"`, "R$ 30 milhões", `<span class="chip">Kaszek</span>`,
-		"talentos@vereda.com.br", `href="mailto:talentos@vereda.com.br?subject=Engenharia%20de%20software%20na%20Vereda&amp;body=`,
-		"vagas entram no feed", "Rascunho do e-mail", "Olá, time da Vereda!",
+		"talentos@vereda.com.br", `href="mailto:talentos@vereda.com.br?subject=Engenharia%20de%20software%20na%20Vereda`,
+		"vagas entram no feed", "Rascunho do e-mail", "Tenho acompanhado a Vereda",
 		"linkedin.com/search/results/people/?keywords=CEO&#43;founder&#43;Vereda",
 		// Khal's site is a guess: the page asks to confirm it.
 		"Site a confirmar", `action="/startups/khal/domain"`, `value="khal.com"`,

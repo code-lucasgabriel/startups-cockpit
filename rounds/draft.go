@@ -24,55 +24,116 @@ func StageLabel(stage string) string {
 	return ""
 }
 
-// Draft writes the first email to a startup that just raised: it mentions
-// the round, says who the person is from the profile, and asks for a short
-// talk or for the right person. The user edits and sends it; the cockpit
-// never sends it.
+// Draft writes the first email to a startup: short, warm, and built on what
+// the person has shipped, not on asking. It says the person likes what the
+// startup is building, introduces them from the profile's pitch, lists their
+// highlights and asks for a 15-minute talk. The user edits and sends it; the
+// cockpit never sends it.
 func Draft(st model.Startup, p *profile.Profile) (subject, body string) {
 	if p == nil {
 		p = &profile.Profile{}
 	}
+	pt := p.Pitch
+	first, _, _ := strings.Cut(strings.TrimSpace(p.Name), " ")
+	title := strings.TrimSpace(pt.Title)
+	company := strings.TrimSpace(pt.Company)
+
 	subject = "Engenharia de software na " + st.Name
-
-	var b strings.Builder
-	fmt.Fprintf(&b, "Olá, time da %s!\n\n", st.Name)
-
-	round := "uma rodada"
-	if l := StageLabel(st.Stage); l != "" {
-		round = "a rodada " + l
+	if title != "" {
+		subject = upperFirst(title) + " na " + st.Name
 	}
-	if st.Amount != "" {
-		round += " de " + st.Amount
-	}
-	if len(st.Investors) > 0 {
-		round += " com " + joinPT(st.Investors)
-	}
-	fmt.Fprintf(&b, "Vi que vocês fecharam %s. Parabéns! Imagino que o time de tecnologia vá crescer, e eu gostaria de fazer parte dele.\n\n", round)
-
-	who := "Trabalho com engenharia de software"
-	if name := strings.TrimSpace(p.Name); name != "" {
-		who = "Sou " + name + " e trabalho com engenharia de software"
-	}
-	if p.YearsExperience > 0 {
-		who += " há " + yearsPT(p.YearsExperience)
-	}
-	if skills := topSkills(p, 4); len(skills) > 0 {
-		who += ", principalmente com " + joinPT(skills)
-	}
-	b.WriteString(who + ".\n\n")
-
-	b.WriteString("Se fizer sentido, adoraria conversar 15 minutos sobre onde posso ajudar. Se você não for a pessoa certa, poderia me indicar quem cuida das contratações de engenharia?\n\n")
-
-	for _, k := range []string{"linkedin", "github", "portfolio", "cv"} {
-		if v := strings.TrimSpace(p.Links[k]); v != "" {
-			fmt.Fprintf(&b, "%s: %s\n", linkLabel(k), v)
+	if first != "" {
+		subject += " - " + first
+		if company != "" {
+			subject += " (" + company + ")"
 		}
 	}
-	b.WriteString("\nAbraço,\n")
-	if name := strings.TrimSpace(p.Name); name != "" {
-		b.WriteString(name + "\n")
+
+	var b strings.Builder
+	b.WriteString("Olá!\n\n")
+	fmt.Fprintf(&b, "Tenho acompanhado a %s e achei muito massa o que vocês estão construindo. ", st.Name)
+	if st.CareersURL == "" && st.ATS == "" {
+		b.WriteString("Não encontrei vagas abertas no site, mas queria me apresentar para o time de engenharia :)\n\n")
+	} else {
+		b.WriteString("Queria me apresentar para o time de engenharia :)\n\n")
+	}
+
+	name := strings.TrimSpace(pt.Name)
+	if name == "" {
+		name = first
+	}
+	var who string
+	switch {
+	case name != "" && title != "":
+		who = "Sou " + name + ", " + title
+	case name != "":
+		who = "Sou " + name + " e trabalho com engenharia de software"
+	case title != "":
+		who = "Sou " + title
+	default:
+		who = "Trabalho com engenharia de software"
+	}
+	if company != "" {
+		who += " na " + company
+	}
+	b.WriteString(who + ".")
+	stack := pt.Stack
+	if len(stack) == 0 {
+		stack = topSkills(p, 4)
+	}
+	if len(stack) > 0 {
+		b.WriteString(" Trabalho principalmente com " + joinPT(stack) + ".")
+	}
+	var highlights []string
+	for _, h := range pt.Highlights {
+		if h = strings.TrimSpace(h); h != "" {
+			highlights = append(highlights, h)
+		}
+	}
+	if len(highlights) > 0 {
+		if company != "" {
+			b.WriteString(" Algumas coisas que entreguei por lá:\n\n")
+		} else {
+			b.WriteString(" Algumas coisas que entreguei:\n\n")
+		}
+		for _, h := range highlights {
+			b.WriteString("• " + h + "\n")
+		}
+		b.WriteString("\n")
+	} else {
+		b.WriteString("\n\n")
+	}
+
+	b.WriteString("Se fizer sentido, adoraria conversar 15 minutos sobre onde posso ajudar.\n\n")
+
+	links := false
+	for _, k := range []string{"linkedin", "github", "portfolio", "cv"} {
+		if v := strings.TrimSpace(p.Links[k]); v != "" {
+			fmt.Fprintf(&b, "%s: %s\n", linkLabel(k), shortURL(v))
+			links = true
+		}
+	}
+	if full := strings.TrimSpace(p.Name); full != "" {
+		if links {
+			b.WriteString("\n")
+		}
+		b.WriteString(full + "\n")
 	}
 	return subject, b.String()
+}
+
+// shortURL writes a link the way people type it: "linkedin.com/in/ana".
+func shortURL(u string) string {
+	s := strings.TrimPrefix(strings.TrimPrefix(u, "https://"), "http://")
+	return strings.TrimSuffix(strings.TrimPrefix(s, "www."), "/")
+}
+
+func upperFirst(s string) string {
+	r := []rune(s)
+	if len(r) == 0 {
+		return s
+	}
+	return strings.ToUpper(string(r[0])) + string(r[1:])
 }
 
 // MailTo is a mailto: link that opens the draft in the user's mail app.
@@ -141,16 +202,6 @@ func skillName(s string) string {
 		return v
 	}
 	return strings.ReplaceAll(s, "-", " ") // "distributed-systems" → "distributed systems"
-}
-
-func yearsPT(y float64) string {
-	if y == float64(int(y)) {
-		if y == 1 {
-			return "1 ano"
-		}
-		return fmt.Sprintf("%d anos", int(y))
-	}
-	return strings.Replace(fmt.Sprintf("%.1f anos", y), ".", ",", 1)
 }
 
 // joinPT joins a list the Portuguese way: "a, b e c".

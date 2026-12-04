@@ -43,3 +43,15 @@ skills:                     # nível 0-3 · anos
 companies:
   favorite: [supabase]
   blocked: []
+
+# Como você se apresenta no rascunho de e-mail para as startups (página
+# Startups). Tudo opcional: tire o "#" das linhas e escreva as conquistas como
+# você falaria, com números.
+# pitch:
+#   name: "Seu Nome"                              # como você se apresenta; padrão: primeiro nome
+#   title: "engenheiro de software (backend)"     # entra em "Sou <name>, <title> na <company>."
+#   company: "Empresa Atual"
+#   stack: [Go, PostgreSQL, Kubernetes]           # padrão: suas skills mais fortes
+#   highlights:
+#     - "Reduzi em 40% a latência da API de pedidos ao trocar o polling por eventos."
+#     - "Levei a migração do banco para o Postgres do planejamento à produção sem downtime."
