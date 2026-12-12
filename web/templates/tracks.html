@@ -6,6 +6,37 @@
 </section>
 <p class="note"><strong>Honesto sobre limites:</strong> as trilhas medem prática individual. Elas não substituem mocks com pessoas: antes dos loops reais, faça entrevistas simuladas com gente de verdade (<a href="https://interviewing.io" target="_blank" rel="noopener noreferrer">interviewing.io</a>, mentores, alguém sênior da sua rede).</p>
 
+<section id="contas">
+  <h2>Contas de prática</h2>
+  <p class="muted">Conecte suas contas e o cockpit lê o que você já resolveu em cada coleta (e uma vez por dia com <code>cockpit run</code>). Problemas do NeetCode 150 aceitos no LeetCode marcam a trilha de live coding sozinhos, com a data em que você resolveu; o total de problemas e o rating do Codeforces entram como amplitude. Os cookies ficam só no banco desta máquina e nunca voltam para a página.</p>
+  <div class="cols accounts">
+  {{range .Accounts}}
+    <form method="post" action="/practice/{{.Platform}}" class="box account" id="conta-{{.Platform}}">
+      {{template "csrf" $.CSRF}}
+      <h3>{{.Label}}
+        {{if .SyncError}}<span class="badge bad" title="{{.SyncError}}">erro</span>
+        {{else if not .SyncedAt.IsZero}}<span class="badge ok">sincronizado</span>
+        {{else if .Connected}}<span class="badge warn">aguardando sincronização</span>{{end}}</h3>
+      {{if not .SyncedAt.IsZero}}<p class="num">{{.Solved}} resolvidos{{if .Rating}} · rating máx. {{.Rating}}{{end}} · {{ago .SyncedAt}}</p>{{end}}
+      {{if .SyncError}}<p class="error">{{.SyncError}}</p>{{end}}
+      {{with index $.Errors (printf "account_%s" .Platform)}}<p class="error" role="alert">{{.}}</p>{{end}}
+      {{if .WantsHandle}}<label>Usuário <input type="text" name="handle" value="{{.Handle}}" autocomplete="off" spellcheck="false" maxlength="100"></label>{{end}}
+      {{if .WantsSecret}}
+      <label>Cookie <code>{{.SecretName}}</code>
+        <input type="password" name="secret" autocomplete="off" placeholder="{{if .HasSecret}}salvo · cole outro para trocar{{else}}cole o valor aqui{{end}}">
+      </label>
+      <small class="muted">{{.SecretHelp}} No navegador, logado no site: Ferramentas do desenvolvedor → Application (Armazenamento) → Cookies → copie o valor de <code>{{.SecretName}}</code>.</small>
+      {{if .HasSecret}}<label class="check"><input type="checkbox" name="clear_secret" value="1"> apagar o cookie salvo</label>{{end}}
+      {{end}}
+      <div class="f-actions">
+        <button type="submit">{{if .Connected}}Salvar e sincronizar{{else}}Conectar{{end}}</button>
+        {{if .Connected}}<button type="submit" class="secondary" formaction="/practice/{{.Platform}}/delete">Desconectar</button>{{end}}
+      </div>
+    </form>
+  {{end}}
+  </div>
+</section>
+
 <section class="cols">
   <div class="box">
     <h2>Sessão de hoje</h2>
@@ -87,6 +118,7 @@
     </summary>
     <p><strong>O que conta:</strong> {{.Evidence}}</p>
     {{if .IsEnglish}}<p class="muted">Progresso = sequência atual de dias / {{$.StreakGoal}}.</p>{{end}}
+    {{if and (eq .ID "live_coding") $.Live}}{{with $.Live}}<p class="muted">Com contas de prática: {{pct .Coverage}} do NeetCode 150 (contando o que veio das contas) e {{pct .Breadth}} de amplitude ({{.Solved}} problemas resolvidos{{if .Rating}}, rating máx. {{.Rating}} no Codeforces{{end}}). A amplitude vale {{pct .Share}} do progresso.</p>{{end}}{{end}}
     {{if .Spaced}}<p class="muted">Revisão espaçada em 1, 3, 7, 14 e 30 dias. Item atrasado vale 50% até ser revisado.</p>{{end}}
     {{if .Note}}<p class="note">{{.Note}}</p>{{end}}
     {{if .Resources}}<p>Recursos: {{range $i, $r := .Resources}}{{if $i}} · {{end}}<a href="{{$r.URL}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{end}}</p>{{end}}
@@ -97,7 +129,7 @@
       {{range .Items}}
         <tr class="st-{{.Status}}">
           <td>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{if .Difficulty}} <small class="muted">{{.Difficulty}}</small>{{end}}{{if .Group}} <small class="muted">· {{.Group}}</small>{{end}}</td>
-          <td>{{if eq .Status "done"}}<span class="badge ok">feito</span>{{else if eq .Status "overdue"}}<span class="badge warn">revisão atrasada</span>{{else}}<span class="muted">pendente</span>{{end}}</td>
+          <td>{{if eq .Status "done"}}<span class="badge ok">feito</span>{{else if eq .Status "overdue"}}<span class="badge warn">revisão atrasada</span>{{else}}<span class="muted">pendente</span>{{end}}{{with .Imported}} <small class="muted">via {{.}}</small>{{end}}</td>
           <td class="num">{{if not .NextReview.IsZero}}{{date .NextReview}}{{end}}</td>
           <td><a href="/tracks?track={{$t.ID}}&amp;item={{.ID}}#registrar">registrar</a></td>
         </tr>

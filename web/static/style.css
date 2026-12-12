@@ -390,3 +390,10 @@ form.inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem;
 form.inline label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
 article.lead textarea[readonly], article.lead input[readonly] { width: 100%; }
 article.lead details label { display: flex; flex-direction: column; gap: .2rem; margin-top: .5rem; }
+
+/* ── Practice accounts ───────────────────────────────────────────────── */
+.accounts .account { display: flex; flex-direction: column; gap: .5rem; }
+.accounts .account h3 { margin: 0; display: flex; gap: .5rem; align-items: center; }
+.accounts .account label { display: flex; flex-direction: column; gap: .25rem; }
+.accounts .account label.check { flex-direction: row; align-items: center; }
+.accounts .account p { margin: 0; }

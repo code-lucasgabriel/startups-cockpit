@@ -1,7 +1,6 @@
 package web
 
 import (
-	"context"
 	"log"
 	"net/http"
 	"net/url"
@@ -59,18 +58,7 @@ func (s *server) handleCollect(w http.ResponseWriter, r *http.Request) {
 		redirect(w, r, back)
 		return
 	}
-	if !s.collecting.CompareAndSwap(false, true) {
-		redirect(w, r, back)
-		return
-	}
-	go func() {
-		defer s.collecting.Store(false)
-		ctx, cancel := context.WithTimeout(context.Background(), collectTimeout)
-		defer cancel()
-		if err := s.d.Collect(ctx); err != nil {
-			log.Printf("web: collect: %v", err)
-		}
-	}()
+	s.startCollection(s.d.Collect)
 	redirect(w, r, back)
 }
 
@@ -87,3 +75,6 @@ func refererPath(r *http.Request) string {
 	}
 	return safeBack(p, "/")
 }
+
+// logf is log.Printf, a variable so the background runs stay quiet in tests.
+var logf = log.Printf

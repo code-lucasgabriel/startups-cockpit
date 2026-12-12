@@ -71,6 +71,9 @@ type Deps struct {
 	// Collect, when set, runs every enabled source and rescores. The status
 	// strip's button calls it in the background, one collection at a time.
 	Collect func(ctx context.Context) error
+	// SyncPractice, when set, reads the connected practice accounts and
+	// rescores. Saving an account calls it in the background.
+	SyncPractice func(ctx context.Context) error
 }
 
 // maxFormBytes caps the body of every POST.
@@ -163,6 +166,8 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("POST /startups/{id}/domain", s.handleStartupDomain)
 	mux.HandleFunc("POST /startups/{id}/check", s.handleStartupCheck)
 	mux.HandleFunc("POST /collect", s.handleCollect)
+	mux.HandleFunc("POST /practice/{platform}", s.handleSaveAccount)
+	mux.HandleFunc("POST /practice/{platform}/delete", s.handleDeleteAccount)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})

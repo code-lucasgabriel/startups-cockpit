@@ -11,6 +11,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/code-lucasgabriel/startups-cockpit/app"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 	"github.com/code-lucasgabriel/startups-cockpit/web"
@@ -245,13 +246,15 @@ func cmdServe(c *cli, args []string) error {
 	// Fetching never reads the profile, so it runs without the lock and a
 	// profile saved meanwhile is not held up for minutes; only the rescore
 	// takes it.
-	deps.Collect = func(ctx context.Context) error {
-		_, ferr := a.Fetch(ctx)
+	fetchAndRescore := func(ctx context.Context, sources ...string) error {
+		_, ferr := a.Fetch(ctx, sources...)
 		rescoreMu.Lock()
 		defer rescoreMu.Unlock()
 		_, rerr := a.Rescore()
 		return errors.Join(ferr, rerr)
 	}
+	deps.Collect = func(ctx context.Context) error { return fetchAndRescore(ctx) }
+	deps.SyncPractice = func(ctx context.Context) error { return fetchAndRescore(ctx, app.PracticeSource) }
 	loopback := isLoopback(host)
 	if loopback {
 		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.

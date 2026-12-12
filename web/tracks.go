@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
+	"github.com/code-lucasgabriel/startups-cockpit/practice"
 	"github.com/code-lucasgabriel/startups-cockpit/tracks"
 )
 
@@ -23,7 +24,8 @@ type itemRow struct {
 	tracks.Item
 	Status     string // done | overdue | todo
 	NextReview time.Time
-	Attempts   int // pieces of evidence that counted
+	Attempts   int    // pieces of evidence that counted
+	Imported   string // platform label when a counting solve was imported
 }
 
 type trackRow struct {
@@ -72,6 +74,8 @@ type tracksPage struct {
 	Form           evidenceForm
 	Errors         map[string]string
 	Logged         *logged
+	Accounts       []accountView
+	Live           *liveBreakdown // nil until a practice account synced
 }
 
 // trackOrder lists loop tracks first, in model.LoopTracks order, then the
@@ -125,15 +129,38 @@ func (s *server) renderTracks(w http.ResponseWriter, r *http.Request, status int
 		Form:       form,
 		Errors:     errs,
 	}
+	accounts, accts, err := s.practiceAccounts()
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	p.Accounts = accounts
+	progress := tracks.AllProgress(s.d.Tracks, evidence, now)
+	if b, ok := practice.Breadth(accts); ok {
+		live := &liveBreakdown{Coverage: progress[model.TrackLiveCoding], Breadth: b, Share: practice.BreadthShare}
+		for _, a := range accts {
+			if !a.SyncedAt.IsZero() {
+				live.Solved += a.Solved
+				live.Rating = max(live.Rating, a.Rating)
+			}
+		}
+		p.Live = live
+	}
+	practice.Apply(progress, accts)
 	var allCounting []model.Evidence
 	for _, id := range s.trackOrder() {
 		t := s.d.Tracks[id]
 		byItem := counting(t, evidence)
-		row := trackRow{Track: t, Progress: tracks.Progress(t, evidence, now), IsEnglish: id == model.TrackEnglish}
+		row := trackRow{Track: t, Progress: progress[id], IsEnglish: id == model.TrackEnglish}
 		for _, it := range t.Items {
 			h := byItem[it.ID]
 			allCounting = append(allCounting, h...)
 			ir := itemRow{Item: it, Status: "todo", Attempts: len(h)}
+			for _, e := range h {
+				if e.Source != "" {
+					ir.Imported = practice.Label(e.Source)
+				}
+			}
 			if len(h) > 0 {
 				ir.Status = "done"
 				row.Done++
