@@ -174,6 +174,22 @@ CREATE TABLE startups (
 );
 CREATE INDEX startups_round_at ON startups(round_at);
 `,
+	// 4: practice accounts and solves imported from them.
+	`
+ALTER TABLE evidence ADD COLUMN source TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX evidence_imported ON evidence(source, track_id, item_id, at) WHERE source <> '';
+
+CREATE TABLE practice_accounts (
+	platform   TEXT PRIMARY KEY,
+	handle     TEXT NOT NULL DEFAULT '',
+	secret     TEXT NOT NULL DEFAULT '',
+	synced_at  TEXT,
+	sync_error TEXT NOT NULL DEFAULT '',
+	solved     INTEGER NOT NULL DEFAULT 0,
+	points     REAL NOT NULL DEFAULT 0,
+	rating     INTEGER NOT NULL DEFAULT 0
+);
+`,
 }
 
 // SchemaVersion returns the number of migrations applied to the database.

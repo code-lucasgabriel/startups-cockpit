@@ -4,6 +4,7 @@
 package collectors
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -60,11 +61,18 @@ func NewClient(userAgent string) *Client {
 
 // HTTPError is returned for non-2xx responses.
 type HTTPError struct {
+	Method string // "" means GET
 	URL    string
 	Status int
 }
 
-func (e *HTTPError) Error() string { return fmt.Sprintf("GET %s: status %d", e.URL, e.Status) }
+func (e *HTTPError) Error() string {
+	m := e.Method
+	if m == "" {
+		m = http.MethodGet
+	}
+	return fmt.Sprintf("%s %s: status %d", m, e.URL, e.Status)
+}
 
 // IsNotFound reports whether err is an HTTP 404.
 func IsNotFound(err error) bool {
@@ -104,9 +112,23 @@ func (c *Client) wait(ctx context.Context, host string) error {
 
 // Get fetches url and returns the body. Non-2xx responses return *HTTPError.
 func (c *Client) Get(ctx context.Context, url string, header ...string) ([]byte, error) {
+	return c.do(ctx, http.MethodGet, url, nil, header)
+}
+
+// Post sends body to url and returns the response body, with the same
+// pacing, retries and errors as Get.
+func (c *Client) Post(ctx context.Context, url string, body []byte, header ...string) ([]byte, error) {
+	return c.do(ctx, http.MethodPost, url, body, header)
+}
+
+func (c *Client) do(ctx context.Context, method, url string, body []byte, header []string) ([]byte, error) {
 	backoff := c.Backoff
 	for attempt := 0; ; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		var rd io.Reader
+		if body != nil {
+			rd = bytes.NewReader(body)
+		}
+		req, err := http.NewRequestWithContext(ctx, method, url, rd)
 		if err != nil {
 			return nil, err
 		}
@@ -128,7 +150,7 @@ func (c *Client) Get(ctx context.Context, url string, header ...string) ([]byte,
 			}
 			return nil, err
 		}
-		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 50<<20))
+		out, readErr := io.ReadAll(io.LimitReader(resp.Body, 50<<20))
 		resp.Body.Close()
 		retryable := resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500
 		if retryable && attempt < c.MaxRetries {
@@ -143,9 +165,9 @@ func (c *Client) Get(ctx context.Context, url string, header ...string) ([]byte,
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode > 299 {
-			return nil, &HTTPError{URL: url, Status: resp.StatusCode}
+			return nil, &HTTPError{Method: method, URL: url, Status: resp.StatusCode}
 		}
-		return body, readErr
+		return out, readErr
 	}
 }
 

@@ -197,6 +197,43 @@ type Evidence struct {
 	Link       string    `json:"link,omitempty"`
 	Note       string    `json:"note,omitempty"`
 	NextReview time.Time `json:"next_review,omitzero"`
+	// Source is the practice platform an imported solve came from; "" for
+	// evidence the user recorded.
+	Source string `json:"source,omitempty"`
+}
+
+// Practice platforms whose solves are imported.
+const (
+	PlatformLeetCode   = "leetcode"
+	PlatformCodeforces = "codeforces"
+	PlatformCSES       = "cses"
+)
+
+// PracticeAccount is a connected practice platform. Handle is the public
+// user name; Secret is the session cookie, needed where the solved list is
+// private. The rest is what the last sync found.
+type PracticeAccount struct {
+	Platform string
+	Handle   string
+	Secret   string
+
+	SyncedAt  time.Time // last sync that succeeded; zero when never
+	SyncError string    // last sync's error; "" when it succeeded
+	Solved    int       // distinct problems accepted
+	Points    float64   // solved weighted by difficulty
+	Rating    int       // highest contest rating, 0 when none
+}
+
+// Connected reports whether the account has what its platform needs: CSES
+// only shows solves to a logged-in user, LeetCode works with either.
+func (a PracticeAccount) Connected() bool {
+	switch a.Platform {
+	case PlatformCSES:
+		return a.Secret != ""
+	case PlatformLeetCode:
+		return a.Handle != "" || a.Secret != ""
+	}
+	return a.Handle != ""
 }
 
 // Track ids used by readiness weights. Other tracks (positioning, star,

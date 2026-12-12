@@ -18,7 +18,11 @@ func (a *App) Progress() (map[string]float64, error) {
 	if err != nil {
 		return nil, err
 	}
-	return tracks.AllProgress(a.Tracks, ev, a.nowIn()), nil
+	progress := tracks.AllProgress(a.Tracks, ev, a.nowIn())
+	if err := a.applyPractice(progress); err != nil {
+		return nil, err
+	}
+	return progress, nil
 }
 
 func (a *App) evidence() ([]model.Evidence, error) {

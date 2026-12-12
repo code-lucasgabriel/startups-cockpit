@@ -30,7 +30,10 @@ func TargetMinutes(difficulty string) int {
 // Evidence recorded for another track or another item never counts.
 //
 // Rules by track:
-//   - live_coding: 0 < Minutes <= target time (Easy 15 / Medium 30 / Hard 45).
+//   - live_coding: 0 < Minutes <= target time (Easy 15 / Medium 30 / Hard 45),
+//     or a solve imported from a practice platform (Source set). Imports
+//     carry no time, but an accepted solution on the real judge is a result,
+//     and spaced review still decays the ones not practiced again.
 //   - system_design: SelfScore >= 3 and Minutes <= 45. Minutes == 0 means
 //     the session was not timed and is accepted: the rubric score is the
 //     result that matters, and rejecting untimed designs would hide real
@@ -49,7 +52,7 @@ func Counts(t *Track, item Item, e model.Evidence) bool {
 	passing := validScore && e.SelfScore >= MinPassingScore
 	switch t.ID {
 	case model.TrackLiveCoding:
-		return e.Minutes > 0 && e.Minutes <= TargetMinutes(item.Difficulty)
+		return e.Source != "" || e.Minutes > 0 && e.Minutes <= TargetMinutes(item.Difficulty)
 	case model.TrackSystemDesign:
 		return passing && e.Minutes >= 0 && e.Minutes <= SystemDesignMaxMinutes
 	case model.TrackSTAR, model.TrackScreenings:

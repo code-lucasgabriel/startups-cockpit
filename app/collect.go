@@ -79,7 +79,7 @@ func (e *UnknownSourceError) Error() string {
 
 // KnownSources lists every collector and discoverer name, sorted.
 func KnownSources() []string {
-	names := append(collectors.Names(), RoundsSource)
+	names := append(collectors.Names(), RoundsSource, PracticeSource)
 	for _, d := range collectors.DiscovererNames() {
 		if !slices.Contains(names, d) {
 			names = append(names, d)
@@ -90,7 +90,7 @@ func KnownSources() []string {
 }
 
 func isKnownSource(name string) bool {
-	return name == RoundsSource || collectors.IsDiscoverer(name) || slices.Contains(collectors.Names(), name)
+	return name == RoundsSource || name == PracticeSource || collectors.IsDiscoverer(name) || slices.Contains(collectors.Names(), name)
 }
 
 // selectSources returns the sources to run: every enabled config source, or
@@ -101,9 +101,18 @@ func (a *App) selectSources(names []string) ([]profile.Source, error) {
 	var out []profile.Source
 	if len(names) == 0 {
 		for _, s := range a.Config.Sources {
-			if s.Enabled {
+			if s.Enabled && s.Name != PracticeSource {
 				out = append(out, s)
 			}
+		}
+		// The practice accounts are synced in every full collection once
+		// one is connected; they need no config entry.
+		ok, err := a.practiceConnected()
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			out = append(out, a.sourceConfig(PracticeSource))
 		}
 	} else {
 		seen := map[string]bool{}
@@ -116,14 +125,7 @@ func (a *App) selectSources(names []string) ([]profile.Source, error) {
 			if !isKnownSource(n) {
 				return nil, &UnknownSourceError{Name: n}
 			}
-			src := profile.Source{Name: n}
-			for _, s := range a.Config.Sources {
-				if s.Name == n {
-					src = s
-					break
-				}
-			}
-			out = append(out, src)
+			out = append(out, a.sourceConfig(n))
 		}
 	}
 	slices.SortStableFunc(out, func(x, y profile.Source) int {
@@ -137,6 +139,17 @@ func (a *App) selectSources(names []string) ([]profile.Source, error) {
 		return 0
 	})
 	return out, nil
+}
+
+// sourceConfig is the config entry of a source, or a default one when the
+// config does not name it.
+func (a *App) sourceConfig(name string) profile.Source {
+	for _, s := range a.Config.Sources {
+		if s.Name == name {
+			return s
+		}
+	}
+	return profile.Source{Name: name}
 }
 
 // Collect runs every enabled source (or the named ones), stores what they
@@ -203,6 +216,9 @@ func (a *App) runSource(ctx context.Context, src profile.Source, norm *normalize
 	switch {
 	case src.Name == RoundsSource:
 		rep, err = a.collectRounds(ctx, src)
+		found = rep.Found
+	case src.Name == PracticeSource:
+		rep, err = a.syncPractice(ctx, src)
 		found = rep.Found
 	case collectors.IsDiscoverer(src.Name):
 		rep, err = a.discover(ctx, src)

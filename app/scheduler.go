@@ -51,12 +51,20 @@ func (a *App) DueSources() ([]string, error) {
 	now := a.now()
 	var due []string
 	for _, s := range a.Config.Sources {
-		if !s.Enabled {
+		if !s.Enabled || s.Name == PracticeSource {
 			continue
 		}
 		t, ok := last[s.Name]
 		if !ok || now.Sub(t) >= Every(s) {
 			due = append(due, s.Name)
+		}
+	}
+	// The practice accounts are due once a day when one is connected.
+	if ok, err := a.practiceConnected(); err != nil {
+		return nil, err
+	} else if ok {
+		if t, ran := last[PracticeSource]; !ran || now.Sub(t) >= PracticeEvery {
+			due = append(due, PracticeSource)
 		}
 	}
 	return due, nil

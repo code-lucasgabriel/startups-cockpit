@@ -32,6 +32,7 @@ import (
 	"github.com/code-lucasgabriel/startups-cockpit/cv"
 	"github.com/code-lucasgabriel/startups-cockpit/model"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
+	"github.com/code-lucasgabriel/startups-cockpit/practice"
 	"github.com/code-lucasgabriel/startups-cockpit/profile"
 	"github.com/code-lucasgabriel/startups-cockpit/score"
 	"github.com/code-lucasgabriel/startups-cockpit/store"
@@ -368,13 +369,29 @@ func (s *server) loadLive() (*live, error) {
 		}
 		jobCompany[a.JobID] = j.CompanyID
 	}
+	progress, err := s.progress(ev)
+	if err != nil {
+		return nil, err
+	}
 	return &live{
 		evidence:   ev,
 		apps:       apps,
-		progress:   tracks.AllProgress(s.d.Tracks, ev, s.now()),
+		progress:   progress,
 		company:    pipeline.CompanyLoopWeights(apps, jobCompany),
 		thresholds: s.d.Config.Decision,
 	}, nil
+}
+
+// progress is every track's progress, with the practice accounts' breadth
+// blended into live coding, as the scorer computes it.
+func (s *server) progress(ev []model.Evidence) (map[string]float64, error) {
+	p := tracks.AllProgress(s.d.Tracks, ev, s.now())
+	accts, err := s.d.Store.ListPracticeAccounts()
+	if err != nil {
+		return nil, err
+	}
+	practice.Apply(p, accts)
+	return p, nil
 }
 
 // companyWeights returns the interview-log weights of the job's company,
