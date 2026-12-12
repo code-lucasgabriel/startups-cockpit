@@ -26,6 +26,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/cv"
@@ -66,6 +67,9 @@ type Deps struct {
 	// CheckStartup, when set, reads a startup's site again and stores the
 	// contacts found. The startups page calls it in the background.
 	CheckStartup func(ctx context.Context, id string) error
+	// Collect, when set, runs every enabled source and rescores. The status
+	// strip's button calls it in the background, one collection at a time.
+	Collect func(ctx context.Context) error
 }
 
 // maxFormBytes caps the body of every POST.
@@ -89,6 +93,8 @@ type server struct {
 	pages map[string]*template.Template
 	token string
 	cop   *http.CrossOriginProtection
+
+	collecting atomic.Bool // a collection started here is running
 }
 
 // New returns the UI's HTTP handler. Store is required. A nil Profile is an
@@ -155,6 +161,7 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("POST /startups/{id}/notes", s.handleStartupNotes)
 	mux.HandleFunc("POST /startups/{id}/domain", s.handleStartupDomain)
 	mux.HandleFunc("POST /startups/{id}/check", s.handleStartupCheck)
+	mux.HandleFunc("POST /collect", s.handleCollect)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.renderError(w, http.StatusNotFound, "Página não encontrada.")
 	})
@@ -234,10 +241,19 @@ type base struct {
 	Flash string // success message after a redirect
 	HUD   hud    // status strip shown on every page
 	Setup bool   // the profile still needs the first-run setup
+	// Refresh, when positive, reloads the page after that many seconds. The
+	// feed and the sources page set it while a collection runs, so they show
+	// its result without a script; pages with forms never do, so nothing
+	// being typed is lost.
+	Refresh int
 }
 
 func (s *server) base(title, nav string) base {
-	return base{Title: title, Nav: nav, CSRF: s.token, HUD: s.hud(), Setup: s.needsSetup()}
+	b := base{Title: title, Nav: nav, CSRF: s.token, HUD: s.hud(), Setup: s.needsSetup()}
+	if b.HUD.Collect.Running && (nav == "feed" || nav == "health") {
+		b.Refresh = refreshEvery
+	}
+	return b
 }
 
 func (s *server) parseTemplates() error {

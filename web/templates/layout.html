@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+{{if .Refresh}}<meta http-equiv="refresh" content="{{.Refresh}}">{{end}}
 <title>{{.Title}} · startups-cockpit</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -36,6 +37,8 @@
 <ul class="hud" aria-label="Status">
   {{if .OK}}
   <li><a class="lamp {{if .SourcesAlert}}alert{{else if .SourcesTotal}}on{{end}}" href="/health" title="Fontes saudáveis na última coleta"><b>FONTES</b><span class="num">{{.SourcesOK}}/{{.SourcesTotal}}</span></a></li>
+  <li><a class="lamp {{.CollectLamp}}" href="/health" title="{{if .Collect.Running}}Coletando vagas agora{{else}}Tempo desde a última coleta{{end}}"><b>{{if .Collect.Running}}COLETANDO{{else}}COLETA{{end}}</b><span class="num">{{.CollectText}}</span></a></li>
+  {{if .CanCollect}}<li><form method="post" action="/collect" class="collect">{{template "csrf" .CSRF}}<button type="submit" class="secondary" {{if .Collect.Running}}disabled title="Uma coleta já está rodando"{{else}}title="Buscar vagas novas em todas as fontes habilitadas"{{end}}>{{if .Collect.Running}}Coletando…{{else}}Coletar agora{{end}}</button></form></li>{{end}}
   <li><a class="lamp {{if .FollowUps}}caution{{end}}" href="/pipeline" title="Candidaturas sem resposta há mais de 7 dias"><b>FOLLOW-UP</b><span class="num">{{.FollowUps}}</span></a></li>
   <li><a class="lamp {{if .DueReviews}}caution{{end}}" href="/tracks" title="Revisões espaçadas vencidas"><b>REVISÕES</b><span class="num">{{.DueReviews}}</span></a></li>
   <li><a class="lamp {{if .Streak}}on{{end}}" href="/tracks" title="Dias seguidos com prática que contou"><b>SEQUÊNCIA</b><span class="num">{{.Streak}}d</span></a></li>

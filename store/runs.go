@@ -92,3 +92,26 @@ ORDER BY source, started_at DESC, id DESC`)
 	}
 	return out, rows.Err()
 }
+
+// ActiveRuns returns the sources of runs that started at or after since and
+// have not finished, most recent first. A run that crashed never finishes,
+// so since bounds how long such a run still counts as running.
+func (s *Store) ActiveRuns(since time.Time) ([]string, error) {
+	rows, err := s.DB.Query(`
+SELECT source FROM collector_runs
+WHERE finished_at IS NULL AND started_at >= ?
+ORDER BY started_at DESC, id DESC`, fmtTime(since))
+	if err != nil {
+		return nil, fmt.Errorf("store: active runs: %w", err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var src string
+		if err := rows.Scan(&src); err != nil {
+			return nil, fmt.Errorf("store: active runs: %w", err)
+		}
+		out = append(out, src)
+	}
+	return out, rows.Err()
+}

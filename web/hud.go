@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"html/template"
+	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
 	"github.com/code-lucasgabriel/startups-cockpit/pipeline"
@@ -20,6 +21,51 @@ type hud struct {
 	DueReviews   int
 	Streak       int
 	Active       int // applications in progress (applied → offer)
+
+	Collect    collectStatus
+	CanCollect bool   // this server can start a collection
+	CSRF       string // for the collect button's form
+	Now        time.Time
+}
+
+// staleAfter is how old the last collection may be before its lamp warns.
+const staleAfter = 48 * time.Hour
+
+// CollectLamp is the class of the collection lamp: info while collecting,
+// caution when the last collection is old or never happened.
+func (h hud) CollectLamp() string {
+	switch {
+	case h.Collect.Running:
+		return "info busy"
+	case h.Collect.Last.IsZero() || h.Now.Sub(h.Collect.Last) > staleAfter:
+		return "caution"
+	}
+	return "on"
+}
+
+// CollectText is the collection lamp's reading: the source being collected,
+// or how long ago the last collection ended.
+func (h hud) CollectText() string {
+	switch {
+	case h.Collect.Running && h.Collect.Source != "":
+		return h.Collect.Source
+	case h.Collect.Running:
+		return "agora"
+	case h.Collect.Last.IsZero():
+		return "nunca"
+	}
+	return shortAge(h.Now.Sub(h.Collect.Last))
+}
+
+// shortAge renders an age for a lamp: "5min", "3h", "10d".
+func shortAge(d time.Duration) string {
+	switch {
+	case d < time.Hour:
+		return fmt.Sprintf("%dmin", max(int(d.Minutes()), 0))
+	case d < 48*time.Hour:
+		return fmt.Sprintf("%dh", int(d.Hours()))
+	}
+	return fmt.Sprintf("%dd", int(d.Hours()/24))
 }
 
 // SourcesAlert is on when any source that ran is unhealthy.
@@ -29,20 +75,25 @@ func (h hud) SourcesAlert() bool { return h.SourcesOK < h.SourcesTotal }
 // failing the page: the strip is a summary, never the page's main content.
 func (s *server) hud() hud {
 	now := s.now()
-	h := hud{Clock: now.Format("02/01 15:04")}
+	h := hud{Clock: now.Format("02/01 15:04"), Now: now, CSRF: s.token, CanCollect: s.d.Collect != nil}
 	health, err := s.d.Store.SourceHealth()
 	if err != nil {
 		return h
 	}
+	var last time.Time
 	for _, st := range health {
 		if s.sourceDisabled(st.Source) {
 			continue
+		}
+		if st.LastFinished.After(last) {
+			last = st.LastFinished
 		}
 		h.SourcesTotal++
 		if st.Healthy {
 			h.SourcesOK++
 		}
 	}
+	h.Collect = s.collectStatus(last)
 	ev, err := s.d.Store.ListEvidence("")
 	if err != nil {
 		return h

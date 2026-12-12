@@ -145,6 +145,19 @@ func (a *App) selectSources(names []string) ([]profile.Source, error) {
 // SourceHealth. The returned error is for problems outside any one source
 // (bad names, database, cancelled context).
 func (a *App) Collect(ctx context.Context, sourceNames ...string) (CollectReport, error) {
+	rep, err := a.Fetch(ctx, sourceNames...)
+	if err != nil {
+		return rep, err
+	}
+	n, err := a.Rescore()
+	rep.Rescored = n
+	return rep, err
+}
+
+// Fetch is Collect without the rescore: it runs the sources and stores what
+// they return. It never reads the profile, so a caller that may replace the
+// profile meanwhile can fetch without a lock and rescore under one.
+func (a *App) Fetch(ctx context.Context, sourceNames ...string) (CollectReport, error) {
 	var rep CollectReport
 	srcs, err := a.selectSources(sourceNames)
 	if err != nil {
@@ -160,12 +173,7 @@ func (a *App) Collect(ctx context.Context, sourceNames ...string) (CollectReport
 		}
 		rep.Sources = append(rep.Sources, a.runSource(ctx, src, norm))
 	}
-	if err := ctx.Err(); err != nil {
-		return rep, err
-	}
-	n, err := a.Rescore()
-	rep.Rescored = n
-	return rep, err
+	return rep, ctx.Err()
 }
 
 // Discover runs the enabled discoverer sources (YC when none is enabled):

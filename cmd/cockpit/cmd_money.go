@@ -242,6 +242,16 @@ func cmdServe(c *cli, args []string) error {
 		_, err := a.CheckStartup(ctx, id)
 		return err
 	}
+	// Fetching never reads the profile, so it runs without the lock and a
+	// profile saved meanwhile is not held up for minutes; only the rescore
+	// takes it.
+	deps.Collect = func(ctx context.Context) error {
+		_, ferr := a.Fetch(ctx)
+		rescoreMu.Lock()
+		defer rescoreMu.Unlock()
+		_, rerr := a.Rescore()
+		return errors.Join(ferr, rerr)
+	}
 	loopback := isLoopback(host)
 	if loopback {
 		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.

@@ -765,3 +765,25 @@ func TestHNJobsDoNotCollapse(t *testing.T) {
 		t.Fatalf("result = %+v, want 2 new", res)
 	}
 }
+
+func TestActiveRuns(t *testing.T) {
+	s := openMem(t)
+	// Finished: not active.
+	id, err := s.StartRun("greenhouse", t0)
+	must(t, err)
+	must(t, s.FinishRun(id, t0.Add(time.Minute), 5, nil))
+	// Unfinished but older than the window: a crashed run, not active.
+	_, err = s.StartRun("lever", t0.Add(-3*time.Hour))
+	must(t, err)
+	// Two unfinished runs in the window: newest first.
+	_, err = s.StartRun("yc", t0.Add(time.Minute))
+	must(t, err)
+	_, err = s.StartRun("hn", t0.Add(2*time.Minute))
+	must(t, err)
+
+	got, err := s.ActiveRuns(t0.Add(-time.Hour))
+	must(t, err)
+	if len(got) != 2 || got[0] != "hn" || got[1] != "yc" {
+		t.Errorf("active = %v, want [hn yc]", got)
+	}
+}
