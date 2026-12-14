@@ -55,8 +55,8 @@ func (s *Store) ListEvidence(trackID string) ([]model.Evidence, error) {
 	return out, rows.Err()
 }
 
-// MergeImported stores imported solves. Each one is kept once (same
-// source, item and time), so syncing again adds only what is new and never
+// MergeImported stores imported solves. Each one is kept once per day
+// (same source, item and UTC date), so syncing again adds only what is new and never
 // drops history the site no longer shows. It returns how many were added.
 func (s *Store) MergeImported(es []model.Evidence) (int, error) {
 	tx, err := s.DB.Begin()
@@ -69,9 +69,12 @@ func (s *Store) MergeImported(es []model.Evidence) (int, error) {
 		if e.Source == "" || e.TrackID == "" || e.ItemID == "" {
 			return 0, fmt.Errorf("store: merge imported: source, track and item are required")
 		}
+		at := fmtTime(e.At)
 		r, err := tx.Exec(`
-INSERT OR IGNORE INTO evidence (track_id, item_id, at, note, source) VALUES (?, ?, ?, ?, ?)`,
-			e.TrackID, e.ItemID, fmtTime(e.At), e.Note, e.Source)
+INSERT OR IGNORE INTO evidence (track_id, item_id, at, note, source)
+SELECT ?, ?, ?, ?, ?
+WHERE NOT EXISTS (SELECT 1 FROM evidence WHERE source = ? AND track_id = ? AND item_id = ? AND substr(at, 1, 10) = ?)`,
+			e.TrackID, e.ItemID, at, e.Note, e.Source, e.Source, e.TrackID, e.ItemID, at[:10])
 		if err != nil {
 			return 0, fmt.Errorf("store: merge imported: %w", err)
 		}
@@ -79,4 +82,23 @@ INSERT OR IGNORE INTO evidence (track_id, item_id, at, note, source) VALUES (?, 
 		n += int(k)
 	}
 	return n, tx.Commit()
+}
+
+// ImportedItems returns the items of a track that already have evidence
+// imported from source.
+func (s *Store) ImportedItems(source, trackID string) (map[string]bool, error) {
+	rows, err := s.DB.Query(`SELECT DISTINCT item_id FROM evidence WHERE source = ? AND track_id = ?`, source, trackID)
+	if err != nil {
+		return nil, fmt.Errorf("store: imported items: %w", err)
+	}
+	defer rows.Close()
+	out := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("store: imported items: %w", err)
+		}
+		out[id] = true
+	}
+	return out, rows.Err()
 }

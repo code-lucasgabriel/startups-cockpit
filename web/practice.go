@@ -116,6 +116,17 @@ func (s *server) handleSaveAccount(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, "/tracks#contas")
 }
 
+// handleSyncPractice syncs the connected accounts now, in the background,
+// unless a collection is already running.
+func (s *server) handleSyncPractice(w http.ResponseWriter, r *http.Request) {
+	if s.d.SyncPractice == nil {
+		s.renderError(w, http.StatusServiceUnavailable, "Sincronização indisponível neste servidor.")
+		return
+	}
+	s.startCollection(s.d.SyncPractice)
+	redirect(w, r, "/tracks#contas")
+}
+
 // handleDeleteAccount disconnects a platform. Solves already imported stay.
 func (s *server) handleDeleteAccount(w http.ResponseWriter, r *http.Request) {
 	p := r.PathValue("platform")
@@ -146,4 +157,28 @@ func (s *server) startCollection(fn func(context.Context) error) bool {
 		}
 	}()
 	return true
+}
+
+// practiceCheckEvery is how often the server asks whether the practice
+// accounts are due for a sync.
+const practiceCheckEvery = time.Minute
+
+// practiceLoop syncs the practice accounts whenever they are due, until ctx
+// ends. The first check is right away, so a server started after a while
+// catches up at once.
+func (s *server) practiceLoop(ctx context.Context, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		if due, err := s.d.PracticeDue(); err != nil {
+			logf("web: practice due: %v", err)
+		} else if due {
+			s.startCollection(s.d.SyncPractice)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }

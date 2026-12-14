@@ -72,6 +72,9 @@ func printCollect(w io.Writer, rep app.CollectReport) {
 	}
 	tw.Flush()
 	fmt.Fprintf(w, "\n%d vagas novas, %d vagas com score recalculado.\n", rep.NewJobs(), rep.Rescored)
+	if n := rep.NewSolves(); n > 0 {
+		fmt.Fprintf(w, "%d problema(s) resolvido(s) importado(s) das contas de prática.\n", n)
+	}
 	if n := rep.NewStartups(); n > 0 {
 		fmt.Fprintf(w, "%d startups novas com rodada recente: veja a página Startups.\n", n)
 	}

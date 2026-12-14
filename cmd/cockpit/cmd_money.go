@@ -255,6 +255,8 @@ func cmdServe(c *cli, args []string) error {
 	}
 	deps.Collect = func(ctx context.Context) error { return fetchAndRescore(ctx) }
 	deps.SyncPractice = func(ctx context.Context) error { return fetchAndRescore(ctx, app.PracticeSource) }
+	deps.PracticeDue = a.PracticeDue
+	deps.Background = c.ctx
 	loopback := isLoopback(host)
 	if loopback {
 		// Only answer to loopback names, so a DNS-rebinding page can't reach the UI.

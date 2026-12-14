@@ -395,5 +395,6 @@ article.lead details label { display: flex; flex-direction: column; gap: .2rem; 
 .accounts .account { display: flex; flex-direction: column; gap: .5rem; }
 .accounts .account h3 { margin: 0; display: flex; gap: .5rem; align-items: center; }
 .accounts .account label { display: flex; flex-direction: column; gap: .25rem; }
+#contas form.sync { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 0 0 1rem; }
 .accounts .account label.check { flex-direction: row; align-items: center; }
 .accounts .account p { margin: 0; }

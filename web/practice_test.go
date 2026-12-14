@@ -109,9 +109,67 @@ func TestImportedSolvesShowOnTracks(t *testing.T) {
 	if err := e.st.SavePracticeAccount("leetcode", "me", "", false); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.st.RecordPracticeSync("leetcode", testNow, 300, 600, 0, nil); err != nil {
+	if err := e.st.RecordPracticeSync("leetcode", testNow, 300, 600, 0, "", nil); err != nil {
 		t.Fatal(err)
 	}
 	body := e.mustGet("/tracks")
 	mustContain(t, body, "via LeetCode", "Com contas de prática", "100% de amplitude", "300 problemas resolvidos", "sincronizado")
+}
+
+func TestSyncPracticeNow(t *testing.T) {
+	e := newEnv(t)
+	done := make(chan struct{}, 1)
+	h, err := New(Deps{Store: e.st, Profile: e.prof, Config: e.cfg, Tracks: e.trk, Now: func() time.Time { return testNow },
+		SyncPractice: func(context.Context) error { done <- struct{}{}; return nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.h = h
+	e.token = e.csrfToken()
+	if strings.Contains(e.mustGet("/tracks"), "Sincronizar agora") {
+		t.Error("sync button shown with no account connected")
+	}
+	if err := e.st.SavePracticeAccount("codeforces", "me", "", false); err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, e.mustGet("/tracks"), `action="/practice/sync"`, "Sincronizar agora")
+	rec := e.post("/practice/sync", nil)
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/tracks#contas" {
+		t.Fatalf("sync = %d → %q", rec.Code, rec.Header().Get("Location"))
+	}
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the button did not start a sync")
+	}
+}
+
+func TestPracticeLoopSyncsWhenDue(t *testing.T) {
+	e := newEnv(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var due atomic.Bool
+	synced := make(chan struct{}, 10)
+	s := &server{d: Deps{Store: e.st,
+		PracticeDue:  func() (bool, error) { return due.Load(), nil },
+		SyncPractice: func(context.Context) error { synced <- struct{}{}; return nil }}}
+	ended := make(chan struct{})
+	go func() { s.practiceLoop(ctx, 5*time.Millisecond); close(ended) }()
+	select {
+	case <-synced:
+		t.Fatal("synced while not due")
+	case <-time.After(50 * time.Millisecond):
+	}
+	due.Store(true)
+	select {
+	case <-synced:
+	case <-time.After(5 * time.Second):
+		t.Fatal("did not sync once due")
+	}
+	cancel()
+	select {
+	case <-ended:
+	case <-time.After(5 * time.Second):
+		t.Fatal("loop did not stop with its context")
+	}
 }

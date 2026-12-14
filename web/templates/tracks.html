@@ -8,7 +8,8 @@
 
 <section id="contas">
   <h2>Contas de prática</h2>
-  <p class="muted">Conecte suas contas e o cockpit lê o que você já resolveu em cada coleta (e uma vez por dia com <code>cockpit run</code>). Problemas do NeetCode 150 aceitos no LeetCode marcam a trilha de live coding sozinhos, com a data em que você resolveu; o total de problemas e o rating do Codeforces entram como amplitude. Os cookies ficam só no banco desta máquina e nunca voltam para a página.</p>
+  <p class="muted">Conecte suas contas e o cockpit lê o que você já resolveu a cada 15 minutos enquanto estiver aberto, e em cada coleta. Problemas do NeetCode 150 aceitos no LeetCode marcam a trilha de live coding sozinhos, com a data em que você resolveu; o total de problemas e o rating do Codeforces entram como amplitude. Os cookies ficam só no banco desta máquina e nunca voltam para a página.</p>
+  {{if .CanSync}}<form method="post" action="/practice/sync" class="sync">{{template "csrf" .CSRF}}<button type="submit" class="secondary" {{if .HUD.Collect.Running}}disabled title="Uma coleta ou sincronização já está rodando">Sincronizando…{{else}}title="Ler agora o que você resolveu nas contas conectadas">Sincronizar agora{{end}}</button> <small class="muted">Depois de resolver um problema, sincronize e recarregue a página.</small></form>{{end}}
   <div class="cols accounts">
   {{range .Accounts}}
     <form method="post" action="/practice/{{.Platform}}" class="box account" id="conta-{{.Platform}}">

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/code-lucasgabriel/startups-cockpit/model"
 	"github.com/code-lucasgabriel/startups-cockpit/practice"
@@ -16,8 +17,10 @@ import (
 // account is connected, and on its own with `cockpit collect practice`.
 const PracticeSource = "practice"
 
-// PracticeEvery is how often the scheduler syncs the practice accounts.
-const PracticeEvery = DefaultEvery
+// PracticeEvery is how often the practice accounts are synced: often, so a
+// problem solved shows up soon. A sync after the first reads only what is
+// new, a couple of requests per account.
+const PracticeEvery = 15 * time.Minute
 
 // practiceConnected reports whether any practice account is connected.
 func (a *App) practiceConnected() (bool, error) {
@@ -72,7 +75,11 @@ func (a *App) syncPractice(ctx context.Context, _ profile.Source) (SourceReport,
 		if !ac.Connected() {
 			continue
 		}
-		res, serr := practice.Sync(ctx, a.Client, a.practiceBases(), ac, want)
+		known, err := a.Store.ImportedItems(ac.Platform, model.TrackLiveCoding)
+		if err != nil {
+			return rep, err
+		}
+		res, serr := practice.Sync(ctx, a.Client, a.practiceBases(), ac, want, known)
 		if ctx.Err() != nil {
 			return rep, ctx.Err()
 		}
@@ -89,7 +96,7 @@ func (a *App) syncPractice(ctx context.Context, _ profile.Source) (SourceReport,
 			return rep, err
 		}
 		rep.New += n
-		if err := a.Store.RecordPracticeSync(ac.Platform, a.now(), res.Solved, res.Points, res.Rating, serr); err != nil {
+		if err := a.Store.RecordPracticeSync(ac.Platform, a.now(), res.Solved, res.Points, res.Rating, res.Handle, serr); err != nil {
 			return rep, err
 		}
 		if serr != nil {

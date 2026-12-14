@@ -74,6 +74,12 @@ type Deps struct {
 	// SyncPractice, when set, reads the connected practice accounts and
 	// rescores. Saving an account calls it in the background.
 	SyncPractice func(ctx context.Context) error
+	// PracticeDue, with Background and SyncPractice, keeps the practice
+	// accounts in sync while the server runs: it is checked every minute
+	// and, when it says so, SyncPractice runs in the background unless a
+	// collection is already running. The loop ends with Background.
+	PracticeDue func() (bool, error)
+	Background  context.Context
 }
 
 // maxFormBytes caps the body of every POST.
@@ -134,6 +140,9 @@ func New(d Deps) (http.Handler, error) {
 		return nil, fmt.Errorf("web: csrf token: %w", err)
 	}
 	s := &server{d: d, token: hex.EncodeToString(tok), cop: http.NewCrossOriginProtection()}
+	if d.Background != nil && d.PracticeDue != nil && d.SyncPractice != nil {
+		go s.practiceLoop(d.Background, practiceCheckEvery)
+	}
 	if err := s.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -166,6 +175,7 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("POST /startups/{id}/domain", s.handleStartupDomain)
 	mux.HandleFunc("POST /startups/{id}/check", s.handleStartupCheck)
 	mux.HandleFunc("POST /collect", s.handleCollect)
+	mux.HandleFunc("POST /practice/sync", s.handleSyncPractice)
 	mux.HandleFunc("POST /practice/{platform}", s.handleSaveAccount)
 	mux.HandleFunc("POST /practice/{platform}/delete", s.handleDeleteAccount)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

@@ -42,7 +42,7 @@ func TestCodeforces(t *testing.T) {
 	}))
 	defer srv.Close()
 	b := Bases{Codeforces: srv.URL}
-	res, err := Sync(context.Background(), client(), b, Account{Platform: Codeforces, Handle: "me"}, nil)
+	res, err := Sync(context.Background(), client(), b, Account{Platform: Codeforces, Handle: "me"}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestCodeforces(t *testing.T) {
 	if res.Solved != 4 || res.Points != 8 || res.Rating != 1650 {
 		t.Errorf("res = %+v", res)
 	}
-	_, err = Sync(context.Background(), client(), b, Account{Platform: Codeforces, Handle: "ghost"}, nil)
+	_, err = Sync(context.Background(), client(), b, Account{Platform: Codeforces, Handle: "ghost"}, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "não encontrado") {
 		t.Errorf("unknown handle err = %v", err)
 	}
@@ -72,14 +72,14 @@ func TestCSES(t *testing.T) {
 	}))
 	defer srv.Close()
 	b := Bases{CSES: srv.URL}
-	res, err := Sync(context.Background(), client(), b, Account{Platform: CSES, Secret: "good"}, nil)
+	res, err := Sync(context.Background(), client(), b, Account{Platform: CSES, Secret: "good"}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if res.Solved != 2 || res.Points != 4 {
 		t.Errorf("res = %+v", res)
 	}
-	_, err = Sync(context.Background(), client(), b, Account{Platform: CSES, Secret: "PHPSESSID=old"}, nil)
+	_, err = Sync(context.Background(), client(), b, Account{Platform: CSES, Secret: "PHPSESSID=old"}, nil, nil)
 	if !errors.Is(err, ErrExpired) {
 		t.Errorf("expired cookie err = %v", err)
 	}
@@ -106,7 +106,7 @@ func TestLeetCodePublic(t *testing.T) {
 	defer srv.Close()
 	b := Bases{LeetCode: srv.URL}
 	want := map[string]bool{"two-sum": true}
-	res, err := Sync(context.Background(), client(), b, Account{Platform: LeetCode, Handle: "me"}, want)
+	res, err := Sync(context.Background(), client(), b, Account{Platform: LeetCode, Handle: "me"}, want, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,12 +117,13 @@ func TestLeetCodePublic(t *testing.T) {
 	if len(res.Accepted) != 1 || len(res.Accepted["two-sum"]) != 1 || !res.Accepted["two-sum"][0].Equal(time.Unix(1764000000, 0)) {
 		t.Errorf("accepted = %v", res.Accepted)
 	}
-	if _, err := Sync(context.Background(), client(), b, Account{Platform: LeetCode, Handle: "ghost"}, want); err == nil {
+	if _, err := Sync(context.Background(), client(), b, Account{Platform: LeetCode, Handle: "ghost"}, want, nil); err == nil {
 		t.Error("unknown user: no error")
 	}
 }
 
 func TestLeetCodeWithCookie(t *testing.T) {
+	var asked []string // slugs whose history was read
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie := r.Header.Get("Cookie")
 		if r.URL.Path == "/api/problems/all/" {
@@ -144,7 +145,14 @@ func TestLeetCodeWithCookie(t *testing.T) {
 		}
 		var req gqlRequest
 		json.NewDecoder(r.Body).Decode(&req)
+		if slug, ok := req.Variables["slug"].(string); ok {
+			asked = append(asked, slug)
+		}
 		switch {
+		case req.Variables["u"] == "me":
+			io.WriteString(w, `{"data":{"recentAcSubmissionList":[
+{"titleSlug":"3sum","timestamp":"1765000000"},
+{"titleSlug":"other","timestamp":"1765000000"}]}}`)
 		case req.Variables["slug"] == "two-sum" && req.Variables["offset"] == float64(0):
 			io.WriteString(w, `{"data":{"questionSubmissionList":{"hasNext":true,"submissions":[{"timestamp":"1764000000","statusDisplay":"Accepted"}]}}}`)
 		case req.Variables["slug"] == "two-sum":
@@ -157,21 +165,37 @@ func TestLeetCodeWithCookie(t *testing.T) {
 	b := Bases{LeetCode: srv.URL}
 	want := map[string]bool{"two-sum": true, "3sum": true, "lru-cache": true}
 	acct := Account{Platform: LeetCode, Secret: "Cookie: csrftoken=tok; LEETCODE_SESSION=s1"}
-	res, err := Sync(context.Background(), client(), b, acct, want)
+	res, err := Sync(context.Background(), client(), b, acct, want, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Solved != 3 || res.Points != 1+2+3 {
+	if res.Solved != 3 || res.Points != 1+2+3 || res.Handle != "me" {
 		t.Errorf("res = %+v", res)
 	}
 	if got := res.Accepted["two-sum"]; len(got) != 2 || !got[0].Equal(time.Unix(1760000000, 0)) {
 		t.Errorf("two-sum = %v (both pages, oldest first)", got)
 	}
-	if len(res.Accepted["3sum"]) != 1 || res.Accepted["lru-cache"] != nil {
+	// 3sum: its history plus the recent accept; unwanted slugs are left out.
+	if len(res.Accepted["3sum"]) != 2 || res.Accepted["lru-cache"] != nil || res.Accepted["other"] != nil {
 		t.Errorf("accepted = %v", res.Accepted)
 	}
 
-	_, err = Sync(context.Background(), client(), b, Account{Platform: LeetCode, Secret: "expired-value"}, want)
+	// A known slug's history is not read again: its new accepts come from
+	// the recent list.
+	asked = nil
+	known := map[string]bool{"two-sum": true, "3sum": true}
+	res, err = Sync(context.Background(), client(), b, acct, want, known)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(asked) != 0 {
+		t.Errorf("history read for known slugs %v", asked)
+	}
+	if got := res.Accepted["3sum"]; len(got) != 1 || !got[0].Equal(time.Unix(1765000000, 0)) || res.Accepted["two-sum"] != nil {
+		t.Errorf("accepted = %v", res.Accepted)
+	}
+
+	_, err = Sync(context.Background(), client(), b, Account{Platform: LeetCode, Secret: "expired-value"}, want, nil)
 	if !errors.Is(err, ErrExpired) || strings.Contains(err.Error(), "expired-value") {
 		t.Errorf("expired err = %v", err)
 	}

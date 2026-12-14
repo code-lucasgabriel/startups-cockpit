@@ -32,7 +32,10 @@ func TestSyncPractice(t *testing.T) {
 
 	cfg := profile.DefaultConfig()
 	cfg.Sources = []profile.Source{{Name: PracticeSource, Params: map[string]string{"leetcode_url": srv.URL, "codeforces_url": srv.URL}}}
-	a, _ := newTestApp(t, cfg)
+	a, clk := newTestApp(t, cfg)
+	if due, err := a.PracticeDue(); err != nil || due {
+		t.Fatalf("due with no account = %v, %v", due, err)
+	}
 
 	// Nothing connected: a full collection does not run the practice source.
 	srcs, err := a.selectSources(nil)
@@ -54,6 +57,9 @@ func TestSyncPractice(t *testing.T) {
 	rep, err := a.Collect(context.Background(), PracticeSource)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if rep.NewSolves() != 2 || rep.NewJobs() != 0 {
+		t.Errorf("solves %d, jobs %d: solves are not jobs", rep.NewSolves(), rep.NewJobs())
 	}
 	r := rep.Sources[0]
 	// LeetCode synced, Codeforces failed; the failure does not undo the rest.
@@ -91,10 +97,21 @@ func TestSyncPractice(t *testing.T) {
 		t.Errorf("second sync added %d", rep.Sources[0].New)
 	}
 
-	// The scheduler runs it once a day.
+	// It is due again PracticeEvery after the last sync, even one that
+	// failed (Codeforces here): a broken account is not retried every minute.
 	due, err := a.DueSources()
 	if err != nil || slices.Contains(due, PracticeSource) {
 		t.Errorf("due right after a sync = %v, %v", due, err)
+	}
+	if ok, err := a.PracticeDue(); err != nil || ok {
+		t.Errorf("practice due right after a sync = %v, %v", ok, err)
+	}
+	clk.Advance(PracticeEvery)
+	if ok, err := a.PracticeDue(); err != nil || !ok {
+		t.Errorf("practice due after %v = %v, %v", PracticeEvery, ok, err)
+	}
+	if due, _ := a.DueSources(); !slices.Contains(due, PracticeSource) {
+		t.Errorf("scheduler due = %v", due)
 	}
 }
 

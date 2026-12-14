@@ -28,6 +28,10 @@ const lcPublicQuery = `query($u: String!, $n: Int!) {
   recentAcSubmissionList(username: $u, limit: $n) { titleSlug timestamp }
 }`
 
+const lcRecentQuery = `query($u: String!, $n: Int!) {
+  recentAcSubmissionList(username: $u, limit: $n) { titleSlug timestamp }
+}`
+
 const lcSubmissionsQuery = `query($slug: String!, $offset: Int!, $limit: Int!, $status: Int) {
   questionSubmissionList(offset: $offset, limit: $limit, questionSlug: $slug, status: $status) {
     hasNext
@@ -45,12 +49,13 @@ type gqlError struct {
 }
 
 // syncLeetCode reads a LeetCode account. With the session cookie it reads
-// the full solved list and, for the wanted slugs, every accepted
-// submission's time. With only the user name it reads the public totals and
-// the last accepted submissions.
-func syncLeetCode(ctx context.Context, c *collectors.Client, base string, a Account, want map[string]bool) (Result, error) {
+// the full solved list, every accepted time of the wanted slugs not yet
+// known, and the last accepted submissions, which carry the new accepts of
+// known slugs. With only the user name it reads the public totals and the
+// last accepted submissions.
+func syncLeetCode(ctx context.Context, c *collectors.Client, base string, a Account, want, known map[string]bool) (Result, error) {
 	if strings.TrimSpace(a.Secret) != "" {
-		return lcPrivate(ctx, c, base, a.Secret, want)
+		return lcPrivate(ctx, c, base, a.Secret, want, known)
 	}
 	return lcPublic(ctx, c, base, strings.TrimSpace(a.Handle), want)
 }
@@ -115,7 +120,7 @@ type lcAll struct {
 	} `json:"stat_status_pairs"`
 }
 
-func lcPrivate(ctx context.Context, c *collectors.Client, base, secret string, want map[string]bool) (Result, error) {
+func lcPrivate(ctx context.Context, c *collectors.Client, base, secret string, want, known map[string]bool) (Result, error) {
 	var res Result
 	cookie := cookieHeader(secret, "LEETCODE_SESSION")
 	csrf := cookieValue(cookie, "csrftoken")
@@ -130,6 +135,7 @@ func lcPrivate(ctx context.Context, c *collectors.Client, base, secret string, w
 	if all.UserName == "" {
 		return res, fmt.Errorf("leetcode: %w", ErrExpired)
 	}
+	res.Handle = all.UserName
 	var solved []string
 	for _, p := range all.Pairs {
 		if p.Status == nil || *p.Status != "ac" {
@@ -137,7 +143,7 @@ func lcPrivate(ctx context.Context, c *collectors.Client, base, secret string, w
 		}
 		res.Solved++
 		res.Points += Weight(lcLevel(p.Difficulty.Level))
-		if want[p.Stat.Slug] {
+		if want[p.Stat.Slug] && !known[p.Stat.Slug] {
 			solved = append(solved, p.Stat.Slug)
 		}
 	}
@@ -155,11 +161,45 @@ func lcPrivate(ctx context.Context, c *collectors.Client, base, secret string, w
 		}
 		acc[slug] = ts
 	}
-	res.Accepted = dedupDays(acc)
-	if len(failed) > 0 {
-		return res, fmt.Errorf("leetcode: sem data de aceite para %d problema(s): %s", len(failed), strings.Join(failed, ", "))
+	// The last accepts carry new solves of slugs already known.
+	recent, rerr := lcRecent(ctx, c, base, cookie, csrf, all.UserName, want)
+	for slug, ts := range recent {
+		acc[slug] = append(acc[slug], ts...)
 	}
-	return res, nil
+	res.Accepted = dedupDays(acc)
+	var errs []error
+	if len(failed) > 0 {
+		errs = append(errs, fmt.Errorf("leetcode: sem data de aceite para %d problema(s): %s", len(failed), strings.Join(failed, ", ")))
+	}
+	if rerr != nil {
+		errs = append(errs, rerr)
+	}
+	return res, errors.Join(errs...)
+}
+
+// lcRecent reads the user's last accepted submissions of the wanted slugs.
+func lcRecent(ctx context.Context, c *collectors.Client, base, cookie, csrf, user string, want map[string]bool) (map[string][]time.Time, error) {
+	var out struct {
+		Data struct {
+			Recent []struct {
+				TitleSlug string `json:"titleSlug"`
+				Timestamp string `json:"timestamp"`
+			} `json:"recentAcSubmissionList"`
+		} `json:"data"`
+	}
+	if err := lcGraphQL(ctx, c, base, cookie, csrf, lcRecentQuery, map[string]any{"u": user, "n": lcRecentLimit}, &out); err != nil {
+		return nil, err
+	}
+	acc := map[string][]time.Time{}
+	for _, r := range out.Data.Recent {
+		if !want[r.TitleSlug] {
+			continue
+		}
+		if t, err := unixString(r.Timestamp); err == nil {
+			acc[r.TitleSlug] = append(acc[r.TitleSlug], t)
+		}
+	}
+	return acc, nil
 }
 
 func lcAcceptedTimes(ctx context.Context, c *collectors.Client, base, cookie, csrf, slug string) ([]time.Time, error) {

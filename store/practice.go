@@ -59,16 +59,18 @@ func (s *Store) DeletePracticeAccount(platform string) error {
 }
 
 // RecordPracticeSync stores a sync's outcome. A failed sync keeps the
-// totals of the last good one and only records the error.
-func (s *Store) RecordPracticeSync(platform string, at time.Time, solved int, points float64, rating int, syncErr error) error {
+// totals of the last good one and only records the error. A non-empty
+// handle, the user name the site reported, replaces the one typed.
+func (s *Store) RecordPracticeSync(platform string, at time.Time, solved int, points float64, rating int, handle string, syncErr error) error {
 	var r sql.Result
 	var err error
 	if syncErr != nil {
 		r, err = s.DB.Exec(`UPDATE practice_accounts SET sync_error = ? WHERE platform = ?`, syncErr.Error(), platform)
 	} else {
 		r, err = s.DB.Exec(`
-UPDATE practice_accounts SET synced_at = ?, sync_error = '', solved = ?, points = ?, rating = ?
-WHERE platform = ?`, fmtTime(at), solved, points, rating, platform)
+UPDATE practice_accounts SET synced_at = ?, sync_error = '', solved = ?, points = ?, rating = ?,
+  handle = CASE WHEN ? <> '' THEN ? ELSE handle END
+WHERE platform = ?`, fmtTime(at), solved, points, rating, handle, handle, platform)
 	}
 	if err != nil {
 		return fmt.Errorf("store: record practice sync %s: %w", platform, err)

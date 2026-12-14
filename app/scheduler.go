@@ -59,15 +59,37 @@ func (a *App) DueSources() ([]string, error) {
 			due = append(due, s.Name)
 		}
 	}
-	// The practice accounts are due once a day when one is connected.
-	if ok, err := a.practiceConnected(); err != nil {
+	if ok, err := a.practiceDue(last[PracticeSource]); err != nil {
 		return nil, err
 	} else if ok {
-		if t, ran := last[PracticeSource]; !ran || now.Sub(t) >= PracticeEvery {
-			due = append(due, PracticeSource)
-		}
+		due = append(due, PracticeSource)
 	}
 	return due, nil
+}
+
+// PracticeDue reports whether the practice accounts should sync: one is
+// connected and the last sync, failed or not, started PracticeEvery ago or
+// never ran.
+func (a *App) PracticeDue() (bool, error) {
+	health, err := a.Store.SourceHealth()
+	if err != nil {
+		return false, err
+	}
+	var last time.Time
+	for _, h := range health {
+		if h.Source == PracticeSource {
+			last = h.LastStarted
+		}
+	}
+	return a.practiceDue(last)
+}
+
+func (a *App) practiceDue(last time.Time) (bool, error) {
+	ok, err := a.practiceConnected()
+	if err != nil || !ok {
+		return false, err
+	}
+	return last.IsZero() || a.now().Sub(last) >= PracticeEvery, nil
 }
 
 // SendDigest builds the digest since the given time (zero: since the last

@@ -117,6 +117,9 @@ type Result struct {
 	Solved int
 	Points float64
 	Rating int
+	// Handle is the user name the session cookie logs in as, when the
+	// platform tells it; empty otherwise.
+	Handle string
 	// Accepted holds, per LeetCode slug, the times it was accepted. Only
 	// slugs the caller asked for are filled.
 	Accepted map[string][]time.Time
@@ -147,12 +150,13 @@ func (b Bases) withDefaults() Bases {
 }
 
 // Sync reads one account. want is the set of LeetCode slugs whose accepted
-// times are needed (the NeetCode 150 items).
-func Sync(ctx context.Context, c *collectors.Client, b Bases, a Account, want map[string]bool) (Result, error) {
+// times are needed (the NeetCode 150 items); known is the subset already
+// imported, whose full history is not read again: only their recent accepts.
+func Sync(ctx context.Context, c *collectors.Client, b Bases, a Account, want, known map[string]bool) (Result, error) {
 	b = b.withDefaults()
 	switch a.Platform {
 	case LeetCode:
-		return syncLeetCode(ctx, c, b.LeetCode, a, want)
+		return syncLeetCode(ctx, c, b.LeetCode, a, want, known)
 	case Codeforces:
 		return syncCodeforces(ctx, c, b.Codeforces, a.Handle)
 	case CSES:

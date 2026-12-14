@@ -75,6 +75,7 @@ type tracksPage struct {
 	Errors         map[string]string
 	Logged         *logged
 	Accounts       []accountView
+	CanSync        bool           // an account is connected and syncing is wired
 	Live           *liveBreakdown // nil until a practice account synced
 }
 
@@ -135,6 +136,9 @@ func (s *server) renderTracks(w http.ResponseWriter, r *http.Request, status int
 		return
 	}
 	p.Accounts = accounts
+	for _, a := range accounts {
+		p.CanSync = p.CanSync || (a.Connected && s.d.SyncPractice != nil)
+	}
 	progress := tracks.AllProgress(s.d.Tracks, evidence, now)
 	if b, ok := practice.Breadth(accts); ok {
 		live := &liveBreakdown{Coverage: progress[model.TrackLiveCoding], Breadth: b, Share: practice.BreadthShare}

@@ -60,11 +60,25 @@ func (r CollectReport) NewStartups() int {
 	return n
 }
 
-// NewJobs is the number of jobs stored for the first time.
+// NewJobs is the number of jobs stored for the first time. The practice
+// source's new entries are solves, not jobs: see NewSolves.
 func (r CollectReport) NewJobs() int {
 	n := 0
 	for _, s := range r.Sources {
-		n += s.New
+		if s.Source != PracticeSource {
+			n += s.New
+		}
+	}
+	return n
+}
+
+// NewSolves is the number of solves imported from the practice accounts.
+func (r CollectReport) NewSolves() int {
+	n := 0
+	for _, s := range r.Sources {
+		if s.Source == PracticeSource {
+			n += s.New
+		}
 	}
 	return n
 }
