@@ -398,3 +398,6 @@ article.lead details label { display: flex; flex-direction: column; gap: .2rem; 
 #contas form.sync { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 0 0 1rem; }
 .accounts .account label.check { flex-direction: row; align-items: center; }
 .accounts .account p { margin: 0; }
+details.prompt { margin: 0 0 1rem; }
+details.prompt summary { cursor: pointer; font-weight: 600; }
+details.prompt textarea { width: 100%; font-family: var(--mono, ui-monospace, monospace); font-size: .85rem; resize: vertical; }

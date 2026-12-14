@@ -372,6 +372,11 @@ func TestWorkflow(t *testing.T) {
 	}
 
 	contains(t, h.must("discover"), "yc", "Empresas no registro: 1")
+	// The board is found on Greenhouse first, so no other ATS is asked.
+	contains(t, h.must("company", "Acme Corp", "-slug", "acme"), "já está no cockpit (greenhouse/acme)")
+	if code, _, errOut := h.run("company"); code == 0 || !strings.Contains(errOut, "informe o nome da empresa") {
+		t.Errorf("company without a name = %d, %q", code, errOut)
+	}
 
 	var served string
 	h.listen = func(addr string, hd http.Handler) error {

@@ -256,6 +256,13 @@ func cmdServe(c *cli, args []string) error {
 	deps.Collect = func(ctx context.Context) error { return fetchAndRescore(ctx) }
 	deps.SyncPractice = func(ctx context.Context) error { return fetchAndRescore(ctx, app.PracticeSource) }
 	deps.PracticeDue = a.PracticeDue
+	if dir, err := filepath.Abs("."); err == nil {
+		deps.SearchPrompt = func() string {
+			rescoreMu.Lock()
+			defer rescoreMu.Unlock()
+			return a.SearchPrompt(dir)
+		}
+	}
 	deps.Background = c.ctx
 	loopback := isLoopback(host)
 	if loopback {

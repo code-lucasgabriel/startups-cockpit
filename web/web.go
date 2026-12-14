@@ -79,7 +79,11 @@ type Deps struct {
 	// and, when it says so, SyncPractice runs in the background unless a
 	// collection is already running. The loop ends with Background.
 	PracticeDue func() (bool, error)
-	Background  context.Context
+	// SearchPrompt, when set, returns a message to paste into Claude Code
+	// so it finds companies the sources miss and adds them to the cockpit.
+	// The feed shows it.
+	SearchPrompt func() string
+	Background   context.Context
 }
 
 // maxFormBytes caps the body of every POST.

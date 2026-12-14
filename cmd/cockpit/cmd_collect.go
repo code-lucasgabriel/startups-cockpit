@@ -302,3 +302,35 @@ func cmdHealth(c *cli, args []string) error {
 	fmt.Fprintf(c.stdout, "\nFontes saudáveis: %d de %d habilitadas.\n", healthy, total)
 	return nil
 }
+
+func cmdCompany(c *cli, args []string) error {
+	fs := c.newFlags("company")
+	domain := fs.String("domain", "", "site da empresa, ex.: acme.com")
+	slug := fs.String("slug", "", "slug do quadro de vagas, se souber (ex.: acme em boards.greenhouse.io/acme)")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(pos) != 1 {
+		return usagef("informe o nome da empresa (entre aspas se tiver espaço)")
+	}
+	a, err := c.openApp(true)
+	if err != nil {
+		return err
+	}
+	defer a.Close()
+	res, err := a.AddCompany(c.ctx, pos[0], *domain, *slug)
+	if err != nil {
+		return err
+	}
+	co := res.Company
+	switch {
+	case res.Already:
+		fmt.Fprintf(c.stdout, "%s já está no cockpit (%s/%s).\n", co.Name, co.ATS, co.ATSSlug)
+	case res.Detected:
+		fmt.Fprintf(c.stdout, "Adicionada: %s (%s/%s). As vagas entram na próxima coleta de %s.\n", co.Name, co.ATS, co.ATSSlug, co.ATS)
+	default:
+		fmt.Fprintf(c.stdout, "Adicionada sem quadro de vagas: %s. Não achei Greenhouse, Lever nem Ashby; passe -slug ou -domain se souber.\n", co.Name)
+	}
+	return nil
+}

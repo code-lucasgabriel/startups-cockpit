@@ -86,6 +86,7 @@ func init() {
 		{"score", "[-json] <job.json>", "calcula fit, prontidão e decisão de uma vaga em JSON", cmdScore},
 		{"collect", "[fontes...]", "coleta as fontes habilitadas (ou as citadas) e recalcula scores", cmdCollect},
 		{"discover", "", "descobre empresas (YC, a16z) e detecta o ATS delas", cmdDiscover},
+		{"company", "<nome> [-domain D] [-slug S]", "adiciona uma empresa e acha o quadro de vagas dela (Greenhouse, Lever, Ashby)", cmdCompany},
 		{"rescore", "", "recalcula o score de todas as vagas abertas", cmdRescore},
 		{"renormalize", "", "reaplica as regras às vagas salvas (elegibilidade, salário, família) e recalcula scores", cmdRenormalize},
 		{"run", "", "agendador: coleta cada fonte no seu intervalo e envia o resumo diário", cmdRun},

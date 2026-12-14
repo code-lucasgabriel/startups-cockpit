@@ -59,6 +59,7 @@ type feedPage struct {
 	Errors   []string
 	Rows     []feedRow
 	Back     string
+	Prompt   string // message for Claude Code to find more companies; empty when not wired
 }
 
 // parseFeedFilters reads the query string. Invalid numbers are reported and
@@ -134,7 +135,12 @@ func (s *server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	}
 	b := s.base("Novas vagas elegíveis", "feed")
 	b.Flash = flashes[r.URL.Query().Get("ok")]
+	var prompt string
+	if s.d.SearchPrompt != nil {
+		prompt = s.d.SearchPrompt()
+	}
 	s.render(w, status, "feed", feedPage{
+		Prompt:   prompt,
 		base:     b,
 		Cluster:  s.cluster(rows),
 		Filters:  ff,

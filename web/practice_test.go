@@ -181,3 +181,17 @@ func TestPracticeLoopSyncsWhenDue(t *testing.T) {
 		t.Fatal("loop did not stop with its context")
 	}
 }
+
+func TestFeedShowsSearchPrompt(t *testing.T) {
+	e := newEnv(t)
+	if strings.Contains(e.mustGet("/"), "Buscar mais vagas com o Claude") {
+		t.Error("prompt shown with no prompt wired")
+	}
+	h, err := New(Deps{Store: e.st, Profile: e.prof, Config: e.cfg, Tracks: e.trk, Now: func() time.Time { return testNow },
+		SearchPrompt: func() string { return "procure <empresas> & adicione" }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.h = h
+	mustContain(t, e.mustGet("/"), "Buscar mais vagas com o Claude", "<textarea readonly", "procure &lt;empresas&gt; &amp; adicione")
+}

@@ -2,6 +2,12 @@
 <h1>Novas vagas elegíveis</h1>
 <p class="muted">Ordenadas por fit. A decisão vem do fit e dos filtros; a prontidão, recalculada agora a partir das trilhas, só diz o que estudar antes da entrevista.</p>
 
+{{with .Prompt}}<details class="box prompt">
+  <summary>Buscar mais vagas com o Claude</summary>
+  <p class="muted">As fontes automáticas só pegam as empresas que o cockpit já conhece. Copie o texto abaixo (clique nele e use Cmd+A, Cmd+C) e cole no Claude Code no terminal: ele pesquisa empresas que combinam com o seu perfil, adiciona as que têm quadro no Greenhouse, Lever ou Ashby e roda a coleta. As vagas delas entram aqui com o mesmo fit das outras.</p>
+  <textarea readonly rows="14" spellcheck="false" aria-label="Mensagem para o Claude">{{.}}</textarea>
+</details>{{end}}
+
 <section class="panel cluster" aria-label="Painel de instrumentos">
   {{with .Cluster}}
   {{template "gauge" (gauge .BestFit "MELHOR FIT" "vaga mais aderente" "")}}
