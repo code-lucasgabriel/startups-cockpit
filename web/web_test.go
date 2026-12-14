@@ -28,7 +28,7 @@ func TestPagesRender(t *testing.T) {
 	}{
 		{"/", []string{"Novas vagas elegíveis", "Platform Engineer", "Acme", "Backend Developer", "US$ 60.000–80.000/ano"}},
 		{jobPath(idPlatform), []string{"Platform Engineer", "De onde veio o fit", "Prontidão para o loop", "Kit de aplicação", "Cover letter", "We build infra."}},
-		{"/tracks", []string{"Trilhas de preparação", "Sessão de hoje", "Registrar evidência", "System design", "Contains Duplicate", "interviewing.io"}},
+		{"/tracks", []string{"Trilhas de preparação", "Sessão de hoje", "System design", "Contains Duplicate", "interviewing.io"}},
 		{"/pipeline", []string{"Pipeline", "Funil", "Lacunas", "Taxa de resposta"}},
 		{"/close", []string{"Faixas salariais coletadas", "Calculadora", "Checklist de contrato", pipeline.CalculatorDisclaimer}},
 		{"/health", []string{"Saúde das fontes", "Elegibilidade do Brasil", "% verificar local"}},
@@ -447,28 +447,14 @@ func TestInterviewLogMovesCompanyWeights(t *testing.T) {
 func TestEvidenceRecomputesReadiness(t *testing.T) {
 	e := newEnv(t)
 	before := readinessOn(t, e.mustGet(jobPath(idPlatform)))
-
-	rec := e.post("/evidence", url.Values{
-		"track": {"system_design"}, "item": {"url-shortener"},
-		"minutes": {"40"}, "self_score": {"4"}, "link": {"https://example.com/design"}, "note": {"rubrica ok"},
-	})
-	if rec.Code != http.StatusSeeOther {
-		t.Fatalf("evidence = %d\n%s", rec.Code, rec.Body)
-	}
-	loc := rec.Header().Get("Location")
-	if !strings.HasPrefix(loc, "/tracks?logged=") {
-		t.Fatalf("location = %q", loc)
+	if _, err := e.st.AddEvidence(model.Evidence{TrackID: "system_design", ItemID: "url-shortener", At: testNow,
+		Minutes: 40, SelfScore: 4, Link: "https://example.com/design"}); err != nil {
+		t.Fatal(err)
 	}
 	ev, err := e.st.ListEvidence("system_design")
-	if err != nil || len(ev) != 1 {
-		t.Fatalf("evidence = %v, %v", ev, err)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if want := testNow.AddDate(0, 0, 1); !ev[0].NextReview.Equal(want) {
-		t.Errorf("stored next review = %v, want %v", ev[0].NextReview, want)
-	}
-	body := e.mustGet(stripFragment(loc))
-	mustContain(t, body, "System design: Encurtador de URL", "Contou para o progresso.", "Próxima revisão em 03/12/2026.")
-
 	after := readinessOn(t, e.mustGet(jobPath(idPlatform)))
 	progress := tracks.AllProgress(e.trk, ev, testNow)
 	want, _ := score.Readiness(e.jobs[idPlatform], progress, nil)
@@ -477,51 +463,6 @@ func TestEvidenceRecomputesReadiness(t *testing.T) {
 	}
 	// The feed uses live readiness too.
 	mustContain(t, e.mustGet("/?family=platform"), fmt.Sprintf(`<span class="num">%d</span>`, want))
-}
-
-func TestEvidenceThatDoesNotCount(t *testing.T) {
-	e := newEnv(t)
-	rec := e.post("/evidence", url.Values{"track": {"live_coding"}, "item": {"contains-duplicate"}, "minutes": {"90"}})
-	if rec.Code != http.StatusSeeOther {
-		t.Fatalf("evidence = %d", rec.Code)
-	}
-	body := e.mustGet(stripFragment(rec.Header().Get("Location")))
-	mustContain(t, body, "Live coding: Contains Duplicate", "<strong>não contou</strong>", "Resolvido dentro do tempo-alvo")
-	ev, _ := e.st.ListEvidence("live_coding")
-	if len(ev) != 1 || !ev[0].NextReview.IsZero() {
-		t.Errorf("evidence = %+v", ev)
-	}
-}
-
-func TestEvidenceValidation(t *testing.T) {
-	e := newEnv(t)
-	cases := []struct {
-		form url.Values
-		want string
-	}{
-		{url.Values{}, "Escolha a trilha."},
-		{url.Values{"track": {"cooking"}, "item": {"x"}}, "Trilha desconhecida."},
-		{url.Values{"track": {"system_design"}}, "Informe o item."},
-		{url.Values{"track": {"system_design"}, "item": {"nope"}}, "não existe na trilha"},
-		{url.Values{"track": {"system_design"}, "item": {"chat"}, "minutes": {"-3"}}, "Minutos deve ser"},
-		{url.Values{"track": {"system_design"}, "item": {"chat"}, "self_score": {"9"}}, "A autoavaliação vai de 1 a 5."},
-		{url.Values{"track": {"star"}, "item": {"x"}, "link": {"javascript:alert(1)"}}, "O link deve ser uma URL http(s) completa."},
-		{url.Values{"track": {"system_design"}, "item": {"chat"}, "note": {strings.Repeat("n", maxNotesLen+1)}}, "A nota deve ter no máximo"},
-	}
-	for _, c := range cases {
-		rec := e.post("/evidence", c.form)
-		if rec.Code != http.StatusUnprocessableEntity {
-			t.Errorf("%v = %d, want 422", c.form, rec.Code)
-			continue
-		}
-		mustContain(t, rec.Body.String(), c.want, "Corrija os campos marcados.")
-	}
-	if ev, _ := e.st.ListEvidence(""); len(ev) != 0 {
-		t.Errorf("stored %d evidence on invalid input", len(ev))
-	}
-	// The typed input survives the error.
-	rec := e.post("/evidence", url.Values{"track": {"system_design"}, "item": {"chat"}, "self_score": {"9"}, "link": {"https://x.example/a"}})
-	mustContain(t, rec.Body.String(), `value="https://x.example/a"`, `<option value="system_design" selected>`)
 }
 
 func TestTracksPage(t *testing.T) {
@@ -538,15 +479,17 @@ func TestTracksPage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	body := e.mustGet("/tracks?track=system_design&item=chat")
+	body := e.mustGet("/tracks")
 	mustContain(t, body,
 		"Rate limiter", "revisão atrasada", "28/11/2026", "4 dia(s)", // due 28/11, 4 days late
 		`<span class="big">2</span> / 30 dias de inglês`,
 		"Problema novo: <a href=\"https://leetcode.com/problems/valid-anagram/\"",
-		`<option value="system_design" selected>`, `value="chat"`,
 		"Honesto sobre limites", "mocks com pessoas",
 		`<span class="badge ok">feito</span>`,
 	)
+	if strings.Contains(body, `action="/evidence"`) || strings.Contains(body, "#registrar") {
+		t.Error("the evidence form or a link to it is still on the page")
+	}
 }
 
 func TestPipelinePage(t *testing.T) {
@@ -704,11 +647,4 @@ func TestEmptyStore(t *testing.T) {
 		}
 		mustContain(t, rec.Body.String(), want)
 	}
-}
-
-// stripFragment drops "#..." from a redirect target, as a browser does
-// before requesting it.
-func stripFragment(loc string) string {
-	path, _, _ := strings.Cut(loc, "#")
-	return path
 }

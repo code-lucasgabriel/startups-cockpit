@@ -159,7 +159,6 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("POST /jobs/{id}/interview", s.handleInterview)
 	mux.HandleFunc("POST /jobs/{id}/notes", s.handleNotes)
 	mux.HandleFunc("GET /tracks", s.handleTracks)
-	mux.HandleFunc("POST /evidence", s.handleEvidence)
 	mux.HandleFunc("GET /pipeline", s.handlePipeline)
 	mux.HandleFunc("GET /close", s.handleClose)
 	mux.HandleFunc("GET /health", s.handleHealth)

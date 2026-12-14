@@ -26,8 +26,4 @@ func TestStoreErrorsAre500(t *testing.T) {
 			t.Errorf("POST %s = %d, want 500", path, rec.Code)
 		}
 	}
-	rec := e.post("/evidence", url.Values{"track": {"system_design"}, "item": {"chat"}, "self_score": {"4"}})
-	if rec.Code != http.StatusInternalServerError {
-		t.Errorf("POST /evidence = %d, want 500", rec.Code)
-	}
 }

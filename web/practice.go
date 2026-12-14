@@ -86,7 +86,7 @@ func (s *server) handleSaveAccount(w http.ResponseWriter, r *http.Request) {
 	secret := strings.TrimSpace(r.PostForm.Get("secret"))
 	clear := r.PostForm.Get("clear_secret") != ""
 	fail := func(msg string) {
-		s.renderTracks(w, r, http.StatusUnprocessableEntity, evidenceForm{}, map[string]string{"account_" + p: msg})
+		s.renderTracks(w, r, http.StatusUnprocessableEntity, map[string]string{"account_" + p: msg})
 	}
 	switch {
 	case len(handle) > maxHandleLen:
