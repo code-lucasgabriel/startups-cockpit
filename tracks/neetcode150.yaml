@@ -1,12 +1,18 @@
 # NeetCode 150: lista pública de problemas agrupados por padrão.
 # Só nomes e links (P6): nenhum enunciado ou solução é copiado aqui.
+# Sem os 7 que exigem LeetCode Premium (encode-and-decode-strings,
+# walls-and-gates, graph-valid-tree, number-of-connected-components-in-an-
+# undirected-graph, alien-dictionary, meeting-rooms, meeting-rooms-ii):
+# sem assinatura não dá para resolvê-los no LeetCode, então não contariam.
 id: live_coding
 name: Live coding
 stage: entrevistar
 spaced: true
 evidence: >-
-  Resolvido dentro do tempo-alvo (Easy 15 / Medium 30 / Hard 45 min), com os
-  minutos registrados. Revisões espaçadas em 1, 3, 7, 14 e 30 dias.
+  Problema do NeetCode 150 aceito no LeetCode (lido da conta conectada), ou
+  registrado com `cockpit log` dentro do tempo-alvo (Easy 15 / Medium 30 /
+  Hard 45 min). Com contas conectadas, tudo o que você resolveu no LeetCode,
+  no CSES e no Codeforces também conta, como amplitude.
 note: >-
   Resolver sozinho não treina falar enquanto codifica. Faça mocks com pessoas
   (interviewing.io, mentores, colegas) antes dos loops reais.
@@ -21,7 +27,6 @@ items:
   - {id: two-sum, title: "Two Sum", difficulty: easy, group: "Arrays & Hashing", url: "https://leetcode.com/problems/two-sum/"}
   - {id: group-anagrams, title: "Group Anagrams", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/group-anagrams/"}
   - {id: top-k-frequent-elements, title: "Top K Frequent Elements", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/top-k-frequent-elements/"}
-  - {id: encode-and-decode-strings, title: "Encode and Decode Strings", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/encode-and-decode-strings/"}
   - {id: product-of-array-except-self, title: "Product of Array Except Self", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/product-of-array-except-self/"}
   - {id: valid-sudoku, title: "Valid Sudoku", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/valid-sudoku/"}
   - {id: longest-consecutive-sequence, title: "Longest Consecutive Sequence", difficulty: medium, group: "Arrays & Hashing", url: "https://leetcode.com/problems/longest-consecutive-sequence/"}
@@ -108,14 +113,11 @@ items:
   - {id: number-of-islands, title: "Number of Islands", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/number-of-islands/"}
   - {id: max-area-of-island, title: "Max Area of Island", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/max-area-of-island/"}
   - {id: clone-graph, title: "Clone Graph", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/clone-graph/"}
-  - {id: walls-and-gates, title: "Walls and Gates", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/walls-and-gates/"}
   - {id: rotting-oranges, title: "Rotting Oranges", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/rotting-oranges/"}
   - {id: pacific-atlantic-water-flow, title: "Pacific Atlantic Water Flow", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/pacific-atlantic-water-flow/"}
   - {id: surrounded-regions, title: "Surrounded Regions", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/surrounded-regions/"}
   - {id: course-schedule, title: "Course Schedule", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/course-schedule/"}
   - {id: course-schedule-ii, title: "Course Schedule II", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/course-schedule-ii/"}
-  - {id: graph-valid-tree, title: "Graph Valid Tree", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/graph-valid-tree/"}
-  - {id: number-of-connected-components-in-an-undirected-graph, title: "Number of Connected Components in an Undirected Graph", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/"}
   - {id: redundant-connection, title: "Redundant Connection", difficulty: medium, group: "Graphs", url: "https://leetcode.com/problems/redundant-connection/"}
   - {id: word-ladder, title: "Word Ladder", difficulty: hard, group: "Graphs", url: "https://leetcode.com/problems/word-ladder/"}
   # Advanced Graphs
@@ -123,7 +125,6 @@ items:
   - {id: min-cost-to-connect-all-points, title: "Min Cost to Connect All Points", difficulty: medium, group: "Advanced Graphs", url: "https://leetcode.com/problems/min-cost-to-connect-all-points/"}
   - {id: network-delay-time, title: "Network Delay Time", difficulty: medium, group: "Advanced Graphs", url: "https://leetcode.com/problems/network-delay-time/"}
   - {id: swim-in-rising-water, title: "Swim in Rising Water", difficulty: hard, group: "Advanced Graphs", url: "https://leetcode.com/problems/swim-in-rising-water/"}
-  - {id: alien-dictionary, title: "Alien Dictionary", difficulty: hard, group: "Advanced Graphs", url: "https://leetcode.com/problems/alien-dictionary/"}
   - {id: cheapest-flights-within-k-stops, title: "Cheapest Flights Within K Stops", difficulty: medium, group: "Advanced Graphs", url: "https://leetcode.com/problems/cheapest-flights-within-k-stops/"}
   # 1-D Dynamic Programming
   - {id: climbing-stairs, title: "Climbing Stairs", difficulty: easy, group: "1-D Dynamic Programming", url: "https://leetcode.com/problems/climbing-stairs/"}
@@ -163,8 +164,6 @@ items:
   - {id: insert-interval, title: "Insert Interval", difficulty: medium, group: "Intervals", url: "https://leetcode.com/problems/insert-interval/"}
   - {id: merge-intervals, title: "Merge Intervals", difficulty: medium, group: "Intervals", url: "https://leetcode.com/problems/merge-intervals/"}
   - {id: non-overlapping-intervals, title: "Non-overlapping Intervals", difficulty: medium, group: "Intervals", url: "https://leetcode.com/problems/non-overlapping-intervals/"}
-  - {id: meeting-rooms, title: "Meeting Rooms", difficulty: easy, group: "Intervals", url: "https://leetcode.com/problems/meeting-rooms/"}
-  - {id: meeting-rooms-ii, title: "Meeting Rooms II", difficulty: medium, group: "Intervals", url: "https://leetcode.com/problems/meeting-rooms-ii/"}
   - {id: minimum-interval-to-include-each-query, title: "Minimum Interval to Include Each Query", difficulty: hard, group: "Intervals", url: "https://leetcode.com/problems/minimum-interval-to-include-each-query/"}
   # Math & Geometry
   - {id: rotate-image, title: "Rotate Image", difficulty: medium, group: "Math & Geometry", url: "https://leetcode.com/problems/rotate-image/"}

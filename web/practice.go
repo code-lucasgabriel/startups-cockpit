@@ -38,11 +38,15 @@ type accountView struct {
 
 // liveBreakdown explains the live coding number once an account synced.
 type liveBreakdown struct {
-	Coverage float64 // NeetCode 150, from evidence
-	Breadth  float64
-	Solved   int
-	Rating   int
-	Share    float64 // part of the progress that comes from breadth
+	Coverage      float64 // NeetCode 150, from evidence
+	Breadth       float64
+	Solved        int
+	Rating        int
+	Share         float64 // part of the progress that comes from breadth
+	CoverageShare float64 // the rest, from NeetCode 150 coverage
+	PointsTarget  float64
+	RatingTarget  int
+	Accounts      []accountView // every platform, connected or not
 }
 
 var accountHelp = map[string]accountView{

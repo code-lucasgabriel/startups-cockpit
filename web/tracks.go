@@ -43,6 +43,7 @@ type tracksPage struct {
 	Errors         map[string]string
 	Accounts       []accountView
 	CanSync        bool           // an account is connected and syncing is wired
+	LastSync       time.Time      // most recent good sync of any account
 	Live           *liveBreakdown // nil until a practice account synced
 }
 
@@ -102,10 +103,15 @@ func (s *server) renderTracks(w http.ResponseWriter, r *http.Request, status int
 	p.Accounts = accounts
 	for _, a := range accounts {
 		p.CanSync = p.CanSync || (a.Connected && s.d.SyncPractice != nil)
+		if a.SyncedAt.After(p.LastSync) {
+			p.LastSync = a.SyncedAt
+		}
 	}
 	progress := tracks.AllProgress(s.d.Tracks, evidence, now)
 	if b, ok := practice.Breadth(accts); ok {
-		live := &liveBreakdown{Coverage: progress[model.TrackLiveCoding], Breadth: b, Share: practice.BreadthShare}
+		live := &liveBreakdown{Coverage: progress[model.TrackLiveCoding], Breadth: b,
+			Share: practice.BreadthShare, CoverageShare: 1 - practice.BreadthShare,
+			PointsTarget: practice.PointsTarget, RatingTarget: practice.RatingTarget, Accounts: accounts}
 		for _, a := range accts {
 			if !a.SyncedAt.IsZero() {
 				live.Solved += a.Solved

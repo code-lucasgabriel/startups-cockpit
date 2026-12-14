@@ -320,7 +320,7 @@ func TestAllProgress(t *testing.T) {
 	if want := 1 / float64(len(pos.Items)); math.Abs(got[model.TrackPositioning]-want) > 1e-9 {
 		t.Errorf("positioning = %v, want %v", got[model.TrackPositioning], want)
 	}
-	if want := 1.0 / 150; math.Abs(got[model.TrackLiveCoding]-want) > 1e-9 {
+	if want := 1 / float64(len(all[model.TrackLiveCoding].Items)); math.Abs(got[model.TrackLiveCoding]-want) > 1e-9 {
 		t.Errorf("live coding = %v, want %v", got[model.TrackLiveCoding], want)
 	}
 	for id, p := range got {

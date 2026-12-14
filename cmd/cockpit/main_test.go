@@ -346,7 +346,7 @@ func TestWorkflow(t *testing.T) {
 	contains(t, h.expect(exitUsage, "log", "cooking", "x"), "trilha desconhecida")
 	contains(t, h.expect(exitUsage, "log", "live_coding", "nope"), "não existe")
 
-	contains(t, h.must("tracks"), "Live coding", "1/150", "Sequência: 1 dia")
+	contains(t, h.must("tracks"), "Live coding", "1/143", "Sequência: 1 dia")
 	contains(t, h.must("today"), "Sessão de hoje", "Problema novo", "Inglês")
 	contains(t, h.must("gaps"), "vagas salvas ou em processo", "aparece em 100%", "Trilhas que mais seguram")
 	contains(t, h.must("bands"), "P50", "100.000")

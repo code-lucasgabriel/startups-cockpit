@@ -17,7 +17,7 @@ func TestPracticeAccountsSection(t *testing.T) {
 	body := e.mustGet("/tracks")
 	mustContain(t, body, `id="contas"`, `action="/practice/leetcode"`, `action="/practice/codeforces"`, `action="/practice/cses"`,
 		"LEETCODE_SESSION", "PHPSESSID", "Conectar")
-	if strings.Contains(body, "Desconectar") || strings.Contains(body, "Com contas de prática") {
+	if strings.Contains(body, "Desconectar") || strings.Contains(body, "A amplitude soma") {
 		t.Error("disconnected page shows connected-only parts")
 	}
 }
@@ -109,11 +109,19 @@ func TestImportedSolvesShowOnTracks(t *testing.T) {
 	if err := e.st.SavePracticeAccount("leetcode", "me", "", false); err != nil {
 		t.Fatal(err)
 	}
+	if err := e.st.SavePracticeAccount("cses", "", "sess", false); err != nil {
+		t.Fatal(err)
+	}
 	if err := e.st.RecordPracticeSync("leetcode", testNow, 300, 600, 0, "", nil); err != nil {
 		t.Fatal(err)
 	}
+	if err := e.st.RecordPracticeSync("cses", testNow.Add(-time.Hour), 8, 16, 0, "", nil); err != nil {
+		t.Fatal(err)
+	}
 	body := e.mustGet("/tracks")
-	mustContain(t, body, "via LeetCode", "Com contas de prática", "100% de amplitude", "300 problemas resolvidos", "sincronizado")
+	// Every platform shows its part of the breadth, connected or not.
+	mustContain(t, body, "via LeetCode", "+ 40% amplitude (100%)", "LeetCode 300 · Codeforces não conectado · CSES 8",
+		"308 resolvidos nas contas", "sincronizado")
 }
 
 func TestSyncPracticeNow(t *testing.T) {
@@ -126,13 +134,13 @@ func TestSyncPracticeNow(t *testing.T) {
 	}
 	e.h = h
 	e.token = e.csrfToken()
-	if strings.Contains(e.mustGet("/tracks"), "Sincronizar agora") {
+	if strings.Contains(e.mustGet("/tracks"), "Sincronizar contas") {
 		t.Error("sync button shown with no account connected")
 	}
 	if err := e.st.SavePracticeAccount("codeforces", "me", "", false); err != nil {
 		t.Fatal(err)
 	}
-	mustContain(t, e.mustGet("/tracks"), `action="/practice/sync"`, "Sincronizar agora")
+	mustContain(t, e.mustGet("/tracks"), `action="/practice/sync"`, "Sincronizar contas", "Ainda não sincronizou.")
 	rec := e.post("/practice/sync", nil)
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/tracks#contas" {
 		t.Fatalf("sync = %d → %q", rec.Code, rec.Header().Get("Location"))

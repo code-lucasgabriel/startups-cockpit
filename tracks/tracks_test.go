@@ -47,8 +47,15 @@ func TestNeetCode150(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(lc.Items) != 150 {
-		t.Fatalf("neetcode150 has %d items, want 150", len(lc.Items))
+	// The NeetCode 150 minus the 7 problems behind LeetCode Premium.
+	if len(lc.Items) != 143 {
+		t.Fatalf("neetcode150 has %d items, want 143", len(lc.Items))
+	}
+	for _, id := range []string{"encode-and-decode-strings", "walls-and-gates", "graph-valid-tree",
+		"number-of-connected-components-in-an-undirected-graph", "alien-dictionary", "meeting-rooms", "meeting-rooms-ii"} {
+		if _, ok := lc.Item(id); ok {
+			t.Errorf("%s needs LeetCode Premium and should not be listed", id)
+		}
 	}
 	if !lc.Spaced {
 		t.Error("live coding must use spaced repetition")
